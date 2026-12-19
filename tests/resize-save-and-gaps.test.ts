@@ -6,7 +6,7 @@ import { parseProjectFile, toProjectFile } from "../src/core/project-file.ts";
 
 const layout = { sx: 5.2, sy: 5.0, tilt: 0.66 };
 
-describe("MM-01 anchored resize & scaling", () => {
+describe("anchored resize & scaling", () => {
   it("centers existing artwork when padding with anchor='center'", () => {
     const p = withRings(newPattern({ cols: 4, rows: 4, ringSize: '16 SWG 1/4"' }), [
       { row: 1, col: 1, color: 2 },
@@ -43,7 +43,7 @@ describe("MM-01 anchored resize & scaling", () => {
   });
 });
 
-describe("MM-04 & MM-05 project round-trip & fabrication consistency", () => {
+describe("project round-trip & fabrication consistency", () => {
   it("preserves explicit null cleared speed, projectName, and completedRows across save/open", () => {
     const p = withRings(newPattern({ cols: 6, rows: 6, ringSize: '16 SWG 1/4"', rowMode: "alternating" }), [
       { row: 0, col: 0, color: EMPTY },
@@ -79,7 +79,7 @@ describe("MM-04 & MM-05 project round-trip & fabrication consistency", () => {
   });
 });
 
-describe("MM-10 E4-1 cutout topology analyzer", () => {
+describe("E4-1 cutout topology analyzer", () => {
   it("reports a solid sheet with no gaps cleanly", () => {
     const p = newPattern({ cols: 6, rows: 6, ringSize: '16 SWG 1/4"' });
     expect(analyzeTopology(p)).toEqual({ hasGaps: false, pieces: 1, floatingRings: 0, danglingRings: 0 });

@@ -1,5 +1,5 @@
 import { aspectRatio, e41FitLabel, findRingSize, RING_SIZES, ringSizeId } from "../core/ring-sizes.ts";
-// New / open / save project files, immediate autosave (MM-05), interactive spotlight tour, and fabrication exports (MM-04).
+// New / open / save project files, immediate autosave, interactive spotlight tour, and fabrication exports.
 import { fabricationReportText, patternStats, sizeRangeText } from "../core/counts.ts";
 import type { E41Layout } from "../core/e41-solver.ts";
 import { newPattern, type Pattern } from "../core/pattern.ts";
@@ -39,7 +39,7 @@ export function projectJson(draft: DraftName = state.view): string {
   return JSON.stringify(
     toProjectFile(current(draft), {
       projectName: state.projectName,
-      // Explicitly serialize null when cleared so fresh-tab recovery never restores a stale speed (MM-05)
+      // Explicitly serialize null when cleared so fresh-tab recovery never restores a stale speed
       ringsPerHour: state.ringsPerHour ?? null,
       completedRows: [...state.completedRows].sort((a, b) => a - b),
       image: imageHooks.saved(draft),
@@ -337,7 +337,7 @@ export function initSpotlightTour(opts: {
 export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-  // Platform-aware shortcut display (MM-09)
+  // Platform-aware shortcut display
   const isMac = /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
   const modEl = document.getElementById("help-mod-keys");
   if (modEl && isMac) {
@@ -478,12 +478,12 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
       saveAutosaveNow();
       setStatus(`Opened ${file.name}`);
     } catch (err) {
-      // Invalid file NEVER alters the active design (MM-03)
+      // An invalid file never alters the active design
       setStatus(err instanceof Error ? err.message : String(err), true);
     }
   };
 
-  // Phone Compact File Menu (MM-02)
+  // Phone Compact File Menu
   const phoneBtn = $("btn-phone-menu");
   const phoneMenu = $("phone-menu");
   const closePhoneMenu = () => {

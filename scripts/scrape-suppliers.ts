@@ -241,7 +241,7 @@ function matchRingSize(
     gaugeLabel &&
     ((gaugeLabel.includes("SWG") && best.s.gauge.includes("SWG") && parseInt(gaugeLabel, 10) === parseInt(best.s.gauge, 10)) ||
       (gaugeLabel.includes("AWG") && best.s.gauge.includes("AWG") && parseInt(gaugeLabel, 10) === parseInt(best.s.gauge, 10)));
-  // NEVER call a match "exact" if physical wire differs >2.0% or physical ID differs >3.2%!
+  // A match is only "exact" when wire differs by at most 2.0% and ID by at most 3.2%.
   const physicallyExact = best.wDiff <= 0.020 && best.idDiff <= 0.032;
   const match: "exact" | "close-awg" | "close-mm" =
     physicallyExact && (isSameGaugeStd || !gaugeLabel?.includes("AWG") || best.s.gauge.includes("AWG"))
@@ -432,7 +432,7 @@ async function scrapeChainmailJoe(): Promise<CatalogOffer[]> {
       const matched = matchRingSize(wireMm, idMm, `${gNum} ${gStd}`, frac);
       if (!matched) continue;
 
-      // Query BigCommerce attribute API to get EXACT colors stocked in this size + exact per-size variant price!
+      // Query BigCommerce attribute API to get the colors stocked in this size and its price
       let colors: string[] = page.metal === "bright-aluminum" ? ["Bright Aluminum"] : [];
       let price = basePrice;
       let stockKnown = false;
@@ -464,7 +464,7 @@ async function scrapeChainmailJoe(): Promise<CatalogOffer[]> {
               }
             }
             colors = [...found];
-            // Send a 2nd POST with size + an in-stock color + 1oz pack so BigCommerce returns the TRUE per-size variant price (not base $3.70)!
+            // Send a 2nd POST with size + an in-stock color + 1oz pack so BigCommerce returns the price for this size, not the base price
             if (colorAttrId && firstColorValId !== null) {
               const packPart = packAttrMatch ? `&attribute%5B${packAttrMatch[1]}%5D=${packAttrMatch[2]}` : "";
               const res2 = await fetch(`https://chainmailjoe.com/remote/v1/product-attributes/${prodId}`, {

@@ -20,6 +20,7 @@ import { stockedRingColors } from "../core/catalog.ts";
 import { contentCrop } from "../core/image-labels.ts";
 import { getMetal } from "../core/metals.ts";
 import { EMPTY, newPattern, resized, rowLength, type PaletteColor, type Pattern } from "../core/pattern.ts";
+import { el } from "./dom.ts";
 import { imageHooks } from "./files.ts";
 import { ImageSessions, sessionKey } from "./image-sessions.ts";
 import type { Preview } from "./preview.ts";
@@ -58,16 +59,6 @@ export function registerImagePanelHooks(opts: {
 }): void {
   onActivateMoveTool = opts.onActivateMoveTool;
   onOpenImageTab = opts.onOpenImageTab;
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  props: Partial<HTMLElementTagNameMap[K]> = {},
-  ...kids: (Node | string)[]
-): HTMLElementTagNameMap[K] {
-  const e = Object.assign(document.createElement(tag), props);
-  if (kids.length) e.append(...kids);
-  return e;
 }
 
 function detectAlpha(px: Pixels): boolean {

@@ -1,5 +1,5 @@
 import { checkPatternAvailability } from "../core/catalog.ts";
-// Sheet controls: ring size, default metal, color availability notes, grid size (rings / in / cm), expand edges, explicit resize strategy modal (MM-01), row mode, and 2D drape.
+// Sheet controls: ring size, default metal, color availability notes, grid size (rings / in / cm), expand edges, explicit resize strategy modal, row mode, and 2D drape.
 import { gridForSize, patternStats, sizeRangeText } from "../core/counts.ts";
 import { layoutStretch2D, type E41Layout } from "../core/e41-solver.ts";
 import { expandSheet } from "../core/edit.ts";
@@ -224,7 +224,7 @@ async function apply(change: {
     setStatus(error instanceof Error ? error.message : String(error), true);
     return;
   }
-  // Drop stale async solver response if a newer change was initiated while solving (MM-01)
+  // Drop stale async solver response if a newer change was initiated while solving
   if (seq !== applySeq) return;
   const nextL = resolveLayout(layouts, nextBase);
   if (!nextL) return;
@@ -248,7 +248,7 @@ async function apply(change: {
   }
 
   const gridChanged = targetCols !== nextBase.cols || targetRows !== nextBase.rows;
-  // Never silently translate, crop, or pad a sheet that already has painted artwork! (MM-01)
+  // Never silently translate, crop, or pad a sheet that already has painted artwork.
   if (gridChanged && hasPaintedArtwork(before)) {
     openResizeDialog({
       before,

@@ -175,7 +175,7 @@ kbd {
   color: #eee;
 }
 
-/* ---------- Topbar (New / Open / Save ALWAYS Visible!) ---------- */
+/* ---------- Topbar (New, Open and Save stay visible) ---------- */
 .topbar {
   grid-area: top;
   display: flex;
@@ -260,7 +260,6 @@ kbd {
   margin-right: 4px;
 }
 
-.mobile-only { display: none; }
 .panel-toggle-btn { display: inline-flex; }
 
 /* ---------- Segmented Controls ---------- */
@@ -1234,7 +1233,6 @@ table.counts td:first-child { text-align: left; font-family: var(--font-sans); }
   body, body.collapse-left, body.collapse-right, body.collapse-left.collapse-right {
     grid-template: "top" 48px "stage" 1fr / 1fr;
   }
-  .mobile-only { display: inline-flex; }
   .panel.left, .panel.right {
     position: fixed;
     top: calc(48px + env(safe-area-inset-top));
@@ -1257,7 +1255,7 @@ table.counts td:first-child { text-align: left; font-family: var(--font-sans); }
   .bar-btn { padding: 0 7px; font-size: 11px; }
 }
 
-/* Phone viewports (360px - 640px): ZERO horizontal overflow, all controls reachable! */
+/* Phone viewports (360px - 640px): no sideways scrolling, all controls reachable */
 @media (max-width: 640px) {
   .topbar { padding: 0 6px; gap: 4px; }
   .topbar-left, .topbar-right, .group { gap: 3px; }

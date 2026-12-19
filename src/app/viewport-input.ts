@@ -3,7 +3,7 @@ import { brushDisk, floodFill, lineBetween, lockToStraightLine, mirror, mirrorPo
 import { EMPTY, getRing, withRings, type Pattern } from "../core/pattern.ts";
 import { findRingSize } from "../core/ring-sizes.ts";
 import type { Preview, RingHit } from "./preview.ts";
-import { selectColor } from "./side-panels.ts";
+import { selectColor } from "./palette-panel.ts";
 import {
   commitImageMove,
   hasImage,
@@ -396,7 +396,7 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
     }
   });
 
-  // ---------- Accessible Keyboard Canvas Navigation (MM-09) ----------
+  // ---------- Accessible Keyboard Canvas Navigation ----------
   let kbCursor: RingHit = { row: 0, col: 0 };
   vp.addEventListener("focus", () => {
     const p = current();

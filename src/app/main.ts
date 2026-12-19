@@ -5,7 +5,7 @@ import { initAutosave, initFiles, initSpotlightTour, restoreAutosave, saveProjec
 import { initImagePanel, registerImagePanelHooks } from "./image-panel.ts";
 import { Preview } from "./preview.ts";
 import { initSheetPanel } from "./sheet-panel.ts";
-import { initSidePanels, registerSidePanelHooks } from "./side-panels.ts";
+import { initSidePanels } from "./side-panels.ts";
 import { current, layout, onRefresh, refresh } from "./state.ts";
 import { activateTool, initViewportInput } from "./viewport-input.ts";
 
@@ -43,7 +43,7 @@ function closeDrawers(): void {
 
 function openDrawer(side: "left" | "right"): void {
   if (window.innerWidth > 900) {
-    // On desktop & landscape iPad, topbar icons cleanly collapse/expand docked sidebars (MM-02)
+    // On desktop & landscape iPad, topbar icons cleanly collapse/expand docked sidebars
     document.body.classList.toggle(side === "left" ? "collapse-left" : "collapse-right");
     return;
   }
@@ -63,16 +63,6 @@ window.addEventListener("resize", () => {
 });
 
 // Cross-panel hooks
-registerSidePanelHooks({
-  preview,
-  onSelectTool: (t) => activateTool(t),
-  onOpenColorsTab: () => {
-    switchTab("left", "colors");
-    if (window.innerWidth <= 900 && !leftPanel.classList.contains("open")) openDrawer("left");
-  },
-  onEnterBuildMode: closeDrawers, // the build bar sits behind an open drawer
-});
-
 registerImagePanelHooks({
   onActivateMoveTool: () => {
     activateTool("image");
@@ -101,7 +91,15 @@ else document.getElementById("inlay-details")!.hidden = true;
 // Initialize Image Panel before Viewport Input so overlay/transform hooks are ready
 initImagePanel(document.getElementById("image-section")!, preview);
 initSheetPanel();
-initSidePanels();
+initSidePanels({
+  preview,
+  onSelectTool: (t) => activateTool(t),
+  onOpenColorsTab: () => {
+    switchTab("left", "colors");
+    if (window.innerWidth <= 900 && !leftPanel.classList.contains("open")) openDrawer("left");
+  },
+  onEnterBuildMode: closeDrawers, // the build bar sits behind an open drawer
+});
 initFiles(preview, closeDrawers);
 initViewportInput(preview, saveProjectFile);
 const hadAutosave = await restoreAutosave();
