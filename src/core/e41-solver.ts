@@ -117,6 +117,11 @@ const cache = new Map<string, E41Layout[]>();
  * relax 0 = tightest packing, 1 = most stretched; 0.5 approximates a sheet lying flat.
  */
 export function solveE41(idMm: number, wdMm: number, relax = 0.5): E41Layout {
+  return pickLayout(solvedLayouts(idMm, wdMm), relax);
+}
+
+/** Every valid layout for a ring size, solved once. Throws when the ring is too tight for the weave. */
+export function solvedLayouts(idMm: number, wdMm: number): E41Layout[] {
   const key = `${idMm}|${wdMm}`;
   let layouts = cache.get(key);
   if (!layouts) {
@@ -126,7 +131,7 @@ export function solveE41(idMm: number, wdMm: number, relax = 0.5): E41Layout {
   if (layouts.length === 0) {
     throw new Error(`no valid E4-1 layout for ID ${idMm} WD ${wdMm} (AR ${(idMm / wdMm).toFixed(2)})`);
   }
-  return pickLayout(layouts, relax);
+  return layouts;
 }
 
 /** Layout at `relax` (0 tightest … 1 most stretched) from a sorted list of valid layouts. */

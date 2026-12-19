@@ -26,34 +26,34 @@
     {
       "name": "16 SWG \u00d7 1/4 in ID",
       "pitch_mm": [
-        6.6,
-        4.8
+        6.1845,
+        4.9875
       ],
       "outer_extent_mm": [
-        8.39,
-        9.6
+        8.397,
+        9.61
       ],
-      "id_mm": 6.4,
-      "wire_mm": 1.6,
+      "id_mm": 6.35,
+      "wire_mm": 1.63,
       "tilt_deg": 32,
-      "basis": "Model estimate in the stretched layout used for the reference; unmeasured.",
+      "basis": "Calculated E4-1 layout at full stretch, the same one the app draws; unmeasured. Finished size depends on the hang.",
       "maillemaker_id": "16 SWG 1/4\"",
       "relax": 1
     },
     {
       "name": "18 SWG \u00d7 3/16 in ID",
       "pitch_mm": [
-        4.95,
-        3.6
+        4.6345,
+        3.7375
       ],
       "outer_extent_mm": [
-        6.29,
+        6.291,
         7.2
       ],
-      "id_mm": 4.8,
-      "wire_mm": 1.2,
+      "id_mm": 4.76,
+      "wire_mm": 1.22,
       "tilt_deg": 32,
-      "basis": "Model estimate in the stretched layout used for the reference; unmeasured.",
+      "basis": "Calculated E4-1 layout at full stretch, the same one the app draws; unmeasured. Finished size depends on the hang.",
       "maillemaker_id": "18 SWG 3/16\"",
       "relax": 1
     }

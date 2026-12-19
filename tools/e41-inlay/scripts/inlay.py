@@ -227,7 +227,12 @@ def generate(image_path, config, output, widths=None, max_width=381.0, max_heigh
         group = []
         sx,sy = stock["pitch_mm"]
         ex,ey = stock["outer_extent_mm"]
-        for cols in sizes:
+        stock_sizes = sizes
+        if spec.get("fill_limits"):  # the widest grid inside both limits is rarely one of the listed candidates
+            fits = [c for c in range(sizes[0],sizes[-1]+1) if (c-1)*sx+ex <= max_width
+                    and (grid_rows(source,spec,stock,c)-1)*sy+ey <= max_height]
+            stock_sizes = sorted({*sizes, *fits[-1:]})
+        for cols in stock_sizes:
             width = (cols-1)*sx+ex
             height = (grid_rows(source,spec,stock,cols)-1)*sy+ey
             if width > max_width or height > max_height:
@@ -252,7 +257,7 @@ def generate(image_path, config, output, widths=None, max_width=381.0, max_heigh
                 thumbnails.append((item,miniature))
         if group:
             passing=[entry for entry in group if entry[0]["meets_threshold"]]
-            if spec.get("fill_limits"):  # the app's width and height are the size to make, not a ceiling
+            if spec.get("fill_limits"):  # the browser asks for the largest design inside its width and height
                 chosen=group[-1]
             else:
                 chosen=passing[0] if passing else max(group,key=lambda e:e[0]["weakest_match"])
@@ -297,7 +302,8 @@ def generate(image_path, config, output, widths=None, max_width=381.0, max_heigh
         writer = csv.writer(stream)
         writer.writerow(["Finish","Ring size","Required","Supplier","SKU","Product"])
         for name,hex_color in palette.items():
-            color = dict(name=name,hex=hex_color)
+            details = spec.get("color_details",{}).get(name,{})
+            color = dict(name=name,hex=hex_color,**{k:details[k] for k in ("metal","catalogColor") if details.get(k)})
             material = stock.get("materials",{}).get(name)
             if material and material["ringSize"] == size_id:
                 color["material"] = material
@@ -316,9 +322,11 @@ def generate(image_path, config, output, widths=None, max_width=381.0, max_heigh
             thumbnail.save(encoded,format="PNG")
         reference_image = "data:image/png;base64," + base64.b64encode(encoded.getvalue()).decode("ascii")
         flat=grid.ravel().tolist()
+        sheet_settings = {k:v for k,v in dict(stretchX=stock.get("stretchX"),stretchY=stock.get("stretchY"),
+                                              defaultMetal=spec.get("default_metal")).items() if v is not None}
         save("editable.maillemaker.json",dict(app="maillemaker",version=1,pattern=dict(
             cols=grid.shape[1],rows=len(grid),rowMode="alternating",palette=project_palette,referenceImage=reference_image,
-            rings=flat,ringSizes=[stock["maillemaker_id"]],sizeIndex=[0]*len(flat),relax=stock.get("relax",.5))))
+            rings=flat,ringSizes=[stock["maillemaker_id"]],sizeIndex=[0]*len(flat),relax=stock.get("relax",.5),**sheet_settings)))
     print(json.dumps(item))
 
 

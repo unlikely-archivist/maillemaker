@@ -6,10 +6,10 @@ import { current, layout, onRefresh, setPattern, setStatus, state } from "./stat
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-export async function reviewInlay(project: ProjectFile, allowLarger = false) {
+export async function reviewInlay(project: ProjectFile) {
   const p = project.pattern;
   findRingSize(p.ringSizes[0]);
-  await setPattern(p, "claude", allowLarger);
+  await setPattern(p, "claude");
   setStatus("Draft ready for review");
 }
 
@@ -40,6 +40,10 @@ export function initInlayPanel() {
   form.onsubmit=async event=>{
     event.preventDefault();
     const f=file.files?.[0]; if(!f) return;
+    if(get<HTMLSelectElement>("inlay-stock").value!=="compact" && current().palette.length<2){
+      feedback.textContent="Your sheet has one color. Add at least one more in Colors, then generate.";
+      return;
+    }
     button.disabled=true; feedback.textContent="Comparing candidate sizes…";
     const previousMine=state.docs.mine?.present, previousDraft=state.docs.claude?.present;
     try {
@@ -48,14 +52,16 @@ export function initInlayPanel() {
       const palette=alternate?Object.entries(compact.palette).map(([name,hex])=>({
         name,hex, material:stock.materials[name as keyof typeof stock.materials]})):p.palette;
       const request={image:await imageData(f),ringSize:alternate?stock.maillemaker_id:p.ringSizes[0],
-        relax:alternate?stock.relax:p.relax,palette,widthIn:get<HTMLInputElement>("inlay-width").valueAsNumber,
+        relax:alternate?stock.relax:p.relax,
+        ...(alternate?{}:{stretchX:p.stretchX,stretchY:p.stretchY,defaultMetal:p.defaultMetal}),
+        palette,widthIn:get<HTMLInputElement>("inlay-width").valueAsNumber,
         heightIn:get<HTMLInputElement>("inlay-height").valueAsNumber};
       const resp=await fetch("/api/inlay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
       if(!resp.headers.get("content-type")?.includes("application/json")) throw new Error("Start the local app with npm run dev to generate inlays here.");
       const body=await resp.json();
       if(!resp.ok) throw new Error(body.error || "Generation failed.");
       if(previousMine!==state.docs.mine?.present || previousDraft!==state.docs.claude?.present) throw new Error("The design changed during generation. Generate again to review against the current design.");
-      await reviewInlay(parseProjectFile(JSON.stringify(body.project)), request.widthIn>15 || request.heightIn>15);
+      await reviewInlay(parseProjectFile(JSON.stringify(body.project)));
       feedback.textContent=body.selected.meets_threshold?"Draft generated. Check the smallest features.":"Draft generated. Some detail was lost within these limits.";
     } catch(e){showError(e);} finally {button.disabled=false;}
   };
@@ -65,7 +71,7 @@ export function initInlayPanel() {
     if(p.referenceImage && ref.getAttribute("src")!==p.referenceImage) ref.src=p.referenceImage;
     if(!p.referenceImage) ref.removeAttribute("src");
     get<HTMLOptionElement>("inlay-current").textContent=p.ringSizes[0]+" · sheet palette";
-    // Generate makes the size in these boxes, so start them at the sheet's size until the user types.
+    // Generate makes the largest design that fits these limits, so start them at the sheet's size until the user types.
     const l=layout();
     if(l){
       const {widthMm,heightMm}=sheetSizeMm(p,l);

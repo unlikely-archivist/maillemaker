@@ -4,5 +4,5 @@
   "fill_seed":"#ec3020", "min_chroma":65, "seed_radius":85,
   "bands":[[0.333333,"red"],[0.666667,"orange"],[1,"yellow"]],
   "columns":[41,49,57,61,65,69,73,81,93], "threshold":0.80,
-  "stocks":[{"name":"16 SWG × 1/4 in ID","pitch_mm":[6.6,4.8],"outer_extent_mm":[8.39,9.6],"id_mm":6.4,"wire_mm":1.6,"tilt_deg":32,"basis":"Model estimate in the stretched layout used for the reference; unmeasured.","maillemaker_id":"16 SWG 1/4\"","relax":1}]
+  "stocks":[{"name":"16 SWG × 1/4 in ID","pitch_mm":[6.1845,4.9875],"outer_extent_mm":[8.397,9.61],"id_mm":6.35,"wire_mm":1.63,"tilt_deg":32,"basis":"Calculated E4-1 layout at full stretch, the same one the app draws; unmeasured. Finished size depends on the hang.","maillemaker_id":"16 SWG 1/4\"","relax":1}]
 }

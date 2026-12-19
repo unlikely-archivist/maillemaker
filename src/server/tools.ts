@@ -4,6 +4,7 @@ import { homedir } from "node:os";
 import { extname, resolve } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { colorSchema } from "../core/project-file.ts";
 import { call } from "./bridge.ts";
 
 const ROOT = resolve(import.meta.dirname, "../..");
@@ -90,7 +91,7 @@ export function createMcpServer(): McpServer {
     rows: z.number().int().min(2).max(400).optional(),
   });
   bridged("set_palette", "Replace the palette. Ring colors are palette indices, so keep existing indices stable when possible.", "setPalette", {
-    colors: z.array(z.object({ name: z.string(), hex: z.string().regex(/^#[0-9a-fA-F]{6}$/) })).min(1).max(32),
+    colors: z.array(colorSchema).min(1).max(32),
   });
   bridged("place_image", "Position the image on the sheet: fit (contain/cover/stretch), or fitSheetToImage to resize the sheet's height to the image, or move (mm) and scale about its center.", "placeImage", {
     fit: z.enum(["contain", "cover", "stretch"]).optional(),

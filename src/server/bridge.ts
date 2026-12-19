@@ -21,13 +21,21 @@ export function attachBridge(server: Server, url: string, allowedOrigins: string
     wss.handleUpgrade(req, socket, head, (ws) => {
       tab = ws;
       ws.on("message", (data) => {
-        const msg = JSON.parse(String(data)) as { id: number; result?: unknown; error?: string };
+        let msg: { id: number; result?: unknown; error?: string };
+        try {
+          msg = JSON.parse(String(data));
+          if (typeof msg?.id !== "number") throw new Error("no id");
+        } catch {
+          ws.close(1007, "expected a JSON reply");
+          return;
+        }
         const p = pending.get(msg.id);
         if (!p) return;
         pending.delete(msg.id);
         if (msg.error !== undefined) p.reject(new Error(msg.error));
         else p.resolve(msg.result);
       });
+      ws.on("error", () => ws.terminate()); // without a listener a broken connection would stop the server
       ws.on("close", () => {
         if (tab === ws) tab = null;
       });

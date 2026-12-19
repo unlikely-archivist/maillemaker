@@ -7,15 +7,16 @@ import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import type { Plugin, Connect } from "vite";
 import { z } from "zod";
-import { colorSchema, parseProjectFile } from "../core/project-file.ts";
+import { colorSchema, parseProjectFile, patternSchema } from "../core/project-file.ts";
 import { findRingSize } from "../core/ring-sizes.ts";
-import { solveE41 } from "../core/e41-solver.ts";
+import { pickLayout, pickLayout2D, solvedLayouts } from "../core/e41-solver.ts";
 
 const execute = promisify(execFile);
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const requestSchema = z.object({
   image: z.string().max(4_000_000).regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/),
   ringSize: z.string(), relax: z.number().min(0).max(1),
+  stretchX: patternSchema.shape.stretchX, stretchY: patternSchema.shape.stretchY, defaultMetal: patternSchema.shape.defaultMetal,
   palette: z.array(colorSchema).min(2).max(32),
   widthIn: z.number().positive().max(60), heightIn: z.number().positive().max(60),
 });
@@ -45,20 +46,23 @@ const generate: Connect.NextHandleFunction = async (req, res, next) => {
     const size = findRingSize(input.ringSize);
     const names = input.palette.map(c => c.name.trim());
     if (names.some(name => !name) || new Set(names).size !== names.length) return fail(400,"Each finish needs a distinct name.");
-    const layout = solveE41(size.idMm,size.wireMm,input.relax);
+    const { stretchX, stretchY } = input, layouts = solvedLayouts(size.idMm,size.wireMm);
+    const layout = stretchX !== undefined && stretchY !== undefined ? pickLayout2D(layouts,stretchX,stretchY) : pickLayout(layouts,input.relax);
     const extentX = (size.idMm+size.wireMm)*Math.cos(layout.tilt)+size.wireMm;
     const extentY = size.idMm + 2*size.wireMm;
     const maxCols = Math.min(180, Math.floor((input.widthIn*25.4-extentX)/layout.sx)+1);
     if (maxCols < 7) return fail(400,"The requested width is too small for this ring.");
     const stock = {
-      name: input.ringSize, maillemaker_id: input.ringSize, relax: input.relax,
+      name: input.ringSize, maillemaker_id: input.ringSize, relax: input.relax, stretchX, stretchY,
       pitch_mm: [layout.sx,layout.sy], outer_extent_mm: [extentX,extentY],
       id_mm:size.idMm, wire_mm:size.wireMm, tilt_deg:layout.tilt*180/Math.PI,
       basis:"Calculated E4-1 layout; dimensions are estimates.",
       materials:Object.fromEntries(input.palette.filter(c=>c.material?.ringSize===input.ringSize).map(c=>[c.name,c.material])),
     };
     const columns = [...new Set([7,11,17,23,31,35,43,55,69,89,113,143,maxCols].filter(n=>n<=maxCols))];
-    const brief = { stocks:[stock], palette:Object.fromEntries(input.palette.map(c=>[c.name,c.hex])),
+    const brief = { stocks:[stock], default_metal:input.defaultMetal,
+      color_details:Object.fromEntries(input.palette.map(c=>[c.name,{metal:c.metal,catalogColor:c.catalogColor}])),
+      palette:Object.fromEntries(input.palette.map(c=>[c.name,c.hex])),
       ink:input.palette.map(c=>c.name), columns, margin:[2,2], threshold:.8, fill_limits:true };
     directory = await mkdtemp(resolve(tmpdir(),"maillemaker-inlay-"));
     const image = resolve(directory,"source"), config = resolve(directory,"brief.json"), output=resolve(directory,"result");
