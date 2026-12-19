@@ -4,6 +4,8 @@ A free, open source design tool for planning European 4-in-1 chainmaille inlays.
 
 **[Open Maillemaker](https://erynmontgomery.com/maillemaker/)**
 
+[Read the manual](https://erynmontgomery.com/maillemaker/manual.html)
+
 ![The Maillemaker app with a red and gold wyvern banner in the middle, the color palette on the left, and a shopping list with prices on the right](docs/preview.png)
 
 ## How it works
