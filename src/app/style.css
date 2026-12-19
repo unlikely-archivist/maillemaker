@@ -1316,3 +1316,15 @@ button.imp-swatch-chip:hover { border-color: #777; }
 .imp-swatch-chip .was { color: var(--text-muted); font-size: 10px; }
 .imp-swap-hint { flex-basis: 100%; margin: 2px 0 0; }
 .ring-picker-note { margin: 6px 0 12px; }
+
+/* A dot on "What's new" until the visitor has read the latest update. */
+.credit-links a.has-update::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 5px;
+  vertical-align: 2px;
+  border-radius: 50%;
+  background: #e0485c;
+}

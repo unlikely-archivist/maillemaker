@@ -8,6 +8,7 @@ import { initSheetPanel } from "./sheet-panel.ts";
 import { initSidePanels } from "./side-panels.ts";
 import { current, layout, onRefresh, refresh } from "./state.ts";
 import { activateTool, initViewportInput } from "./viewport-input.ts";
+import { initWhatsNewLinks } from "./whats-new.ts";
 
 const preview = new Preview(document.getElementById("viewport")!);
 
@@ -91,6 +92,7 @@ else document.getElementById("inlay-details")!.hidden = true;
 // Initialize Image Panel before Viewport Input so overlay/transform hooks are ready
 initImagePanel(document.getElementById("image-section")!, preview);
 initSheetPanel();
+initWhatsNewLinks();
 initSidePanels({
   preview,
   onSelectTool: (t) => activateTool(t),
