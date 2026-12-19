@@ -313,6 +313,12 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
   );
 
   // ---------- Toolbar & Zoom Buttons ----------
+  const rotate = async (dir: "cw" | "ccw", label: string) => {
+    const wasAlternating = current().rowMode === "alternating";
+    await setPattern(rotatePattern(current(), dir));
+    preview.fit();
+    setStatus(`Rotated 90° ${label} (across E4-1 weave grain)${wasAlternating ? ". Rows are now equal length so no rings are lost" : ""}`, false, true);
+  };
   document.querySelectorAll<HTMLButtonElement>("#toolbar [data-tool]").forEach((b) => (b.onclick = () => setTool(b.dataset.tool as Tool)));
   document.querySelectorAll<HTMLButtonElement>("[data-brush-size]").forEach((b) => (b.onclick = () => setBrushSize(Number(b.dataset.brushSize))));
   document.getElementById("btn-undo")!.onclick = () => undoRedo(false);
@@ -320,14 +326,10 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
   document.getElementById("btn-mirror-x")!.onclick = () => setPattern(mirror(current(), "x"));
   document.getElementById("btn-mirror-y")!.onclick = () => setPattern(mirror(current(), "y"));
   document.getElementById("btn-rotate-ccw")?.addEventListener("click", async () => {
-    await setPattern(rotatePattern(current(), "ccw"));
-    preview.fit();
-    setStatus("Rotated 90° left (across E4-1 weave grain)", false, true);
+    await rotate("ccw", "left");
   });
   document.getElementById("btn-rotate-cw")?.addEventListener("click", async () => {
-    await setPattern(rotatePattern(current(), "cw"));
-    preview.fit();
-    setStatus("Rotated 90° right (across E4-1 weave grain)", false, true);
+    await rotate("cw", "right");
   });
   document.getElementById("btn-fit")!.onclick = () => preview.fit();
   document.getElementById("btn-zoom-in")!.onclick = () => preview.zoomBy(1.25);

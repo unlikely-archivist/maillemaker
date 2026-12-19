@@ -25,7 +25,7 @@ export function floodFill(p: Pattern, row: number, col: number, color: number): 
 }
 
 export function replaceColor(p: Pattern, from: number, to: number): Pattern {
-  return { ...p, rings: p.rings.map((c) => (c === from ? to : c)) };
+  return { ...p, rings: p.rings.map((c, i) => (c === from && slotExists(p, Math.floor(i / p.cols), i % p.cols) ? to : c)) };
 }
 
 /** Flip left↔right (axis "x") or top↔bottom (axis "y"). Exact in alternating row mode; equal mode flips per row. */
@@ -43,6 +43,7 @@ export function mirror(p: Pattern, axis: "x" | "y"): Pattern {
 /**
  * Rotate artwork 90° clockwise ("cw") or counter-clockwise ("ccw") relative to the horizontal E4-1 weave grain.
  * Swaps cols ↔ rows so chainmaillers can switch whether a design hangs along the tight or stretchy axis.
+ * Alternating rows become equal rows: the short rows turn into short columns, which only an equal grid can hold without losing rings.
  */
 export function rotatePattern(p: Pattern, dir: "cw" | "ccw"): Pattern {
   const newCols = p.rows;
@@ -50,7 +51,7 @@ export function rotatePattern(p: Pattern, dir: "cw" | "ccw"): Pattern {
   const next = newPattern({
     cols: newCols,
     rows: newRows,
-    rowMode: p.rowMode,
+    rowMode: "equal",
     ringSize: p.ringSizes[0],
     palette: p.palette,
     background: EMPTY,
@@ -72,16 +73,21 @@ export function rotatePattern(p: Pattern, dir: "cw" | "ccw"): Pattern {
   };
 }
 
-/** Expand the sheet by adding `amount` rows or columns onto one side without disturbing existing rings. */
+const MAX_EXPANDED = 200;
+
+/** Expand the sheet by adding up to `amount` rows or columns onto one side without disturbing existing rings. Returns `p` itself when there is no room. */
 export function expandSheet(
   p: Pattern,
   side: "top" | "bottom" | "left" | "right",
   amount = 4,
   fill: number = 0,
 ): Pattern {
-  const n = Math.max(1, Math.min(40, Math.round(amount)));
-  const newCols = side === "left" || side === "right" ? Math.min(200, p.cols + n) : p.cols;
-  const newRows = side === "top" || side === "bottom" ? Math.min(200, p.rows + n) : p.rows;
+  const sideways = side === "left" || side === "right";
+  let n = Math.min(Math.max(1, Math.min(40, Math.round(amount))), MAX_EXPANDED - (sideways ? p.cols : p.rows));
+  if (side === "top" && p.rowMode === "alternating") n -= n % 2; // an odd shift would move long rows into short ones
+  if (n <= 0) return p;
+  const newCols = sideways ? p.cols + n : p.cols;
+  const newRows = sideways ? p.rows : p.rows + n;
   const offC = side === "left" ? newCols - p.cols : 0;
   const offR = side === "top" ? newRows - p.rows : 0;
   const next = newPattern({

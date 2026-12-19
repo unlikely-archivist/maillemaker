@@ -12,7 +12,7 @@ import {
 import { patternStats, rowChart, rowChartText, sizeRangeText } from "../core/counts.ts";
 import { analyzeTopology, fillSheet } from "../core/edit.ts";
 import { getMetal, isPreciousMetal, METALS, type MetalId } from "../core/metals.ts";
-import { EMPTY, type PaletteColor } from "../core/pattern.ts";
+import { colorKey, EMPTY, type PaletteColor } from "../core/pattern.ts";
 import { findRingSize } from "../core/ring-sizes.ts";
 import type { Preview } from "./preview.ts";
 import { adoptClaude, current, discardClaude, layout, notifyMetaChange, onRefresh, setPattern, setStatus, showDraft, state } from "./state.ts";
@@ -538,6 +538,7 @@ function renderShopping(p: ReturnType<typeof current>, colorCounts: ReturnType<t
       continue;
     }
 
+    const key = colorKey(p.palette[item.colorIndex]);
     const controls = el("div", { className: "shop-item-controls" });
     const sel = el("select", { title: `Supplier for ${item.name}` });
     sel.setAttribute("aria-label", `Supplier for ${item.name}`);
@@ -555,7 +556,7 @@ function renderShopping(p: ReturnType<typeof current>, colorCounts: ReturnType<t
       sel.append(opt);
     }
     sel.onchange = () => {
-      state.preferredOffers[item.colorIndex] = sel.value;
+      state.preferredOffers[key] = sel.value;
       renderShopping(current(), patternStats(current(), layout()!, state.ringsPerHour).colors);
     };
 
@@ -571,8 +572,8 @@ function renderShopping(p: ReturnType<typeof current>, colorCounts: ReturnType<t
     customPrice.setAttribute("aria-label", `Custom USD pack price for ${item.name}`);
     customPrice.onchange = () => {
       const raw = customPrice.value.trim();
-      if (raw === "") delete state.priceOverrides[item.colorIndex];
-      else state.priceOverrides[item.colorIndex] = Math.max(0, Number(raw));
+      if (raw === "") delete state.priceOverrides[key];
+      else state.priceOverrides[key] = Math.max(0, Number(raw));
       renderShopping(current(), patternStats(current(), layout()!, state.ringsPerHour).colors);
     };
     controls.append(sel, customPrice);

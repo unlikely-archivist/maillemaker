@@ -14,6 +14,11 @@ export interface PaletteColor {
   hex: string;
 }
 
+/** Identifies a palette color by what it is, so choices made for it survive other colors being added or removed. */
+export function colorKey(c: PaletteColor): string {
+  return JSON.stringify([c.name, c.hex, c.metal, c.catalogColor]);
+}
+
 export type RowMode = "equal" | "alternating";
 
 export interface Pattern {

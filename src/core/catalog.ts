@@ -2,7 +2,7 @@
 import catalogData from "../../data/supplier-catalog.json" with { type: "json" };
 import type { ColorCount } from "./counts.ts";
 import { getMetal, METALS, type MetalId } from "./metals.ts";
-import { EMPTY, type PaletteColor, type Pattern } from "./pattern.ts";
+import { colorKey, EMPTY, type PaletteColor, type Pattern } from "./pattern.ts";
 import { RING_SIZES, ringSizeId } from "./ring-sizes.ts";
 
 export type Currency = "USD" | "CAD" | "EUR" | "AUD";
@@ -313,8 +313,8 @@ export function buildShoppingPlan(
   opts: {
     sparePct?: number;
     defaultMetal?: MetalId;
-    preferredOffers?: Record<number, string>; // palette index -> offerKey
-    priceOverrides?: Record<number, number>; // palette index -> custom USD/pack price
+    preferredOffers?: Record<string, string>; // colorKey -> offerKey
+    priceOverrides?: Record<string, number>; // colorKey -> custom USD/pack price
   } = {},
 ): ShoppingPlan {
   const ringSize = p.ringSizes[0];
@@ -329,14 +329,14 @@ export function buildShoppingPlan(
     const ringsToBuy = spare > 0 ? Math.ceil(cc.count * (1 + spare / 100)) : cc.count;
     const offers = offersForColor(sw, ringSize, defaultMetal);
 
-    const preferred = opts.preferredOffers?.[cc.index];
+    const preferred = opts.preferredOffers?.[colorKey(sw)];
     const selectedOffer =
       (preferred ? offers.find((o) => offerKey(o) === preferred) : undefined) ??
       offers[0] ??
       null;
 
     const packsNeeded = selectedOffer ? Math.ceil(ringsToBuy / Math.max(1, selectedOffer.ringsPerPack)) : 0;
-    const override = opts.priceOverrides?.[cc.index];
+    const override = opts.priceOverrides?.[colorKey(sw)];
     const unitPrice = override !== undefined && override >= 0 ? override : selectedOffer?.price ?? null;
     const currency: Currency = override !== undefined ? "USD" : selectedOffer?.currency ?? "USD";
     const estimatedNativeCost = unitPrice !== null && packsNeeded > 0 ? unitPrice * packsNeeded : null;

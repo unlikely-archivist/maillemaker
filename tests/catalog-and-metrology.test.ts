@@ -12,7 +12,7 @@ import { patternStats } from "../src/core/counts.ts";
 import { solveE41 } from "../src/core/e41-solver.ts";
 import { expandSheet, rotatePattern } from "../src/core/edit.ts";
 import { getMetal, isPreciousMetal, metalDensity } from "../src/core/metals.ts";
-import { EMPTY, newPattern, withRings } from "../src/core/pattern.ts";
+import { colorKey, EMPTY, newPattern, withRings } from "../src/core/pattern.ts";
 import { aspectRatio, e41FitLabel, findRingSize, RING_SIZES, ringMassGrams, ringSizeId } from "../src/core/ring-sizes.ts";
 
 describe("Metrology & Supplier Catalog Accuracy", () => {
@@ -99,10 +99,24 @@ describe("Metrology & Supplier Catalog Accuracy", () => {
     const offers = offersForColor(black, '18 SWG 3/16"').filter((o) => o.supplier === "trl");
     expect(new Set(offers.map((o) => o.finish)).size).toBeGreaterThan(1);
     for (const offer of offers) {
-      const [line] = buildShoppingPlan(p, counts, { preferredOffers: { 0: offerKey(offer) } }).lines;
+      const [line] = buildShoppingPlan(p, counts, { preferredOffers: { [colorKey(black)]: offerKey(offer) } }).lines;
       expect(line.selectedOffer).toBe(offer);
       expect(line.estimatedNativeCost).toBe(offer.price);
     }
+  });
+
+  it("keeps a custom price with its color when another color is removed", () => {
+    const red = { name: "Red", hex: "#b01c1c" }, blue = { name: "Blue", hex: "#1c4ec4" };
+    const priceOverrides = { [colorKey(blue)]: 7 };
+    const plan = (palette: (typeof red)[]) =>
+      buildShoppingPlan(
+        newPattern({ cols: 4, rows: 4, ringSize: '16 SWG 1/4"', palette }),
+        palette.map((c, index) => ({ index, ...c, count: 8 })),
+        { priceOverrides },
+      ).lines.map((l) => [l.name, l.packPriceOverride]);
+    expect(plan([red, blue])).toEqual([["Red", undefined], ["Blue", 7]]);
+    expect(plan([blue])).toEqual([["Blue", 7]]);
+    expect(plan([red])).toEqual([["Red", undefined]]);
   });
 
   it("knownColorsFor, checkPatternAvailability, and buildShoppingPlan calculate packs and costs accurately", () => {

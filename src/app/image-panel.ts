@@ -77,7 +77,7 @@ function detectAlpha(px: Pixels): boolean {
   return false;
 }
 
-export async function loadImage(dataUrl: string, keepSettings = false): Promise<void> {
+async function decodeImage(dataUrl: string) {
   const img = new Image();
   img.src = dataUrl;
   await img.decode();
@@ -104,8 +104,15 @@ export async function loadImage(dataUrl: string, keepSettings = false): Promise<
       crop = trimmed;
     }
   }
-  source = { dataUrl, img, pixels, hasAlpha, pixelArt };
+  return { source: { dataUrl, img, pixels, hasAlpha, pixelArt }, crop };
+}
 
+export async function loadImage(dataUrl: string): Promise<void> {
+  placeDecoded(await decodeImage(dataUrl));
+}
+
+function placeDecoded({ source: decoded, crop }: Awaited<ReturnType<typeof decodeImage>>, keepSettings = false): void {
+  source = decoded;
   if (!keepSettings) {
     settings = {
       ...structuredClone(DEFAULT_IMAGE_SETTINGS),
@@ -115,7 +122,7 @@ export async function loadImage(dataUrl: string, keepSettings = false): Promise<
       place: null,
       knockout: false,
       knockoutMode: "edge",
-      transparent: hasAlpha ? "empty" : "white",
+      transparent: decoded.hasAlpha ? "empty" : "white",
       sampling: "mode",
       detail: 1,
       removeLone: false,
@@ -1058,10 +1065,12 @@ export function initImagePanel(container: HTMLElement, view: Preview): void {
     const session = key === target ? snapshot() : sessions.get(target);
     return session?.source ? { dataUrl: session.source.dataUrl, settings: { ...session.settings } } : undefined;
   };
-  imageHooks.restore = async (img) => {
-    const rest = img.settings as Partial<ImageSettings>;
-    settings = { ...structuredClone(DEFAULT_IMAGE_SETTINGS), ...rest };
-    await loadImage(img.dataUrl, true);
+  imageHooks.prepare = async (img) => {
+    const decoded = await decodeImage(img.dataUrl);
+    return () => {
+      settings = { ...structuredClone(DEFAULT_IMAGE_SETTINGS), ...(img.settings as Partial<ImageSettings>) };
+      placeDecoded(decoded, true);
+    };
   };
 
   onRefresh(() => {

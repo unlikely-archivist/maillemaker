@@ -306,9 +306,11 @@ export function initSheetPanel(): void {
       const side = btn.dataset.expandSide as "top" | "bottom" | "left" | "right";
       const fillMode = (document.getElementById("expand-fill-mode") as HTMLSelectElement | null)?.value ?? "base";
       const fill = fillMode === "empty" ? EMPTY : 0;
-      const next = expandSheet(current(), side, 4, fill);
+      const cur = current();
+      const next = expandSheet(cur, side, 4, fill);
+      if (next === cur) return setStatus(`Can't expand ${side}: that would go past 200 rings`, true);
       setPattern(next);
-      setStatus(`Expanded ${side} by 4 (${next.cols} × ${next.rows})`, false, true);
+      setStatus(`Expanded ${side} by ${next.cols - cur.cols + next.rows - cur.rows} (${next.cols} × ${next.rows})`, false, true);
     };
   });
 

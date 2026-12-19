@@ -33,7 +33,6 @@ export const state = {
   } as Record<DraftName, History<Pattern> | null>,
   view: "mine" as DraftName,
   projectName: "Untitled Inlay",
-  dirty: false,
   layouts: null as E41Layout[] | null,
   layoutsFor: "",
   tool: "brush" as Tool,
@@ -46,9 +45,26 @@ export const state = {
   completedRows: new Set<number>(),
   ringsPerHour: undefined as number | undefined,
   sparePct: 0,
-  preferredOffers: {} as Record<number, string>,
-  priceOverrides: {} as Record<number, number>,
+  preferredOffers: {} as Record<string, string>,
+  priceOverrides: {} as Record<string, number>,
 };
+
+// What the last downloaded or opened project file held. A null pattern means the design was never downloaded.
+const metaKey = () =>
+  JSON.stringify([state.projectName, state.ringsPerHour ?? null, [...state.completedRows].sort((a, b) => a - b)]);
+let savedPattern: Pattern | null = state.docs.mine!.present;
+let savedMeta = metaKey();
+
+export function isDirty(): boolean {
+  return current("mine") !== savedPattern || metaKey() !== savedMeta;
+}
+export function markSaved(): void {
+  savedPattern = current("mine");
+  savedMeta = metaKey();
+}
+export function markUnsaved(): void {
+  savedPattern = null;
+}
 
 const listeners: (() => void)[] = [];
 export function onRefresh(fn: () => void): void {
@@ -136,7 +152,6 @@ export async function refresh(): Promise<void> {
 /** Replace a draft's pattern (one undo step) and redraw. Writing to Claude's draft switches the view to it. */
 export async function setPattern(next: Pattern, draft: DraftName = state.view, _allowLarger = true): Promise<void> {
   state.docs[draft] = commit(state.docs[draft] ?? createHistory(next), next);
-  if (draft === "mine") state.dirty = true;
   if (draft === "claude") state.view = "claude";
   await refresh();
 }
@@ -154,7 +169,6 @@ export function ensureClaudeDraft(): void {
 export function adoptClaude(): Promise<void> {
   if (state.docs.claude) state.docs.mine = commit(state.docs.mine!, state.docs.claude.present);
   state.docs.claude = null;
-  state.dirty = true;
   return showDraft("mine");
 }
 
@@ -172,10 +186,12 @@ export function undoRedo(isRedo: boolean): Promise<void> {
 export function resetDocs(p: Pattern, projectName?: string, completedRows: number[] = []): Promise<void> {
   state.docs = { mine: createHistory(p), claude: null };
   state.view = "mine";
-  state.dirty = false;
   state.highlightedRow = null;
   state.completedRows = new Set(completedRows);
+  state.preferredOffers = {};
+  state.priceOverrides = {};
   if (projectName !== undefined) state.projectName = projectName;
+  markSaved();
   notifyMetaChange();
   return refresh();
 }

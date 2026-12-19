@@ -7,13 +7,14 @@ import { parseProjectFile, toProjectFile, type ProjectFile } from "../core/proje
 import { drawChart } from "./chart-image.ts";
 import { getLayouts } from "./layouts.ts";
 import type { Preview } from "./preview.ts";
-import { current, layout, notifyMetaChange, onMetaChange, onRefresh, resetDocs, setStatus, STARTER_PALETTE, state, type DraftName } from "./state.ts";
+import { current, ensureLayouts, isDirty, layout, markSaved, markUnsaved, notifyMetaChange, onMetaChange, onRefresh, resetDocs, setStatus, STARTER_PALETTE, state, type DraftName } from "./state.ts";
 
 /** Optional image-import state saved inside the project file. */
 export const imageHooks = {
   saved: (_draft?: DraftName): ProjectFile["image"] => undefined,
   clear: () => {},
-  restore: async (_img: NonNullable<ProjectFile["image"]>): Promise<void> => {},
+  /** Decode a saved image without changing anything; call the result to put it in place. */
+  prepare: async (_img: NonNullable<ProjectFile["image"]>): Promise<() => void> => () => {},
 };
 
 function fileSlug(): string {
@@ -54,33 +55,49 @@ export function chartPng(draft: DraftName = state.view): string {
   return drawChart(p, title, sub).toDataURL("image/png");
 }
 
-export async function loadProject(json: string): Promise<void> {
+/** Open a project. Everything that can fail runs first, so a bad file leaves the current design and autosave alone. */
+export async function loadProject(json: string, imageOptional = false): Promise<void> {
   const f = parseProjectFile(json);
   findRingSize(f.pattern.ringSizes[0]);
+  let placeImage: (() => void) | undefined;
+  if (f.image) {
+    try {
+      placeImage = await imageHooks.prepare(f.image);
+    } catch (err) {
+      if (!imageOptional) throw err;
+    }
+  }
+  await ensureLayouts(f.pattern.ringSizes[0]);
   state.ringsPerHour = typeof f.ringsPerHour === "number" && f.ringsPerHour > 0 ? f.ringsPerHour : undefined;
   const rphInput = document.getElementById("rph") as HTMLInputElement | null;
   if (rphInput) rphInput.value = state.ringsPerHour ? String(state.ringsPerHour) : "";
   const name = f.projectName ?? "Untitled Inlay";
   const nameInput = document.getElementById("project-name") as HTMLInputElement | null;
   if (nameInput) nameInput.value = name;
-  await resetDocs(f.pattern, name, f.completedRows ?? []);
   imageHooks.clear();
-  if (f.image) await imageHooks.restore(f.image);
+  await resetDocs(f.pattern, name, f.completedRows ?? []);
+  placeImage?.();
 }
 
 const AUTOSAVE_KEY = "maillemaker:autosave:v1";
+const UNSAVED_KEY = "maillemaker:unsaved:v1"; // set while the autosave holds work that was never downloaded
 const TUTORIAL_KEY = "maillemaker:tour:seen:v2";
 let autosaveTimer = 0;
 
 function updateSaveIndicator(): void {
   const el = document.getElementById("save-indicator");
   if (!el) return;
-  el.textContent = state.dirty ? "Autosaved*" : "Saved";
-  el.classList.toggle("dirty", state.dirty);
-  el.title = state.dirty ? "Autosaved in this browser — click Save to download a backup file" : "Saved";
+  const dirty = isDirty();
+  el.textContent = dirty ? "Autosaved*" : "Saved";
+  el.classList.toggle("dirty", dirty);
+  el.title = dirty ? "Autosaved in this browser — click Save to download a backup file" : "Saved";
 }
 
 export function saveAutosaveNow(): void {
+  try {
+    if (isDirty()) localStorage.setItem(UNSAVED_KEY, "1");
+    else localStorage.removeItem(UNSAVED_KEY);
+  } catch {}
   try {
     localStorage.setItem(AUTOSAVE_KEY, projectJson("mine"));
   } catch {
@@ -119,10 +136,16 @@ export function initAutosave(): void {
 /** Restore the autosaved design, if any. Returns true when something was restored. */
 export async function restoreAutosave(): Promise<boolean> {
   let saved: string | null = null;
-  try { saved = localStorage.getItem(AUTOSAVE_KEY); } catch {}
+  let unsaved = false;
+  try {
+    saved = localStorage.getItem(AUTOSAVE_KEY);
+    unsaved = localStorage.getItem(UNSAVED_KEY) !== null;
+  } catch {}
   if (!saved) return false;
   try {
-    await loadProject(saved);
+    await loadProject(saved, true);
+    if (unsaved) markUnsaved();
+    updateSaveIndicator();
     setStatus("Restored saved project");
     return true;
   } catch {
@@ -131,7 +154,7 @@ export async function restoreAutosave(): Promise<boolean> {
 }
 
 export function saveProjectFile(): void {
-  state.dirty = false;
+  markSaved();
   saveAutosaveNow();
   downloadText(`${fileSlug()}.maillemaker.json`, projectJson("mine"), "application/json");
   setStatus(`Saved ${fileSlug()}.maillemaker.json`);
@@ -379,7 +402,7 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
     newRows.value = String(p.rows);
     newNameInput.value = "Untitled Inlay";
     newRingSize.value = RING_SIZES.some((r) => ringSizeId(r) === p.ringSizes[0]) ? p.ringSizes[0] : '16 SWG 1/4"';
-    dirtyWarn.hidden = !state.dirty;
+    dirtyWarn.hidden = !isDirty();
     if (!modalNew.open) modalNew.showModal();
     void showNewSizes();
   };
@@ -426,7 +449,7 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
 
   // Save & Open (with unsaved-changes guard on Open)
   const triggerOpen = () => {
-    if (state.dirty && !window.confirm("You have unsaved edits on this sheet. Open another project file anyway?")) return;
+    if (isDirty() && !window.confirm("You have unsaved edits on this sheet. Open another project file anyway?")) return;
     $("file-open").click();
   };
   $("btn-save").onclick = saveProjectFile;
