@@ -444,6 +444,11 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
       undoRedo(e.shiftKey);
       return;
     }
+    if (e.ctrlKey && lower === "y") {
+      e.preventDefault();
+      undoRedo(true);
+      return;
+    }
     if ((e.metaKey || e.ctrlKey) && lower === "s") {
       e.preventDefault();
       onSaveShortcut?.();

@@ -411,8 +411,15 @@ export class Preview {
     return bestD <= Math.max((s.idMm + s.wireMm) / 2, l.sx * 0.52) ? best : null;
   }
 
-  /** PNG data URL of the current view, optionally with transparent background and without UI overlays, guides, or gap markers. */
+  /** PNG data URL of the whole pattern as 3D rings from the current camera, optionally with transparent background. Leaves out overlays, guides, gap markers and weaving-row dimming. */
   toPNG(transparent = false): string {
+    const was2d = this.viewMode === "2d", prevRow = this.highlightedRow;
+    if (was2d) {
+      this.viewMode = "3d";
+      this.build();
+    }
+    this.highlightedRow = null;
+    this.updateColors();
     const prevBg = this.scene.background;
     const prevHover = this.hoverGroup?.visible;
     const prevBand = this.rowBand?.visible;
@@ -445,6 +452,11 @@ export class Preview {
     if (this.rowBand && prevBand !== undefined) this.rowBand.visible = prevBand;
     if (this.guides && prevGuides !== undefined) this.guides.visible = prevGuides;
     if (this.overlay && prevOverlay !== undefined) this.overlay.visible = prevOverlay;
+    this.highlightedRow = prevRow;
+    if (was2d) {
+      this.viewMode = "2d";
+      this.build();
+    }
     this.updateColors();
     this.dirty = true;
     return url;

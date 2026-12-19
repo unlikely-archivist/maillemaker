@@ -33,6 +33,7 @@ export const state = {
   } as Record<DraftName, History<Pattern> | null>,
   view: "mine" as DraftName,
   projectName: "Untitled Inlay",
+  imageRevision: 0, // goes up when the user's tracing image is added, moved or removed
   layouts: null as E41Layout[] | null,
   layoutsFor: "",
   tool: "brush" as Tool,
@@ -51,7 +52,7 @@ export const state = {
 
 // What the last downloaded or opened project file held. A null pattern means the design was never downloaded.
 const metaKey = () =>
-  JSON.stringify([state.projectName, state.ringsPerHour ?? null, [...state.completedRows].sort((a, b) => a - b)]);
+  JSON.stringify([state.projectName, state.imageRevision, state.ringsPerHour ?? null, [...state.completedRows].sort((a, b) => a - b)]);
 let savedPattern: Pattern | null = state.docs.mine!.present;
 let savedMeta = metaKey();
 
@@ -77,6 +78,19 @@ export function onMetaChange(fn: () => void): void {
 }
 export function notifyMetaChange(): void {
   for (const fn of metaListeners) fn();
+}
+
+/** Autosave a change to the tracing image. The suggested draft's image is never saved, so it doesn't count. */
+export function notifyImageChange(): void {
+  if (state.view !== "mine") return;
+  state.imageRevision++;
+  notifyMetaChange();
+}
+
+const adoptListeners: (() => void)[] = [];
+/** Runs just before the suggested draft replaces the user's design. */
+export function onAdopt(fn: () => void): void {
+  adoptListeners.push(fn);
 }
 
 export function current(draft: DraftName = state.view): Pattern {
@@ -150,7 +164,7 @@ export async function refresh(): Promise<void> {
 }
 
 /** Replace a draft's pattern (one undo step) and redraw. Writing to Claude's draft switches the view to it. */
-export async function setPattern(next: Pattern, draft: DraftName = state.view, _allowLarger = true): Promise<void> {
+export async function setPattern(next: Pattern, draft: DraftName = state.view): Promise<void> {
   state.docs[draft] = commit(state.docs[draft] ?? createHistory(next), next);
   if (draft === "claude") state.view = "claude";
   await refresh();
@@ -167,7 +181,10 @@ export function ensureClaudeDraft(): void {
 }
 
 export function adoptClaude(): Promise<void> {
-  if (state.docs.claude) state.docs.mine = commit(state.docs.mine!, state.docs.claude.present);
+  if (state.docs.claude) {
+    for (const fn of adoptListeners) fn();
+    state.docs.mine = commit(state.docs.mine!, state.docs.claude.present);
+  }
   state.docs.claude = null;
   return showDraft("mine");
 }

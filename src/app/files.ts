@@ -84,13 +84,22 @@ const UNSAVED_KEY = "maillemaker:unsaved:v1"; // set while the autosave holds wo
 const TUTORIAL_KEY = "maillemaker:tour:seen:v2";
 let autosaveTimer = 0;
 
+/** How the last autosave went. Browser storage can be full or blocked. */
+let autosaved: "all" | "without-image" | "failed" = "all";
+const AUTOSAVE_LABELS = {
+  all: ["Autosaved*", "Autosaved in this browser — click Save to download a backup file"],
+  "without-image": ["Picture not saved", "Browser storage is full: the rings are autosaved but the picture is not. Click Save to download everything"],
+  failed: ["Not saved", "Browser storage is full or blocked, so nothing is autosaved. Click Save to download your work"],
+};
+
 function updateSaveIndicator(): void {
   const el = document.getElementById("save-indicator");
   if (!el) return;
   const dirty = isDirty();
-  el.textContent = dirty ? "Autosaved*" : "Saved";
+  const [label, title] = dirty ? AUTOSAVE_LABELS[autosaved] : ["Saved", "Saved"];
+  el.textContent = label;
   el.classList.toggle("dirty", dirty);
-  el.title = dirty ? "Autosaved in this browser — click Save to download a backup file" : "Saved";
+  el.title = title;
 }
 
 export function saveAutosaveNow(): void {
@@ -98,8 +107,10 @@ export function saveAutosaveNow(): void {
     if (isDirty()) localStorage.setItem(UNSAVED_KEY, "1");
     else localStorage.removeItem(UNSAVED_KEY);
   } catch {}
+  const before = autosaved;
   try {
     localStorage.setItem(AUTOSAVE_KEY, projectJson("mine"));
+    autosaved = "all";
   } catch {
     try {
       localStorage.setItem(
@@ -112,10 +123,12 @@ export function saveAutosaveNow(): void {
           }),
         ),
       );
+      autosaved = imageHooks.saved("mine") ? "without-image" : "all";
     } catch {
-      setStatus("Autosave skipped: browser storage full. Use Save.", true);
+      autosaved = "failed";
     }
   }
+  if (autosaved !== before && autosaved !== "all") setStatus(AUTOSAVE_LABELS[autosaved][1], true);
   updateSaveIndicator();
 }
 

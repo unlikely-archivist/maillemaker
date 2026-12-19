@@ -85,6 +85,41 @@ test("unsaved changes are still unsaved after a reload", async () => {
   expect(app.isDirty()).toBe(false);
 });
 
+test("the save indicator says so when browser storage is full", async () => {
+  const indicator = { textContent: "", title: "", classList: { toggle: () => {} } };
+  vi.stubGlobal("document", { getElementById: (id: string) => (id === "busy" ? { hidden: true } : id === "save-indicator" ? indicator : null) });
+  files.imageHooks.saved = () => ({ dataUrl: "x".repeat(5000), settings: {} });
+  let room = 4000;
+  vi.stubGlobal("localStorage", {
+    getItem: () => null,
+    removeItem: () => {},
+    setItem: (_: string, v: string) => { if (v.length > room) throw new Error("QuotaExceededError"); },
+  });
+  await paint(-1);
+  files.saveAutosaveNow();
+  expect(indicator.textContent).toBe("Picture not saved");
+  room = 10;
+  files.saveAutosaveNow();
+  expect(indicator.textContent).toBe("Not saved");
+  room = 1e6;
+  files.saveAutosaveNow();
+  expect(indicator.textContent).toBe("Autosaved*");
+});
+
+test("moving the tracing image autosaves and counts as unsaved, except on the suggested draft", () => {
+  files.initAutosave();
+  app.markSaved();
+  app.ensureClaudeDraft();
+  app.state.view = "claude";
+  app.notifyImageChange();
+  expect(app.isDirty()).toBe(false);
+  expect(storage.has("maillemaker:autosave:v1")).toBe(false);
+  app.state.view = "mine";
+  app.notifyImageChange();
+  expect(app.isDirty()).toBe(true);
+  expect(storage.has("maillemaker:autosave:v1")).toBe(true);
+});
+
 test("opening another project clears supplier picks and prices", async () => {
   app.state.preferredOffers["x"] = "offer";
   app.state.priceOverrides["x"] = 5;

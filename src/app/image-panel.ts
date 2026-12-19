@@ -21,8 +21,9 @@ import { contentCrop } from "../core/image-labels.ts";
 import { getMetal } from "../core/metals.ts";
 import { EMPTY, newPattern, resized, rowLength, type PaletteColor, type Pattern } from "../core/pattern.ts";
 import { imageHooks } from "./files.ts";
+import { ImageSessions, sessionKey } from "./image-sessions.ts";
 import type { Preview } from "./preview.ts";
-import { current, layout, onRefresh, setPattern, setStatus, STARTER_PALETTE, state, type DraftName } from "./state.ts";
+import { current, layout, notifyImageChange, onAdopt, onRefresh, setPattern, setStatus, STARTER_PALETTE, state, type DraftName } from "./state.ts";
 
 const MAX_SIDE = 1200;
 let settings: ImageSettings = structuredClone(DEFAULT_IMAGE_SETTINGS);
@@ -109,6 +110,7 @@ async function decodeImage(dataUrl: string) {
 
 export async function loadImage(dataUrl: string): Promise<void> {
   placeDecoded(await decodeImage(dataUrl));
+  notifyImageChange();
 }
 
 function placeDecoded({ source: decoded, crop }: Awaited<ReturnType<typeof decodeImage>>, keepSettings = false): void {
@@ -352,6 +354,7 @@ function initImportStudioModal(): void {
     dlg.close();
     render();
     updateOverlay();
+    notifyImageChange();
     onOpenImageTab?.();
     setStatus("Placed image as tracing overlay — use Image tool to move or resize");
   };
@@ -822,6 +825,7 @@ function syncScaleSlider(): void {
 
 export function commitImageMove(): void {
   if (converted) applyToSheet(undefined, true);
+  notifyImageChange();
 }
 
 export function hasImage(): boolean {
@@ -947,6 +951,7 @@ function render(): void {
           overlay.show = false;
           render();
           updateOverlay();
+          notifyImageChange();
         },
       }),
     ),
@@ -1044,25 +1049,26 @@ export function initImagePanel(container: HTMLElement, view: Preview): void {
   if (ovStudio) ovStudio.onclick = () => openImportStudio();
 
   const snapshot = () => ({ source, settings, converted, overlay: { ...overlay } });
-  const sessions = new Map<string, ReturnType<typeof snapshot>>();
-  let key = current().referenceImage ?? "";
+  const keyFor = (draft: DraftName) => sessionKey(state.docs[draft] ? draft : "mine", current(draft).referenceImage);
+  const sessions = new ImageSessions<ReturnType<typeof snapshot>>(keyFor(state.view));
 
-  const clear = () => {
-    source = null;
-    settings = structuredClone(DEFAULT_IMAGE_SETTINGS);
-    converted = false;
-    overlay.show = false;
+  const load = (saved?: ReturnType<typeof snapshot>) => {
+    source = saved?.source ?? null;
+    settings = saved?.settings ?? structuredClone(DEFAULT_IMAGE_SETTINGS);
+    converted = saved?.converted ?? false;
+    if (saved) Object.assign(overlay, saved.overlay);
+    else overlay.show = false;
   };
 
   imageHooks.clear = () => {
-    clear();
+    load();
     sessions.clear();
     render();
     updateOverlay();
   };
-  imageHooks.saved = (draft) => {
-    const target = current(draft).referenceImage ?? "";
-    const session = key === target ? snapshot() : sessions.get(target);
+  imageHooks.saved = (draft = state.view) => {
+    const target = keyFor(draft);
+    const session = sessions.key === target ? snapshot() : sessions.find(target);
     return session?.source ? { dataUrl: session.source.dataUrl, settings: { ...session.settings } } : undefined;
   };
   imageHooks.prepare = async (img) => {
@@ -1073,26 +1079,15 @@ export function initImagePanel(container: HTMLElement, view: Preview): void {
     };
   };
 
+  onAdopt(() => load(sessions.adopt(keyFor("claude"), snapshot())));
+
   onRefresh(() => {
-    const target = current().referenceImage ?? "";
-    if (target !== key) {
-      sessions.set(key, snapshot());
-      key = target;
-      clear();
-      const saved = sessions.get(target);
-      if (saved) {
-        source = saved.source;
-        settings = saved.settings;
-        converted = saved.converted;
-        Object.assign(overlay, saved.overlay);
-      }
-      for (const id of sessions.keys()) {
-        if (id !== "" && id !== key && id !== current("mine").referenceImage && id !== current("claude").referenceImage) sessions.delete(id);
-      }
-      render();
-    } else if (source) {
-      render();
-    }
+    const target = keyFor(state.view);
+    const switched = target !== sessions.key;
+    if (switched) load(sessions.switchTo(target, snapshot()));
+    // keep the plain sheet's image too, so undoing back to it brings the image back
+    sessions.keepOnly([sessionKey("mine"), keyFor("mine"), ...(state.docs.claude ? [keyFor("claude")] : [])]);
+    if (switched || source) render();
     updateOverlay();
   });
 

@@ -1,5 +1,5 @@
 import { reviewInlay } from "./inlay-panel.ts";
-import { parseProjectFile } from "../core/project-file.ts";
+import { parseProjectFile, patternSchema } from "../core/project-file.ts";
 // Link from the local MCP server to this tab. Claude's tool calls arrive here as {id, method, params} and run on
 // Claude's draft, live in the open page, so the user can watch.
 import { pickLayout } from "../core/e41-solver.ts";
@@ -7,7 +7,7 @@ import { gridForSize, patternStats, rowChartText } from "../core/counts.ts";
 import { floodFill, replaceColor } from "../core/edit.ts";
 import { imageLabels, outlinesInImage, scorePattern } from "../core/image-feedback.ts";
 import type { ImageSettings } from "../core/image-to-pattern.ts";
-import { resized, withRings, type PaletteColor, type RowMode } from "../core/pattern.ts";
+import { resized, withRings, type PaletteColor, type Pattern, type RowMode } from "../core/pattern.ts";
 import { findRingSize, RING_SIZES, ringSizeId, aspectRatio } from "../core/ring-sizes.ts";
 import { compareImage } from "./bridge-previews.ts";
 import { chartPng, projectJson } from "./files.ts";
@@ -23,6 +23,13 @@ async function onClaude(): Promise<void> {
     state.view = "claude";
     await refresh();
   }
+}
+
+/** Refuse a change that would make a draft the app can't draw or reopen, such as a ring whose color isn't in the palette. */
+async function commitDraft(next: Pattern): Promise<void> {
+  const checked = patternSchema.safeParse(next);
+  if (!checked.success) throw new Error(checked.error.issues[0]?.message ?? "invalid pattern");
+  await setPattern(next, "claude");
 }
 
 function summary() {
@@ -77,12 +84,12 @@ const handlers: Record<string, (p: Params) => unknown> = {
       p = resized(p, g.cols, g.rows);
     }
     if (typeof o.cols === "number" || typeof o.rows === "number") p = resized(p, Number(o.cols ?? p.cols), Number(o.rows ?? p.rows));
-    await setPattern(p, "claude");
+    await commitDraft(p);
     return summary();
   },
   async setPalette(o) {
     await onClaude();
-    await setPattern({ ...current("claude"), palette: o.colors as PaletteColor[] }, "claude");
+    await commitDraft({ ...current("claude"), palette: o.colors as PaletteColor[] });
     return summary();
   },
   async placeImage(o) {
@@ -96,22 +103,22 @@ const handlers: Record<string, (p: Params) => unknown> = {
   async convert(o) {
     await onClaude();
     updateSettings((o.settings ?? {}) as Partial<ImageSettings>);
-    await setPattern(convert(current("claude")), "claude");
+    await commitDraft(convert(current("claude")));
     return { ...summary(), score: score(), settings: getSettings() };
   },
   async paint(o) {
     await onClaude();
-    await setPattern(withRings(current("claude"), o.rings as { row: number; col: number; color: number }[]), "claude");
+    await commitDraft(withRings(current("claude"), o.rings as { row: number; col: number; color: number }[]));
     return { ...summary(), score: score() };
   },
   async fill(o) {
     await onClaude();
-    await setPattern(floodFill(current("claude"), Number(o.row), Number(o.col), Number(o.color)), "claude");
+    await commitDraft(floodFill(current("claude"), Number(o.row), Number(o.col), Number(o.color)));
     return { ...summary(), score: score() };
   },
   async replaceColor(o) {
     await onClaude();
-    await setPattern(replaceColor(current("claude"), Number(o.from), Number(o.to)), "claude");
+    await commitDraft(replaceColor(current("claude"), Number(o.from), Number(o.to)));
     return { ...summary(), score: score() };
   },
   async counts() {
