@@ -13,7 +13,7 @@ export type BackdropMode = "dark" | "slate" | "light";
 
 /** Every new sheet starts as plain silver. */
 export const STARTER_PALETTE: PaletteColor[] = [
-  { name: "silver", hex: "#c9ccd1", catalogColor: "Bright Aluminum" },
+  { name: "Silver", hex: "#c9ccd1", catalogColor: "Bright Aluminum" },
 ];
 
 export function resolveLayout(layouts: E41Layout[], p: Pattern): E41Layout | null {

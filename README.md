@@ -1,18 +1,49 @@
-# Maillemaker
+# ![Maillemaker](docs/logo.png)
 
-![Maillemaker showing a lamb portrait woven in European 4-in-1, with the palette on the left and ring counts on the right](docs/preview.png)
-
-Turn a picture into a European 4-in-1 chainmaille inlay you can weave. Free, and it runs in your browser.
+A free, open source design tool for planning European 4-in-1 chainmaille inlays. It runs in your browser.
 
 **[Open Maillemaker](https://erynmontgomery.com/maillemaker/)**
 
+![The Maillemaker app with a red and gold wyvern banner in the middle, the color palette on the left, and a shopping list with prices on the right](docs/preview.png)
+
 ## What it does
 
-- Converts an image to rings, or lets you paint ring by ring, including cut-out gaps.
-- Shows the sheet as metal rings in 3D, spaced the way your ring size can really link.
-- Counts rings per color and estimates weight, cost, and finished size. Size is a range because it depends on how far the weave is stretched.
-- Matches colors to rings sold by maille suppliers and builds a shopping list.
-- Gives you a row-by-row checklist to weave from, plus a printable chart.
+1. **Set up:** choose your jump ring size and the dimensions of your piece.
+2. **Pick colors:** build a palette from ring colors real suppliers sell.
+3. **Design:** paint ring by ring, fill, replace colors, and mirror for symmetry.
+4. **Import a picture:** convert it to rings, or keep it as an overlay to paint over.
+5. **Shape it:** remove rings to cut a custom outline, and adjust the stretch to see how it hangs.
+6. **Check the numbers:** finished size range, ring counts, weight, weaving time, and materials cost.
+7. **Shop:** get a list of what to buy, with prices and which supplier has it.
+8. **Weave:** check off rows as you go, or download a 3D image, a printable chart, or row-by-row text.
+
+## How it works
+
+**Bring in a picture.** Crop it, tune the colors, and choose how many ring colors to use. The preview in the middle shows it in rings before you commit.
+
+![The import window, with the original picture on the left, a ring preview in the middle, and color and size options](docs/import-picture.png)
+
+**Shape it and fill it in.** Mirror mode cuts both sides at once. Add a border with a bigger brush, then fill whole areas in one click.
+
+| Cut the outline | Add a border | Fill the background |
+|---|---|---|
+| ![Silver sheet cut to a pointed banner shape around a wyvern](docs/shape-cut.png) | ![The same banner with a copper and red border](docs/shape-border.png) | ![The same banner with its background filled in black](docs/shape-fill.png) |
+
+**Plan the build.** Shopping warns you when nobody sells a color in your ring size, so you can swap it before you order.
+
+| Check the numbers | Catch missing colors | Get the order | Weave it |
+|---|---|---|---|
+| ![Materials panel with ring counts, size, weight, time and cost](docs/panel-materials.png) | ![Shopping panel warning that the copper color is not sold in this ring size](docs/panel-shopping.png) | ![Shopping panel with packs, prices and an order total for one supplier](docs/panel-order.png) | ![Weave panel with a checklist of rows](docs/panel-weave.png) |
+
+**Weave one row at a time.** Focused mode shows which colors to pick up next.
+
+![Weave mode, showing the colors to pick up for the current row and a checklist of finished rows](docs/weave.png)
+
+**Or print the chart** and work from paper.
+
+| Picture | Rings | Chart |
+|---|---|---|
+| ![Flat drawing of a red and gold wyvern](docs/step-picture.png) | ![The same wyvern as a finished chainmaille banner with a gold border](docs/step-rings.png) | ![Numbered ring chart of the banner](docs/step-chart.png) |
 
 Your design autosaves in your browser. Use **Save** to download a backup. Prices and stock can be out of date, so check the shop before ordering.
 
@@ -46,5 +77,3 @@ Bug reports, ideas, and pull requests are welcome, from maillers as well as prog
 ## License
 
 The code is licensed under [AGPL-3.0](LICENSE). You can use, change, and share it. If you distribute a modified version or run one for others, you must share its source under the same license.
-
-The lamb example and the preview image above are adapted from [Dainty white lamb](https://commons.wikimedia.org/wiki/File:Dainty_white_lamb.jpg) by PiggiusMax and are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See the [list of changes](public/examples/lamb-credit.txt).

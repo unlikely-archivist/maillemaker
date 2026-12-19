@@ -500,12 +500,13 @@ function renderShopping(p: ReturnType<typeof current>, colorCounts: ReturnType<t
     costText,
     "excl. shipping & tax",
   );
+  const orderedRings = plan.lines.reduce((s, l) => s + (l.selectedOffer ? l.ringsToBuy : 0), 0);
   addCard(
     "Order Plan",
     `${plan.totalPacks} pack${plan.totalPacks === 1 ? "" : "s"}`,
     plan.supplierCount === 0
       ? "no order needed"
-      : `${plan.supplierCount} supplier${plan.supplierCount === 1 ? "" : "s"} · ${plan.totalRingsToBuy.toLocaleString()}r`,
+      : `${plan.supplierCount} supplier${plan.supplierCount === 1 ? "" : "s"} · ${orderedRings.toLocaleString()}r`,
   );
 
   if (metaEl) {
@@ -546,9 +547,10 @@ function renderShopping(p: ReturnType<typeof current>, colorCounts: ReturnType<t
       const priceTxt = o.price !== null ? formatMoney(o.price, o.currency) : "check site";
       const matchTxt = o.match === "exact" ? "" : ` [${o.supplierSize}]`;
       const finishTxt = o.finish && o.finish !== "bare" && o.finish !== "shiny" ? ` (${o.finish})` : "";
+      const shortPack = o.packType === "rings" ? `${o.ringsPerPack}r` : formatPackLabel(o.packType, o.packQty, o.ringsPerPack, o.ringsPerPackEstimated);
       const opt = el("option", {
         value: offerKey(o),
-        textContent: `${sup?.short ?? o.supplier.toUpperCase()}${finishTxt} · ${priceTxt}/${formatPackLabel(o.packType, o.packQty, o.ringsPerPack, o.ringsPerPackEstimated)}${matchTxt}`,
+        textContent: `${sup?.short ?? o.supplier.toUpperCase()}${finishTxt} · ${priceTxt}/${shortPack}${matchTxt}`,
       });
       if (item.selectedOffer === o) opt.selected = true;
       sel.append(opt);

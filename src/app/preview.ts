@@ -339,10 +339,13 @@ export class Preview {
     const { width, height } = this.viewSize();
     const aspect = width / height;
     const w = b.max.x - b.min.x, h = b.max.y - b.min.y;
-    // Reserve breathing room at top so the 2-row toolbar never obscures the first rows of the sheet
-    this.viewHeightMm = Math.max(h * 1.28, (w / aspect) * 1.14);
+    // Reserve breathing room at top so the toolbar (and optional overlay bar) never obscures the first rows
+    const ovBar = document.getElementById("image-overlay-bar");
+    const hasOverlayBar = Boolean(ovBar && !ovBar.hidden);
+    const hPad = hasOverlayBar ? 1.40 : 1.28;
+    this.viewHeightMm = Math.max(h * hPad, (w / aspect) * 1.14);
     this.camera.zoom = 1;
-    const topShift = this.viewHeightMm * 0.045;
+    const topShift = this.viewHeightMm * (hasOverlayBar ? 0.085 : 0.045);
     this.camera.position.set((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2 + topShift, 50);
     this.updateCamera();
   }
