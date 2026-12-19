@@ -3,7 +3,9 @@ import { adjustRgb, hexToRgb, labDist2, nearest, rgbToHex, rgbToLab, type Adjust
 import { labelPixels, readAlpha, readRgb, removeThin, type KnockoutMode, type LabelInput, type TransparentMode } from "./image-labels.ts";
 import type { E41Layout } from "./e41-solver.ts";
 import { EMPTY, rowLength, type PaletteColor, type Pattern } from "./pattern.ts";
-import { cleanupLone, cleanupSmallRegions, growOutlines } from "./pattern-cleanup.ts";
+import { cleanupLone, cleanupSmallRegions, fillColumnGaps, growOutlines, widenThinColumns } from "./pattern-cleanup.ts";
+import { RING_SIZES, ringSizeId } from "./ring-sizes.ts";
+import { visibleFootprint } from "./ring-visibility.ts";
 
 export interface Pixels {
   width: number;
@@ -464,7 +466,7 @@ function detailSize(img: Pixels, crop: CropBox, fit: (long: number) => { cols: n
 export function imageToPattern(img: Pixels, base: Pattern, l: E41Layout, s: ImageSettings): Pattern {
   const allowed = (s.allowed.length ? s.allowed : base.palette.map((_, i) => i)).filter((i) => i < base.palette.length);
   if (!allowed.includes(s.background)) allowed.unshift(s.background);
-  const { crop, kx, ky, ox, oy } = imagePlacement(img, base, l, s);
+  const { crop, kx, ky, ox, oy, W: sheetW, H: sheetH } = imagePlacement(img, base, l, s);
   const knockoutMode = s.knockoutMode ?? "global";
   const transparent = s.transparent ?? "white";
   // explicit fields: ImageData exposes width/height/data as getters, which object spread drops
@@ -537,19 +539,27 @@ export function imageToPattern(img: Pixels, base: Pattern, l: E41Layout, s: Imag
       return out;
     };
   } else {
-    // Physical E4-1 weave mapping: sample each ring's cell at its real physical position (sx/sy + odd-row half shift)
+    // Physical E4-1 weave mapping: sample only where each ring's metal shows in the finished sheet.
+    // Rings lean, so a ring on a color edge takes the color under its visible front, not under its center.
+    const size = RING_SIZES.find((r) => ringSizeId(r) === base.ringSizes[0]);
+    // Rings are taller than the row spacing, so their visible metal reaches into the rows above and below. The
+    // complaint is about the sideways lean, so keep the footprint's sideways shape and squeeze it into its own row:
+    // one-row stripes and bars come out exactly as before.
+    const squeeze = (pts: [number, number][]): [number, number][] => {
+      const reach = Math.max(1e-6, ...pts.map(([, dy]) => Math.abs(dy)));
+      return pts.map(([dx, dy]) => [dx, (dy / reach) * (l.sy / 2) * 0.98]);
+    };
+    const fp = size ? visibleFootprint(size.idMm, size.wireMm, l) : null;
+    const footprint = fp ? { even: squeeze(fp.even), odd: squeeze(fp.odd) } : null;
     const n = Math.min(8, Math.max(2, Math.ceil(l.sx / kx)));
+    const box: [number, number][] = [];
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) box.push([((i + 0.5) / n - 0.5) * l.sx, ((j + 0.5) / n - 0.5) * l.sy]);
     cellSamples = (r: number, col: number) => {
       const cx = col * l.sx + (r % 2) * (l.sx / 2) + l.sx / 2, cy = r * l.sy + l.sy / 2;
-      const out: [number, number][] = [];
-      for (let i = 0; i < n; i++) {
-        for (let j = 0; j < n; j++) {
-          const sheetX = cx + ((i + 0.5) / n - 0.5) * l.sx;
-          const sheetY = cy + ((j + 0.5) / n - 0.5) * l.sy;
-          out.push([(sheetX - ox) / kx, (sheetY - oy) / ky]);
-        }
-      }
-      return out;
+      const offsets = footprint ? (r % 2 === 0 ? footprint.even : footprint.odd) : box;
+      // a border ring's front can hang past the sheet edge: read the sheet's edge there, not "outside the picture"
+      const clampX = (x: number) => Math.min(sheetW - 1e-6, Math.max(0, x)), clampY = (y: number) => Math.min(sheetH - 1e-6, Math.max(0, y));
+      return offsets.map(([dx, dy]) => [(clampX(cx + dx) - ox) / kx, (clampY(cy + dy) - oy) / ky] as [number, number]);
     };
   }
 
@@ -611,6 +621,45 @@ export function imageToPattern(img: Pixels, base: Pattern, l: E41Layout, s: Imag
 
   // 4. cleanup and outlines on the ring grid
   let out: Pattern = { ...base, rings };
+  // lines need two full visible columns to read in the weave; pixel-exact grid mapping is left as drawn
+  if (!isGrid) {
+    const coverage = (r: number, col: number, color: number) => {
+      const pts = cellSamples(r, col);
+      return pts.filter(([px, py]) => labelAtPx(px, py) === color).length / Math.max(1, pts.length);
+    };
+    // the most common non-background color under a background ring's visible front, with its share
+    const strongestOther = (r: number, col: number): [number, number] => {
+      const counts = new Map<number, number>();
+      const pts = cellSamples(r, col);
+      for (const [px, py] of pts) {
+        const v = labelAtPx(px, py);
+        if (v !== s.background && v !== EMPTY && v >= 0) counts.set(v, (counts.get(v) ?? 0) + 1);
+      }
+      const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+      return best ? [best[0], best[1] / Math.max(1, pts.length)] : [EMPTY, 0];
+    };
+    const rescueThinLines = (p: Pattern, background: number, cov: typeof coverage): Pattern => {
+      // a line narrower than a ring that falls between two columns wins neither ring's vote and vanishes;
+      // when two background rings side by side hold half a ring of one color between them, both take it
+      const next = p.rings.slice();
+      for (let r = 0; r < p.rows; r++) for (let col = 0; col + 1 < rowLength(p, r); col++) {
+        const i = r * p.cols + col;
+        if (p.rings[i] !== background || p.rings[i + 1] !== background) continue;
+        const [color, a] = strongestOther(r, col);
+        if (color === EMPTY || a < 0.1) continue;
+        // only a line standing on its own: beside a shape of that color the pair is just the shape's edge
+        if (p.rings[i - 1] === color && col > 0) continue;
+        if (col + 2 < rowLength(p, r) && p.rings[i + 2] === color) continue;
+        const b = cov(r, col + 1, color);
+        if (b >= 0.1 && a + b >= 0.5) { next[i] = color; next[i + 1] = color; }
+      }
+      return { ...p, rings: next };
+    };
+    out = rescueThinLines(out, s.background, coverage);
+    out = fillColumnGaps(out, s.background);
+    out = widenThinColumns(out, s.background, coverage);
+    out = fillColumnGaps(out, s.background);
+  }
   if (s.removeLone) out = cleanupLone(out);
   if (s.minRegion > 1) out = cleanupSmallRegions(out, s.minRegion);
   if (s.outlines.length) out = growOutlines(out, s.outlineInto >= 0 ? [s.background, s.outlineInto] : [s.background], s.outlines);

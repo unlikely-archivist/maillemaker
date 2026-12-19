@@ -19,8 +19,9 @@ import {
 import { stockedRingColors } from "../core/catalog.ts";
 import { contentCrop } from "../core/image-labels.ts";
 import { getMetal } from "../core/metals.ts";
-import { EMPTY, newPattern, resized, rowLength, type PaletteColor, type Pattern } from "../core/pattern.ts";
+import { colorKey, EMPTY, mergeDuplicateColors, newPattern, resized, rowLength, type PaletteColor, type Pattern } from "../core/pattern.ts";
 import { el } from "./dom.ts";
+import { openRingColorPicker } from "./ring-color-picker.ts";
 import { imageHooks } from "./files.ts";
 import { ImageSessions, sessionKey } from "./image-sessions.ts";
 import type { Preview } from "./preview.ts";
@@ -49,6 +50,9 @@ const imp = {
   recId: "", // chosen suggested size; empty once the user types their own
   style: "crisp" as "crisp" | "smooth" | "dither",
   extractedPalette: [] as PaletteColor[],
+  /** Ring colors chosen in place of the picture's own, keyed by the picture color's colorKey. The picture is still
+   *  matched against its own colors, so swapping black for red keeps the same shapes, now in red rings. */
+  swaps: new Map<string, PaletteColor>(),
   stageBox: { x: 0, y: 0, w: 1, h: 1 }, // drawn image rect inside #imp-crop-stage
 };
 let modalInitialized = false;
@@ -328,7 +332,7 @@ function initImportStudioModal(): void {
     targetPattern.defaultMetal = cur.defaultMetal;
 
     settings = buildImportSettings();
-    const result = withoutUnusedColors(imageToPattern(source.pixels, targetPattern, layout()!, settings));
+    const result = withSwaps(withoutUnusedColors(imageToPattern(source.pixels, targetPattern, layout()!, settings)));
     converted = true;
     overlay.show = true;
     await setPattern(result);
@@ -362,7 +366,9 @@ function initImportStudioModal(): void {
 function buildImportSettings(): ImageSettings {
   return {
     ...structuredClone(DEFAULT_IMAGE_SETTINGS),
-    mapping: "grid",
+    // pixel art maps one pixel to one ring exactly; drawings and photos follow the real weave, so each ring
+    // takes the color its visible front lands on and thin lines come out as full columns
+    mapping: source?.pixelArt.isPixelArt ? "grid" : "physical",
     fit: "stretch",
     place: null,
     crop: { ...imp.crop },
@@ -408,6 +414,12 @@ function sheetPalette(): PaletteColor[] {
   return [silver, ...pal.filter((c) => c !== silver)];
 }
 
+/** The picture's colors replaced by the ring colors chosen for them in the dialog. */
+function withSwaps(p: Pattern): Pattern {
+  if (!imp.swaps.size) return p;
+  return mergeDuplicateColors({ ...p, palette: p.palette.map((c) => imp.swaps.get(colorKey(c)) ?? c) });
+}
+
 /** Drop colors the picture asked for but no ring ended up using. */
 function withoutUnusedColors(p: Pattern): Pattern {
   if (imp.colorMode !== "extract") return p;
@@ -445,11 +457,35 @@ function renderImportSwatches(): void {
     }));
     return;
   }
+  const cur = current();
   for (const c of pal) {
+    const swapped = imp.swaps.get(colorKey(c));
+    const shown = swapped ?? c;
     const dot = el("span", { className: "dot" });
-    dot.style.background = c.hex;
-    box.append(el("span", { className: "imp-swatch-chip" }, dot, c.name));
+    dot.style.background = shown.hex;
+    const chip = el("button", {
+      type: "button",
+      className: "imp-swatch-chip" + (swapped ? " swapped" : ""),
+      title: `Click to use a different ring color for the picture's ${c.name}`,
+    }, dot, shown.name);
+    if (swapped) chip.append(el("span", { className: "was", textContent: `was ${c.name}` }));
+    chip.setAttribute("aria-label", `${shown.name}${swapped ? `, in place of ${c.name}` : ""}. Change ring color`);
+    chip.onclick = () => openRingColorPicker({
+      title: `Ring color for the picture's ${c.name}`,
+      ringSize: cur.ringSizes[0],
+      metal: shown.metal ?? cur.defaultMetal ?? "anodized-aluminum",
+      current: shown,
+      reset: swapped ? { label: `Back to ${c.name}`, onReset: () => { imp.swaps.delete(colorKey(c)); renderImportSwatches(); scheduleImportPreview(false); } } : undefined,
+      onPick: (ring) => {
+        if (colorKey(ring) === colorKey(c)) imp.swaps.delete(colorKey(c));
+        else imp.swaps.set(colorKey(c), ring);
+        renderImportSwatches();
+        scheduleImportPreview(false);
+      },
+    });
+    box.append(chip);
   }
+  if (pal.length) box.append(el("span", { className: "hint imp-swap-hint", textContent: "Click a color to swap it for another ring color." }));
 }
 
 function syncImportColorControls(): void {
@@ -590,7 +626,7 @@ function updateImportPixelPreview(): void {
     relax: cur.relax,
   });
   const s = buildImportSettings();
-  const pat = imageToPattern(source.pixels, target, l, s);
+  const pat = withSwaps(imageToPattern(source.pixels, target, l, s));
 
   // Draw rings, not flat squares, so thin details that get lost in the weave look lost here too
   const ratio = l.sy / l.sx;
@@ -632,6 +668,7 @@ export function openImportStudio(): void {
   imp.colorMode = "extract";
   imp.snapToReal = true;
   imp.background = source.hasAlpha ? "silver" : "keep";
+  imp.swaps.clear();
 
   // Sync form inputs
   (document.getElementById("imp-br") as HTMLInputElement).value = String(imp.adjust.brightness);

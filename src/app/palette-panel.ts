@@ -1,10 +1,11 @@
 // Colors tab: the palette editor, the list of ring colors suppliers sell, and the numbered swatches in the toolbar.
-import { getSupplier, inferColorMetal, knownColorsFor, SUPPLIER_CATALOG } from "../core/catalog.ts";
+import { getSupplier, inferColorMetal, knownColorsFor, nearestStockedColor, SUPPLIER_CATALOG } from "../core/catalog.ts";
 import { fillSheet } from "../core/edit.ts";
 import { getMetal, METALS, type MetalId } from "../core/metals.ts";
-import { EMPTY, type PaletteColor } from "../core/pattern.ts";
+import { colorKey, EMPTY, swapPaletteColor, type PaletteColor } from "../core/pattern.ts";
 import { findRingSize } from "../core/ring-sizes.ts";
 import { $, el } from "./dom.ts";
+import { openRingColorPicker } from "./ring-color-picker.ts";
 import type { Preview } from "./preview.ts";
 import { current, layout, onRefresh, setPattern, setStatus, state } from "./state.ts";
 
@@ -270,7 +271,50 @@ function renderPalette(force = false): void {
     };
     colorInput.onchange = () => {
       lastPaletteSig = "";
-      updateColor(i, { hex: colorInput.value });
+      const cur = current();
+      const before = cur.palette[i];
+      // the shopping list buys by name, so a recolored swatch takes the name of the nearest ring actually sold;
+      // the shade picked stays as drawn
+      const ring = nearestStockedColor(colorInput.value, cur.ringSizes[0], inferColorMetal(before, cur.defaultMetal));
+      if (!ring) {
+        updateColor(i, { hex: colorInput.value });
+        setStatus(`No ${getMetal(inferColorMetal(before, cur.defaultMetal)).label} rings are sold in ${cur.ringSizes[0]}: ${before.name} is now a custom color to source yourself`, false, true);
+        return;
+      }
+      setPattern(swapPaletteColor(cur, i, { ...ring, hex: colorInput.value }));
+      if (ring.name !== before.name) setStatus(`${before.name} → ${ring.name}: the nearest ring sold in ${cur.ringSizes[0]}. The shopping list now buys ${ring.name}.`, false, true);
+    };
+
+    const swap = el("button", {
+      type: "button",
+      className: "ghost-btn swatch-swap-btn",
+      textContent: "Swap",
+      title: `Swap ${c.name} for another ring color. Every ${c.name} ring changes, and so does the shopping list.`,
+    });
+    swap.setAttribute("aria-label", `Swap ${c.name} for another ring color`);
+    swap.onclick = (e) => {
+      e.stopPropagation();
+      const cur = current();
+      openRingColorPicker({
+        title: `Swap ${c.name}`,
+        ringSize: cur.ringSizes[0],
+        // a plain "Silver" reads as bright aluminum; open on the sheet's metal so the full color range shows
+        metal: c.metal ?? cur.defaultMetal ?? "anodized-aluminum",
+        current: c,
+        onPick: (ring) => {
+          const now = current();
+          const at = now.palette.findIndex((x) => colorKey(x) === colorKey(c));
+          if (at < 0) return;
+          const used = now.rings.filter((r) => r === at).length;
+          const merged = now.palette.some((x, j) => j !== at && colorKey(x) === colorKey(ring));
+          lastPaletteSig = "";
+          lastPaletteLen = 0;
+          const next = swapPaletteColor(now, at, ring);
+          state.color = Math.min(state.color, next.palette.length - 1);
+          setPattern(next);
+          setStatus(`Swapped ${c.name} for ${ring.name}${used ? ` (${used.toLocaleString()} rings)` : ""}${merged ? `, merged with the ${ring.name} already in your palette` : ""}`, false, true);
+        },
+      });
     };
 
     const del = el("button", {
@@ -298,7 +342,7 @@ function renderPalette(force = false): void {
       }
     };
 
-    row.append(selectBtn, name, colorInput, del);
+    row.append(selectBtn, name, colorInput, swap, del);
     box.append(row);
   });
 

@@ -151,3 +151,21 @@ export function countTrimmedRings(p: Pattern, cols: number, rows: number, anchor
   }
   return trimmed;
 }
+
+/** Palette entries that are the same color (same name, shade, metal and catalog color) become one; rings follow. */
+export function mergeDuplicateColors(p: Pattern): Pattern {
+  const keys = p.palette.map(colorKey);
+  const first = keys.map((k) => keys.indexOf(k));
+  if (first.every((f, i) => f === i)) return p;
+  const kept = p.palette.map((_, i) => i).filter((i) => first[i] === i);
+  const newIndex = first.map((f) => kept.indexOf(f));
+  return { ...p, palette: kept.map((i) => p.palette[i]), rings: p.rings.map((v) => (v === EMPTY ? EMPTY : newIndex[v])) };
+}
+
+/**
+ * Replace palette color `i` with `color` in place: every ring painted with it changes, and so does what the
+ * shopping list buys. If the palette already has that color, the two merge.
+ */
+export function swapPaletteColor(p: Pattern, i: number, color: PaletteColor): Pattern {
+  return mergeDuplicateColors({ ...p, palette: p.palette.map((c, j) => (j === i ? { ...color } : c)) });
+}

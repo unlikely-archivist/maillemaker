@@ -78,3 +78,69 @@ export function growOutlines(p: Pattern, into: number[], layers: number[]): Patt
   }
   return { ...p, rings };
 }
+
+/**
+ * Rings sharing a visible column in the weave: the fronts of even-row ring c and odd-row ring c − 1 line up,
+ * so the ring above and below (r, c) in its column sits at c − 1 from an even row and c + 1 from an odd row.
+ */
+export function columnNeighbors(p: Pattern, r: number, c: number): [number, number][] {
+  const cc = r % 2 === 0 ? c - 1 : c + 1;
+  return ([[r - 1, cc], [r + 1, cc]] as [number, number][]).filter(([rr, x]) => rr >= 0 && rr < p.rows && x >= 0 && x < rowLength(p, rr));
+}
+
+/**
+ * A line in the weave only reads when its visible columns are unbroken. A background ring whose column neighbors
+ * above and below share another color splits that column, so it takes their color, unless it belongs to a
+ * horizontal background stripe (a ring beside it that is sandwiched the same way), which is drawn on purpose.
+ */
+export function fillColumnGaps(p: Pattern, background: number): Pattern {
+  const rings = p.rings.slice();
+  const at = (r: number, c: number) => (c >= 0 && c < rowLength(p, r) ? p.rings[r * p.cols + c] : undefined);
+  const sandwich = (r: number, c: number): number | undefined => {
+    if (at(r, c) !== background) return undefined;
+    const ns = columnNeighbors(p, r, c);
+    if (ns.length < 2) return undefined;
+    const [a, b] = ns.map(([rr, cc]) => p.rings[rr * p.cols + cc]);
+    return a === b && a !== background && a !== EMPTY ? a : undefined;
+  };
+  for (let r = 0; r < p.rows; r++) for (let c = 0; c < rowLength(p, r); c++) {
+    const color = sandwich(r, c);
+    if (color === undefined) continue;
+    if (sandwich(r, c - 1) === color || sandwich(r, c + 1) === color) continue;
+    rings[r * p.cols + c] = color;
+  }
+  return { ...p, rings };
+}
+
+/**
+ * A vertical line one visible column wide barely shows in the weave. A thin line is a run of same-colored rings
+ * (not background) down one visible column with neither ring beside each of them in its row the same color.
+ * The whole run spreads one column toward the side the picture covers more, so the line becomes two columns wide.
+ */
+export function widenThinColumns(p: Pattern, background: number, coverage: (r: number, c: number, color: number) => number): Pattern {
+  const rings = p.rings.slice();
+  const at = (r: number, c: number) => (c >= 0 && c < rowLength(p, r) ? p.rings[r * p.cols + c] : undefined);
+  const thin = (r: number, c: number, color: number) => at(r, c) === color && at(r, c - 1) !== color && at(r, c + 1) !== color;
+  const seen = new Uint8Array(p.rings.length);
+  for (let r = 0; r < p.rows; r++) for (let c = 0; c < rowLength(p, r); c++) {
+    const me = p.rings[r * p.cols + c];
+    if (seen[r * p.cols + c] || me === background || me === EMPTY || !thin(r, c, me)) continue;
+    // collect the run down its visible column
+    const run: [number, number][] = [];
+    const stack: [number, number][] = [[r, c]];
+    seen[r * p.cols + c] = 1;
+    while (stack.length) {
+      const [rr, cc] = stack.pop()!;
+      run.push([rr, cc]);
+      for (const [nr, nc] of columnNeighbors(p, rr, cc)) {
+        if (!seen[nr * p.cols + nc] && thin(nr, nc, me)) { seen[nr * p.cols + nc] = 1; stack.push([nr, nc]); }
+      }
+    }
+    if (run.length < 2) continue;
+    const score = (dir: number) => run.reduce((t, [rr, cc]) => t + (at(rr, cc + dir) === background ? coverage(rr, cc + dir, me) : 0), 0);
+    // ties go right, so a line centered on its column still widens one way only
+    const dir = score(-1) > score(1) + 1e-9 ? -1 : 1;
+    for (const [rr, cc] of run) if (at(rr, cc + dir) === background) rings[rr * p.cols + cc + dir] = me;
+  }
+  return { ...p, rings };
+}
