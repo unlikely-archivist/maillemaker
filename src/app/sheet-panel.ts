@@ -118,7 +118,6 @@ function openResizeDialog(req: PendingResize): void {
   pendingResize = req;
   const dlg = $<HTMLDialogElement>("modal-resize");
   const keepGridRadio = dlg.querySelector<HTMLInputElement>('input[value="keep-grid"]')!;
-  const scaleRadio = dlg.querySelector<HTMLInputElement>('input[value="scale"]')!;
   const padRadio = dlg.querySelector<HTMLInputElement>('input[value="pad-crop"]')!;
   const keepGridCard = keepGridRadio.closest<HTMLElement>(".radio-card")!;
   const anchorWrap = $("resize-anchor-wrap");

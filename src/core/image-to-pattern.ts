@@ -113,14 +113,6 @@ export function gridForImage(img: Pixels, p: Pattern, l: E41Layout, s: ImageSett
   return { cols: Math.max(2, Math.ceil((right - shift) / l.sx)), rows: Math.max(2, Math.ceil(bottom / l.sy)) };
 }
 
-/** Rows that make the sheet match the (cropped) image's aspect ratio for a given width in rings. */
-export function rowsForAspect(img: Pixels, s: ImageSettings, cols: number, l: E41Layout, rowMode: Pattern["rowMode"]): number {
-  const c = cropBox(img, s);
-  const shift = rowMode === "equal" ? l.sx / 2 : 0;
-  const W = (cols - 1) * l.sx + shift + l.sx;
-  return Math.max(2, Math.round((W * (c.h / c.w)) / l.sy));
-}
-
 export interface PixelArtInfo {
   isPixelArt: boolean;
   suggestedCols: number;

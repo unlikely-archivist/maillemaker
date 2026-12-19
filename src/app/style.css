@@ -1,4 +1,4 @@
-/* Pure black, sharp-square retro gothic studio aesthetic inspired by bloodnbinary.neocities.org/tools */
+/* Pure black, sharp-square retro gothic studio aesthetic */
 :root {
   --bg: #000000;
   --face: #0d0d0d;
@@ -138,7 +138,7 @@ input[type="number"], input[type="text"], select {
 input[type="number"]:hover, input[type="text"]:hover, select:hover { border-color: #808080; }
 input[type="number"] { font-variant-numeric: tabular-nums; }
 
-/* Retro square sliders matching bloodnbinary/tools.css */
+/* Retro square sliders */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
@@ -1282,6 +1282,9 @@ table.counts td:first-child { text-align: left; font-family: var(--font-sans); }
 /* ---------- Touch / iPad Ergonomics ---------- */
 @media (pointer: coarse) {
   button, select, input:not([type="checkbox"]):not([type="range"]):not([type="color"]) { min-height: 36px; }
+  /* iOS zooms the page when a focused field's text is under 16px */
+  select, input[type="number"], input[type="text"] { font-size: 16px !important; }
+  .mirror-select select { max-width: none; }
   .tool-btn { height: 34px; padding: 0 9px; }
   .tool-btn.small-tool { height: 32px; }
   .tb-swatch, .tb-swatch-add { min-width: 32px; height: 32px; }

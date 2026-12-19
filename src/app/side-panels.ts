@@ -6,7 +6,6 @@ import {
   inferColorMetal,
   knownColorsFor,
   offerKey,
-  offersForColor,
   SUPPLIER_CATALOG,
   type ShoppingPlan,
 } from "../core/catalog.ts";
@@ -14,7 +13,7 @@ import { patternStats, rowChart, rowChartText, sizeRangeText } from "../core/cou
 import { analyzeTopology, fillSheet } from "../core/edit.ts";
 import { getMetal, isPreciousMetal, METALS, type MetalId } from "../core/metals.ts";
 import { EMPTY, type PaletteColor } from "../core/pattern.ts";
-import { findRingSize, RING_SIZES, ringSizeId } from "../core/ring-sizes.ts";
+import { findRingSize } from "../core/ring-sizes.ts";
 import type { Preview } from "./preview.ts";
 import { adoptClaude, current, discardClaude, layout, notifyMetaChange, onRefresh, setPattern, setStatus, showDraft, state } from "./state.ts";
 
