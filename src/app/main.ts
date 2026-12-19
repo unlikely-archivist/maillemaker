@@ -9,6 +9,7 @@ import { initSidePanels } from "./side-panels.ts";
 import { current, layout, onRefresh, refresh } from "./state.ts";
 import { activateTool, initViewportInput } from "./viewport-input.ts";
 import { initWhatsNewLinks } from "./whats-new.ts";
+import { initFeedback } from "./feedback.ts";
 
 const preview = new Preview(document.getElementById("viewport")!);
 
@@ -93,6 +94,7 @@ else document.getElementById("inlay-details")!.hidden = true;
 initImagePanel(document.getElementById("image-section")!, preview);
 initSheetPanel();
 initWhatsNewLinks();
+initFeedback();
 initSidePanels({
   preview,
   onSelectTool: (t) => activateTool(t),

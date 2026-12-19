@@ -1328,3 +1328,16 @@ button.imp-swatch-chip:hover { border-color: #777; }
   border-radius: 50%;
   background: #e0485c;
 }
+
+.help-feedback { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.help-feedback .hint { margin: 4px 0 8px; }
+.help-feedback .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.help-feedback a.subtle-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  text-decoration: none;
+}
+.help-feedback a.subtle-btn:hover { background: var(--surface-3); border-color: #888; color: #fff; }
