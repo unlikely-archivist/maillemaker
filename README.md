@@ -16,17 +16,17 @@ A free, open source design tool for planning European 4-in-1 chainmaille inlays.
 
 **1. Set up your sheet.** Choose your jump ring size and how many rings across and down. You see the finished size before you start.
 
-**2. Pick your colors.** Build a palette from ring colors real suppliers sell in your size, or add your own.
+**2. Pick your colors.** Build a palette from ring colors real suppliers sell in your size, or add your own. Swap any color for another, and the shopping list follows.
 
 | New pattern | Palette |
 |---|---|
-| ![The New Pattern window, with ring size, sheet size in rings, and the finished size in inches](docs/new-pattern.png) | ![The Colors tab, with a four-color palette and a list of ring colors suppliers sell](docs/palette.png) |
+| ![The New Pattern window, with ring size, sheet size in rings, and the finished size in inches](docs/new-pattern.png) | ![The Colors tab, with a four-color palette, a Swap button beside each color, and a list of ring colors suppliers sell](docs/palette.png) |
 
 **3. Design it.** Paint ring by ring, fill an area, or replace a color everywhere. Mirror mode paints both halves, or all four corners, at once.
 
 ![A red, black and gold diamond panel being painted with a mirrored brush](docs/design-by-hand.png)
 
-**Have a picture to work from?** This part is optional. Convert it to rings, or lay it over the sheet and trace it.
+**Have a picture to work from?** This part is optional. Convert it to rings, or lay it over the sheet and trace it. Each ring takes the color its visible front shows in the weave, and you can swap any of the picture's colors for a different ring color.
 
 ![The import window, with the original picture on the left, a ring preview in the middle, and color and size options](docs/import-picture.png)
 
