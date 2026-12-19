@@ -10,7 +10,7 @@ A free, open source design tool for planning European 4-in-1 chainmaille inlays.
 
 ## Watch the demo
 
-[![The Maillemaker demo video, with a play button over a red and gold wyvern banner](docs/demo-thumbnail.png)](https://erynmontgomery.com/maillemaker/demo.mp4)
+[![The Maillemaker demo video, with a play button over a red and gold wyvern banner](docs/demo-thumbnail.png)](https://youtu.be/cQM4Fz0Cp9E)
 
 ## How it works
 
