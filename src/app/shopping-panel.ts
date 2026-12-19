@@ -96,7 +96,7 @@ export function renderShopping(p: ReturnType<typeof current>, colorCounts: Retur
   );
 
   if (metaEl) {
-    metaEl.textContent = `Live catalog (${SUPPLIER_CATALOG.suppliers.length} suppliers, scraped ${SUPPLIER_CATALOG.scrapedAt}). Mixing suppliers is totally fine — pick your favorite shop per color below.`;
+    metaEl.textContent = `Prices from ${SUPPLIER_CATALOG.suppliers.length} suppliers, checked ${SUPPLIER_CATALOG.scrapedAt}. Confirm price and stock with the shop. You can pick a different shop for each color.`;
   }
 
   // Per-color supplier & custom price selector

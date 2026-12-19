@@ -217,7 +217,7 @@ export function initSpotlightTour(opts: {
     {
       selector: "#panel-left",
       title: "Colors, Image Studio & Sheet",
-      body: "Edit your palette in Colors, drop any picture in Image to visually crop & convert it into N real jump-ring colors, or change ring size and Horizontal/Vertical drape in Sheet.",
+      body: "Edit your palette in Colors, drop any picture in Image to visually crop & convert it into real jump-ring colors, or change ring size and Horizontal/Vertical drape in Sheet.",
       beforeShow: () => opts.onFocusTab("left", "image"),
     },
     {

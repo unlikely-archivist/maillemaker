@@ -138,7 +138,12 @@ export async function loadImageFile(file: File): Promise<void> {
     reader.onerror = () => reject(new Error("Could not read image file"));
     reader.readAsDataURL(file);
   });
-  await loadImage(dataUrl);
+  try {
+    await loadImage(dataUrl);
+  } catch {
+    setStatus(`Couldn't open ${file.name}. Try a PNG, JPG or WebP picture.`, true);
+    return;
+  }
   openImportStudio();
 }
 
@@ -254,6 +259,9 @@ function initImportStudioModal(): void {
   };
   $<HTMLInputElement>("imp-cols").oninput = onDimsInput;
   $<HTMLInputElement>("imp-rows").oninput = onDimsInput;
+  // show the size really used once typing is finished
+  $<HTMLInputElement>("imp-cols").onchange = () => { $<HTMLInputElement>("imp-cols").value = String(imp.cols); };
+  $<HTMLInputElement>("imp-rows").onchange = () => { $<HTMLInputElement>("imp-rows").value = String(imp.rows); };
 
   // Color source toggle
   document.querySelectorAll<HTMLButtonElement>("#imp-color-mode [data-imp-colors]").forEach((btn) => {
