@@ -6,44 +6,45 @@ A free, open source design tool for planning European 4-in-1 chainmaille inlays.
 
 ![The Maillemaker app with a red and gold wyvern banner in the middle, the color palette on the left, and a shopping list with prices on the right](docs/preview.png)
 
-## What it does
-
-1. **Set up:** choose your jump ring size and the dimensions of your piece.
-2. **Pick colors:** build a palette from ring colors real suppliers sell.
-3. **Design:** paint ring by ring, fill, replace colors, and mirror for symmetry.
-4. **Import a picture:** convert it to rings, or keep it as an overlay to paint over.
-5. **Shape it:** remove rings to cut a custom outline, and adjust the stretch to see how it hangs.
-6. **Check the numbers:** finished size range, ring counts, weight, weaving time, and materials cost.
-7. **Shop:** get a list of what to buy, with prices and which supplier has it.
-8. **Weave:** check off rows as you go, or download a 3D image, a printable chart, or row-by-row text.
-
 ## How it works
 
-**Bring in a picture.** Crop it, tune the colors, and choose how many ring colors to use. The preview in the middle shows it in rings before you commit.
+**1. Set up your sheet.** Choose your jump ring size and how many rings across and down. You see the finished size before you start.
+
+**2. Pick your colors.** Build a palette from ring colors real suppliers sell in your size, or add your own.
+
+| New pattern | Palette |
+|---|---|
+| ![The New Pattern window, with ring size, sheet size in rings, and the finished size in inches](docs/new-pattern.png) | ![The Colors tab, with a four-color palette and a list of ring colors suppliers sell](docs/palette.png) |
+
+**3. Design it.** Paint ring by ring, fill an area, or replace a color everywhere. Mirror mode paints both halves, or all four corners, at once.
+
+![A red, black and gold diamond panel being painted with a mirrored brush](docs/design-by-hand.png)
+
+**Have a picture to work from?** This part is optional. Convert it to rings, or lay it over the sheet and trace it.
 
 ![The import window, with the original picture on the left, a ring preview in the middle, and color and size options](docs/import-picture.png)
 
-**Shape it and fill it in.** Mirror mode cuts both sides at once. Add a border with a bigger brush, then fill whole areas in one click.
+**4. Shape it.** Remove rings to cut a custom outline, add a border, and adjust the stretch to see how it hangs.
 
 | Cut the outline | Add a border | Fill the background |
 |---|---|---|
 | ![Silver sheet cut to a pointed banner shape around a wyvern](docs/shape-cut.png) | ![The same banner with a copper and red border](docs/shape-border.png) | ![The same banner with its background filled in black](docs/shape-fill.png) |
 
-**Plan the build.** Shopping warns you when nobody sells a color in your ring size, so you can swap it before you order.
+**5. Plan the build.** Check ring counts, size, weight, weaving time and cost. The shopping list shows who sells each color and warns you when nobody sells one in your ring size.
 
-| Check the numbers | Catch missing colors | Get the order | Weave it |
-|---|---|---|---|
-| ![Materials panel with ring counts, size, weight, time and cost](docs/panel-materials.png) | ![Shopping panel warning that the copper color is not sold in this ring size](docs/panel-shopping.png) | ![Shopping panel with packs, prices and an order total for one supplier](docs/panel-order.png) | ![Weave panel with a checklist of rows](docs/panel-weave.png) |
+| Check the numbers | Catch missing colors | Get the order |
+|---|---|---|
+| ![Materials panel with ring counts, size, weight, time and cost](docs/panel-materials.png) | ![Shopping panel warning that the copper color is not sold in this ring size](docs/panel-shopping.png) | ![Shopping panel with packs, prices and an order total for one supplier](docs/panel-order.png) |
 
-**Weave one row at a time.** Focused mode shows which colors to pick up next.
+**6. Weave it.** Follow along one row at a time and check off rows as you go.
 
 ![Weave mode, showing the colors to pick up for the current row and a checklist of finished rows](docs/weave.png)
 
-**Or print the chart** and work from paper.
+Or download a 3D image, a numbered chart to print, or row-by-row text.
 
-| Picture | Rings | Chart |
-|---|---|---|
-| ![Flat drawing of a red and gold wyvern](docs/step-picture.png) | ![The same wyvern as a finished chainmaille banner with a gold border](docs/step-rings.png) | ![Numbered ring chart of the banner](docs/step-chart.png) |
+| 3D image | Printable chart |
+|---|---|
+| ![A finished chainmaille wyvern banner with a gold border](docs/step-rings.png) | ![Numbered ring chart of the banner](docs/step-chart.png) |
 
 Your design autosaves in your browser. Use **Save** to download a backup. Prices and stock can be out of date, so check the shop before ordering.
 
@@ -71,8 +72,17 @@ pip install -r tools/e41-inlay/requirements.txt
 Bug reports, ideas, and pull requests are welcome, from maillers as well as programmers.
 
 - New here? Try a [good first issue](https://github.com/unlikely-archivist/maillemaker/labels/good%20first%20issue).
-- `src/core/` holds the weave geometry, ring counts, and image conversion. `src/app/` holds the interface.
 - Before opening a pull request, run `npm test` and `npx tsc -p .`
+
+| Folder | What's in it |
+|---|---|
+| `src/core/` | Weave geometry, ring counts, shopping math, and image conversion |
+| `src/app/` | The interface |
+| `src/server/` | The local server behind `npm run dev`, including an optional MCP connection for controlling the app from other programs |
+| `data/` | Ring sizes, starter colors, and the supplier catalog |
+| `scripts/` | Refreshes the supplier catalog from shop websites (`npm run refresh-catalog`) |
+| `tools/` | The Python generator behind **Auto-generate inlay** |
+| `tests/` | Automated tests |
 
 ## License
 
