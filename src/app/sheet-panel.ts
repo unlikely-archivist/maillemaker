@@ -8,8 +8,9 @@ import { countTrimmedRings, EMPTY, resized, scaledPattern, type Pattern, type Re
 import { aspectRatio, e41FitLabel, findRingSize, RING_SIZES, ringSizeId } from "../core/ring-sizes.ts";
 import { current, ensureLayouts, layout, onRefresh, resolveLayout, setPattern, setStatus, state } from "./state.ts";
 
+import { readSizeMode, writeSizeMode, type SizeMode } from "./sheet-size-preference.ts";
+
 const MM_PER = { in: 25.4, cm: 10, rings: 1 };
-type SizeMode = keyof typeof MM_PER;
 let sizeMode: SizeMode = "rings";
 let applySeq = 0;
 
@@ -276,6 +277,7 @@ async function apply(change: {
 }
 
 export function initSheetPanel(): void {
+  sizeMode = readSizeMode();
   const sel = $<HTMLSelectElement>("ring-size");
   for (const s of RING_SIZES) {
     const o = document.createElement("option");
@@ -322,6 +324,7 @@ export function initSheetPanel(): void {
 
   const setSizeMode = (mode: SizeMode) => {
     sizeMode = mode;
+    writeSizeMode(mode);
     render();
   };
   $<HTMLSelectElement>("size-mode").onchange = (e) => setSizeMode((e.target as HTMLSelectElement).value as SizeMode);
