@@ -12,7 +12,7 @@ import {
 } from "../src/core/image-to-pattern.ts";
 import { offersForColor, stockedRingColors } from "../src/core/catalog.ts";
 import { contentCrop } from "../src/core/image-labels.ts";
-import { pickLayout2D, validE41Layouts } from "../src/core/e41-solver.ts";
+import { pickLayout2D, solveE41, validE41Layouts } from "../src/core/e41-solver.ts";
 import { RING_SIZES, ringSizeId } from "../src/core/ring-sizes.ts";
 import { brushDisk, fillSheet } from "../src/core/edit.ts";
 import { EMPTY, newPattern, resized, rowLength, getRing } from "../src/core/pattern.ts";
@@ -322,5 +322,73 @@ describe("imageToPattern", () => {
     const compact = pickLayout2D(all, 0.5, 0);
     const hanging = pickLayout2D(all, 0.5, 1);
     expect(hanging.sy).toBeGreaterThan(compact.sy);
+  });
+});
+
+describe("imageToPattern colors rings by their visible front", () => {
+  // rings lean: the front of an even-row ring sits left of its center, an odd-row ring's front sits right,
+  // so even ring c and odd ring c − 1 line up into one visible column at x = c·sx + sx/4
+  const ring = '16 SWG 1/4"';
+  const size = RING_SIZES.find((r) => ringSizeId(r) === ring)!;
+  const l = solveE41(size.idMm, size.wireMm, 0.5);
+  const base = newPattern({ cols: 16, rows: 12, ringSize: ring });
+  const W = ((base.cols - 1) * l.sx + l.sx / 2 + l.sx), H = base.rows * l.sy, k = 10; // px per mm
+  const settings = { ...DEFAULT_IMAGE_SETTINGS, fit: "stretch" as const, allowed: [SILVER, BLACK], background: SILVER, knockout: false, removeLone: false };
+  const picture = (black: (x: number, y: number) => boolean) =>
+    image(Math.round(W * k), Math.round(H * k), (x, y) => (black(x / k, y / k) ? [10, 10, 10, 255] : [205, 208, 212, 255]));
+
+  it("a thin vertical line becomes two straight full columns wherever it falls, never split by every-other background rings", () => {
+    // x of a ring's visible front: centers sit at col·sx + sx/2 (+ sx/2 on odd rows), fronts a quarter step toward their lean
+    const frontX = (r: number, col: number) => col * l.sx + (r % 2) * (l.sx / 2) + l.sx / 2 + (r % 2 ? 0.25 : -0.25) * l.sx;
+    for (const width of [0.6, 1]) for (let shift = 0; shift < 1; shift += 0.125) {
+      const lineX = (6.3 + shift) * l.sx;
+      const p = imageToPattern(picture((x) => Math.abs(x - lineX) < (width / 2) * l.sx), base, l, { ...settings, detail: 1 });
+      const columns = new Set<string>();
+      for (let r = 1; r < base.rows - 1; r++) {
+        const xs = [];
+        for (let col = 0; col < rowLength(p, r); col++) if (getRing(p, r, col) === BLACK) xs.push(frontX(r, col).toFixed(2));
+        columns.add(xs.join(","));
+      }
+      // the same visible columns in every row: no column that is black only every other ring
+      expect([...columns]).toHaveLength(1);
+      // and two columns wide: one visible column barely shows in the weave
+      const [line] = columns;
+      expect(line.split(",")).toHaveLength(2);
+    }
+  });
+
+  it("a ring on a color edge takes the color its front shows, not the color under its center", () => {
+    // edge exactly through every even-row ring center, black on the left: the fronts (left halves) are black
+    const c = 7, edge = c * l.sx + l.sx / 2;
+    const p = imageToPattern(picture((x) => x < edge), base, l, settings);
+    for (let r = 0; r < base.rows; r += 2) expect(getRing(p, r, c)).toBe(BLACK);
+    // and the mirror image: black on the right, so the same rings show their silver fronts
+    const q = imageToPattern(picture((x) => x >= edge), base, l, settings);
+    for (let r = 0; r < base.rows; r += 2) expect(getRing(q, r, c)).toBe(SILVER);
+  });
+
+  it("keeps a one-row background stripe drawn across a shape", () => {
+    const p = imageToPattern(picture((x, y) => x > 3 * l.sx && x < 12 * l.sx && Math.abs(y - 6.5 * l.sy) > 0.5 * l.sy), base, l, { ...settings, detail: 1 });
+    for (let col = 5; col < 10; col++) {
+      expect(getRing(p, 6, col)).toBe(SILVER);
+      expect(getRing(p, 5, col)).toBe(BLACK);
+      expect(getRing(p, 7, col)).toBe(BLACK);
+    }
+  });
+
+  it("leaves horizontal lines and solid shapes as sampled", () => {
+    const bar = picture((_, y) => Math.abs(y - 6.5 * l.sy) < 0.5 * l.sy);
+    const p = imageToPattern(bar, base, l, settings);
+    const blackRows = new Set<number>();
+    for (let r = 0; r < base.rows; r++) for (let col = 0; col < rowLength(p, r); col++) if (getRing(p, r, col) === BLACK) blackRows.add(r);
+    expect([...blackRows]).toEqual([6]);
+    for (let col = 0; col < rowLength(p, 6); col++) expect(getRing(p, 6, col)).toBe(BLACK);
+    // a wide block: every ring inside it black, none outside more than a column past its edge
+    const block = imageToPattern(picture((x) => x > 4 * l.sx && x < 9 * l.sx), base, l, settings);
+    for (let r = 0; r < base.rows; r++) for (let col = 0; col < rowLength(block, r); col++) {
+      const front = col * l.sx + (r % 2) * (l.sx / 2) + l.sx / 2 + (r % 2 ? 0.2 : -0.2) * l.sx;
+      if (front > 4.6 * l.sx && front < 8.4 * l.sx) expect(getRing(block, r, col)).toBe(BLACK);
+      if (front < 3.4 * l.sx || front > 9.6 * l.sx) expect(getRing(block, r, col)).toBe(SILVER);
+    }
   });
 });

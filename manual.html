@@ -121,7 +121,7 @@
         <section id="colors">
           <h2>Pick your colors</h2>
           <figure class="man-side">
-            <img src="/docs/palette.png" width="608" height="1410" loading="lazy" alt="The Colors tab, with a four-color palette and a list of ring colors suppliers sell" />
+            <img src="/docs/palette.png" width="608" height="1410" loading="lazy" alt="The Colors tab, with a four-color palette, a Swap button beside each color, and a list of ring colors suppliers sell" />
           </figure>
           <p>Your palette is the list of numbered colors in the <b>Colors</b> tab. The same numbers appear above the sheet, on the printed chart and on your keyboard.</p>
 
@@ -134,6 +134,8 @@
           <h3>Change or remove colors</h3>
           <ul>
             <li>Changing a palette color changes every ring painted with it.</li>
+            <li><b>Swap</b> replaces a color with another ring color that shops sell. Every ring in that color changes, and so does the shopping list.</li>
+            <li>If you pick a shade with the square under <b>Pick</b>, the color is renamed after the closest ring sold in your size. That's the ring the shopping list buys.</li>
             <li>The <b>×</b> removes a color. Any rings using it switch to color 1.</li>
             <li><b>Clear unused</b> removes colors that aren't on the sheet.</li>
             <li><b>Fill sheet</b> paints every ring with the active color, and fills gaps too.</li>
@@ -197,18 +199,19 @@
           <h2>Work from a picture</h2>
           <p>This is optional. Drop a PNG, JPG or WebP onto the window, paste one, or open it from the <b>Image</b> tab. You can turn it into rings or trace over it.</p>
           <figure>
-            <img src="/docs/import-picture.png" width="1400" height="939" loading="lazy" alt="The import window, with the original picture on the left, a ring preview in the middle, and color and size options on the right" />
+            <img src="/docs/import-picture.png" width="1400" height="941" loading="lazy" alt="The import window, with the original picture on the left, a ring preview in the middle, and color and size options on the right, where the picture's orange has been swapped for red rings" />
           </figure>
 
           <h3>Turn it into rings</h3>
           <ol>
             <li><strong>Crop it.</strong> Drag the corners in close around the subject, or click <b>Auto-trim</b>. If the colors look muddy, raise the contrast or saturation.</li>
             <li><strong>Choose a sheet size.</strong> The suggestions show their finished size. More rings keep more detail.</li>
-            <li><strong>Choose the colors.</strong> Take them from the picture or use your own palette. Fewer colors usually look cleaner and are easier to weave.</li>
+            <li><strong>Choose the colors.</strong> Take them from the picture or use your own palette. Fewer colors usually look cleaner and are easier to weave. Click a color to swap it for a different ring color. A black-and-white picture can come out red and blue, with the same shapes.</li>
             <li><strong>Choose what happens to the background.</strong> Keep it, swap it for silver rings, or leave it out so the piece is cut to the subject's shape.</li>
             <li><strong>Choose a style.</strong> <b>Crisp</b> suits logos and pixel art, <b>Smooth</b> suits soft drawings, and <b>Shaded</b> suits photos on big sheets.</li>
             <li><strong>Click Apply to Rings.</strong> This replaces the design on your sheet. Undo brings the old one back.</li>
           </ol>
+          <p>Rings lean, so each one shows its front half and hides its back half under the next column. The importer colors each ring by what its front shows. Thin lines come out as at least two full columns, because one column barely shows in the weave. Pixel art is the exception: each pixel becomes exactly one ring.</p>
           <p>Expect to clean up the result by hand. Your picture stays on top of the rings for comparison. Press <kbd>O</kbd> to hide it.</p>
 
           <h3>Trace it</h3>

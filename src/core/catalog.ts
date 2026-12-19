@@ -1,5 +1,6 @@
 // Pure supplier catalog query, known jump-ring color browser, availability checks, and multi-supplier shopping/cost math.
 import catalogData from "../../data/supplier-catalog.json" with { type: "json" };
+import { hexToRgb, labDist2, rgbToLab } from "./color.ts";
 import type { ColorCount } from "./counts.ts";
 import { getMetal, METALS, type MetalId } from "./metals.ts";
 import { colorKey, EMPTY, type PaletteColor, type Pattern } from "./pattern.ts";
@@ -167,6 +168,17 @@ export function knownColorsFor(ringSize: string, metalFilter?: MetalId | "all"):
     if (b.suppliersInSize.length !== a.suppliersInSize.length) return b.suppliersInSize.length - a.suppliersInSize.length;
     return a.name.localeCompare(b.name);
   });
+}
+
+/**
+ * The ring color sold in `ringSize` and `metal` that looks most like `hex`, as a palette entry whose name and
+ * catalog color are the real ring's, so the shopping list buys it. Null when nothing is sold there.
+ */
+export function nearestStockedColor(hex: string, ringSize: string, metal: MetalId = "anodized-aluminum"): PaletteColor | null {
+  const stocked = stockedRingColors(ringSize, metal);
+  if (!stocked.length) return null;
+  const lab = rgbToLab(hexToRgb(hex));
+  return stocked.reduce((best, c) => (labDist2(lab, rgbToLab(hexToRgb(c.hex))) < labDist2(lab, rgbToLab(hexToRgb(best.hex))) ? c : best));
 }
 
 /** Catalog colors that can be bought in `ringSize` and `metal`, as palette entries. */

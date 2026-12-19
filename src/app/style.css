@@ -493,7 +493,7 @@ kbd {
 
 .palette-cols-header {
   display: grid;
-  grid-template-columns: 30px 1fr 28px 24px;
+  grid-template-columns: 30px 1fr 28px auto 24px;
   gap: 5px;
   padding: 0 4px 4px;
   font: 10px/1 var(--font-mono);
@@ -505,7 +505,7 @@ kbd {
 
 .swatch-row {
   display: grid;
-  grid-template-columns: 30px 1fr 28px 24px;
+  grid-template-columns: 30px 1fr 28px auto 24px;
   gap: 5px;
   align-items: center;
   padding: 4px;
@@ -1231,7 +1231,7 @@ table.counts td:first-child { text-align: left; font-family: var(--font-sans); }
   body.collapse-left { grid-template-columns: 0 1fr 236px; }
   body.collapse-right { grid-template-columns: 248px 1fr 0; }
   body.collapse-left.collapse-right { grid-template-columns: 0 1fr 0; }
-  .palette-cols-header, .swatch-row { grid-template-columns: 28px 1fr 26px 22px; gap: 3px; }
+  .palette-cols-header, .swatch-row { grid-template-columns: 28px 1fr 26px auto 22px; gap: 3px; }
   .status { display: none; }
 }
 
@@ -1297,10 +1297,22 @@ table.counts td:first-child { text-align: left; font-family: var(--font-sans); }
   .zoom-pill button { height: 34px; min-width: 34px; }
   .t-handle, .c-handle { width: 28px; height: 28px; }
   input[type="range"]::-webkit-slider-thumb { width: 18px; height: 24px; margin-top: -9px; }
-  .palette-cols-header, .swatch-row { grid-template-columns: 36px 1fr 34px 32px; }
+  .palette-cols-header, .swatch-row { grid-template-columns: 36px 1fr 34px auto 32px; }
   .swatch-row { padding: 5px; }
   .swatch-select-btn { width: 34px; height: 32px; }
   .swatch-row input[type="text"] { height: 34px; }
   .swatch-row .del { width: 32px; height: 32px; }
   .swatch-color-input { width: 34px; height: 32px; }
 }
+
+/* ---------- Ring color picker (swap a palette or import color for a real ring color) ---------- */
+.ring-picker-dialog { width: min(460px, calc(100vw - 24px)); }
+.ring-picker-grid { max-height: min(360px, 50dvh); margin-top: 6px; }
+.ring-picker-current { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-dim); }
+.swatch-swap-btn { padding: 0 6px; font-size: 10.5px; }
+button.imp-swatch-chip { cursor: pointer; }
+button.imp-swatch-chip:hover { border-color: #777; }
+.imp-swatch-chip.swapped { border-color: var(--accent); }
+.imp-swatch-chip .was { color: var(--text-muted); font-size: 10px; }
+.imp-swap-hint { flex-basis: 100%; margin: 2px 0 0; }
+.ring-picker-note { margin: 6px 0 12px; }
