@@ -76,6 +76,57 @@ export function rotatePattern(p: Pattern, dir: "cw" | "ccw"): Pattern {
 const MAX_EXPANDED = 200;
 
 /** Expand the sheet by adding up to `amount` rows or columns onto one side without disturbing existing rings. Returns `p` itself when there is no room. */
+export type SheetSide = "top" | "bottom" | "left" | "right";
+const MIN_SHEET = 2;
+
+function filledCount(p: Pattern): number {
+  let n = 0;
+  for (const v of p.rings) if (v !== EMPTY) n++;
+  return n;
+}
+
+/**
+ * Cut `amount` rows or columns off one edge, keeping the rest of the design where it is: the opposite of
+ * expandSheet. In alternating rows, trimming the top goes in pairs so long rows stay long.
+ * Returns the trimmed sheet and how many placed rings were cut away.
+ */
+export function trimSheet(p: Pattern, side: SheetSide, amount = 4): { pattern: Pattern; removed: number } {
+  const sideways = side === "left" || side === "right";
+  let n = Math.min(Math.max(1, Math.round(amount)), (sideways ? p.cols : p.rows) - MIN_SHEET);
+  if (side === "top" && p.rowMode === "alternating") n -= n % 2;
+  if (n <= 0) return { pattern: p, removed: 0 };
+  const newCols = sideways ? p.cols - n : p.cols;
+  const newRows = sideways ? p.rows : p.rows - n;
+  const offC = side === "left" ? n : 0;
+  const offR = side === "top" ? n : 0;
+  const rings = new Array<number>(newCols * newRows).fill(EMPTY);
+  const next: Pattern = { ...p, cols: newCols, rows: newRows, rings, sizeIndex: new Array<number>(newCols * newRows).fill(0) };
+  for (let r = 0; r < newRows; r++) {
+    for (let c = 0; c < rowLength(next, r); c++) {
+      const sr = r + offR, sc = c + offC;
+      if (slotExists(p, sr, sc)) {
+        rings[r * newCols + c] = p.rings[sr * p.cols + sc];
+        next.sizeIndex[r * newCols + c] = p.sizeIndex[sr * p.cols + sc] ?? 0;
+      }
+    }
+  }
+  return { pattern: next, removed: filledCount(p) - filledCount(next) };
+}
+
+/** Trim away every edge row and column that has no rings in it, e.g. after cutting a shape. */
+export function trimEmptyEdges(p: Pattern): Pattern {
+  let cur = p;
+  for (const side of ["top", "bottom", "left", "right"] as SheetSide[]) {
+    const step = side === "top" && cur.rowMode === "alternating" ? 2 : 1;
+    for (;;) {
+      const { pattern, removed } = trimSheet(cur, side, step);
+      if (pattern === cur || removed > 0) break;
+      cur = pattern;
+    }
+  }
+  return cur;
+}
+
 export function expandSheet(
   p: Pattern,
   side: "top" | "bottom" | "left" | "right",

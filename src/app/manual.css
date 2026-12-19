@@ -97,3 +97,16 @@ body.manual {
   .man-defs dd { margin-bottom: 12px; }
   .man-trio { grid-template-columns: 1fr; }
 }
+
+/* What's new page: one column, dated entries. */
+.man-layout.man-single { grid-template-columns: minmax(0, 720px); }
+.man-top .man-back + a { margin-left: 4px; }
+.man-body .man-update { margin-top: 44px; }
+.man-date { margin: 0; font: 13px/1.4 "JetBrains Mono", monospace; color: var(--text-dim); }
+.man-update h2 { margin-top: 2px; }
+.man-top a { white-space: nowrap; }
+@media (max-width: 560px) {
+  .man-top { gap: 12px; }
+  .man-top-title { display: none; }
+  .manual .man-brand { font-size: 23px; }
+}

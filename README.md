@@ -4,7 +4,7 @@ A free, open source design tool for planning European 4-in-1 chainmaille inlays.
 
 **[Open Maillemaker](https://erynmontgomery.com/maillemaker/)**
 
-[Read the manual](https://erynmontgomery.com/maillemaker/manual.html)
+[Read the manual](https://erynmontgomery.com/maillemaker/manual.html) · [What's new](https://erynmontgomery.com/maillemaker/whats-new.html)
 
 ![The Maillemaker app with a red and gold wyvern banner in the middle, the color palette on the left, and a shopping list with prices on the right](docs/preview.png)
 
@@ -30,7 +30,7 @@ A free, open source design tool for planning European 4-in-1 chainmaille inlays.
 
 ![The import window, with the original picture on the left, a ring preview in the middle, and color and size options](docs/import-picture.png)
 
-**4. Shape it.** Remove rings to cut a custom outline, add a border, and adjust the stretch to see how it hangs.
+**4. Shape it.** Cut a point, a V-notch or rounded corners in one click from **Shape the edges**, or remove rings by hand for a custom outline. Then add a border and adjust the stretch to see how it hangs.
 
 | Cut the outline | Add a border | Fill the background |
 |---|---|---|

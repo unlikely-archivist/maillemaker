@@ -196,21 +196,69 @@
             <button type="button" class="chip-btn" data-cols="60" data-rows="40">60×40</button>
           </div>
 
-          <details class="card-details">
-            <summary>Expand canvas (add rows / columns)</summary>
-            <p class="hint" style="margin:0 0 6px;">Add extra rings onto any edge without shifting your existing design.</p>
-            <label class="field">Fill new edge with
-              <select id="expand-fill-mode">
-                <option value="base">Base color (solid rings)</option>
-                <option value="empty">Empty gaps (paint outward)</option>
+          <details class="card-details" id="edges-details">
+            <summary>Expand or trim canvas (add / remove rows &amp; columns)</summary>
+            <p class="hint" style="margin:0 0 6px;">Add or cut rings on any edge without shifting the rest of your design.</p>
+            <div class="row2">
+              <label class="field">Rings per click
+                <input id="edge-amount" type="number" min="1" max="40" step="1" value="4" />
+              </label>
+              <label class="field">New rings are
+                <select id="expand-fill-mode">
+                  <option value="base">Base color</option>
+                  <option value="empty">Empty gaps</option>
+                </select>
+              </label>
+            </div>
+            <div class="edge-grid" role="group" aria-label="Expand or trim each edge">
+              <span class="edge-label">Top</span>
+              <button type="button" class="chip-btn" data-expand-side="top">+ Add</button>
+              <button type="button" class="chip-btn" data-trim-side="top">− Trim</button>
+              <span class="edge-label">Bottom</span>
+              <button type="button" class="chip-btn" data-expand-side="bottom">+ Add</button>
+              <button type="button" class="chip-btn" data-trim-side="bottom">− Trim</button>
+              <span class="edge-label">Left</span>
+              <button type="button" class="chip-btn" data-expand-side="left">+ Add</button>
+              <button type="button" class="chip-btn" data-trim-side="left">− Trim</button>
+              <span class="edge-label">Right</span>
+              <button type="button" class="chip-btn" data-expand-side="right">+ Add</button>
+              <button type="button" class="chip-btn" data-trim-side="right">− Trim</button>
+            </div>
+            <button type="button" class="subtle-btn full spaced-sm" id="trim-empty">Trim empty edges</button>
+            <p class="hint" style="margin:4px 0 0;">Cuts every edge row and column with no rings in it, e.g. after cutting a shape.</p>
+          </details>
+
+          <details class="card-details" id="shape-details">
+            <summary>Shape the edges (points, V-notches, round corners)</summary>
+            <p class="hint" style="margin:0 0 6px;">Cut the outline in one click. Undo puts the rings back.</p>
+            <label class="field">Shape
+              <select id="shape-kind">
+                <option value="point">Point (banner tip)</option>
+                <option value="notch">V-notch (swallowtail)</option>
+                <option value="round">Round corners</option>
               </select>
             </label>
-            <div class="expand-grid">
-              <button type="button" class="chip-btn" data-expand-side="top">+4 Top</button>
-              <button type="button" class="chip-btn" data-expand-side="bottom">+4 Bottom</button>
-              <button type="button" class="chip-btn" data-expand-side="left">+4 Left</button>
-              <button type="button" class="chip-btn" data-expand-side="right">+4 Right</button>
-            </div>
+            <label class="field" id="shape-edge-field">Edge
+              <select id="shape-edge">
+                <option value="bottom">Bottom</option>
+                <option value="top">Top</option>
+                <option value="left">Left</option>
+                <option value="right">Right</option>
+              </select>
+            </label>
+            <label class="field" id="shape-corners-field" hidden>Corners
+              <select id="shape-corners">
+                <option value="tl,tr,bl,br">All four</option>
+                <option value="tl,tr">Top two</option>
+                <option value="bl,br">Bottom two</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-row"><span id="shape-size-label">Depth</span><span class="mono-val" id="shape-size-val"></span></span>
+              <input id="shape-size" type="range" min="1" max="40" step="1" value="8" />
+              <span class="range-ends" id="shape-size-ends"><span>Blunt</span><span>Long</span></span>
+            </label>
+            <button type="button" class="primary-btn full" id="shape-apply">Cut shape</button>
           </details>
 
           <details class="card-details" open>
@@ -240,6 +288,8 @@
 
       <nav class="credit-links" aria-label="About this app">
         <a href="manual.html" target="_blank" rel="noopener">Manual</a>
+        <a href="whats-new.html" target="_blank" rel="noopener" data-whats-new>What's new</a>
+        <a href="https://erynmontgomery.com/?about=maillemaker#contact" target="_blank" rel="noopener">Send feedback</a>
         <a href="https://erynmontgomery.com" target="_blank" rel="noopener">erynmontgomery.com</a>
         <a href="https://github.com/unlikely-archivist/maillemaker" target="_blank" rel="noopener">Source on GitHub</a>
         <a id="link-kofi-footer" href="https://ko-fi.com/erynmontgomery" target="_blank" rel="noopener">Support on Ko-fi</a>
@@ -722,6 +772,14 @@
               <li><span>Undo</span><span>2-finger tap</span></li>
               <li><span>Redo</span><span>3-finger tap</span></li>
             </ul>
+          </div>
+        </div>
+        <div class="help-feedback">
+          <div class="micro-label">Found a bug or have an idea?</div>
+          <p class="hint">Send it through the contact form. For a bug, say what you did and what went wrong, and paste in the bug details so I can see your setup.</p>
+          <div class="btns">
+            <a class="subtle-btn small" href="https://erynmontgomery.com/?about=maillemaker#contact" target="_blank" rel="noopener">Send feedback</a>
+            <button type="button" id="btn-copy-bug-details" class="subtle-btn small">Copy bug details</button>
           </div>
         </div>
         <div class="dialog-foot">

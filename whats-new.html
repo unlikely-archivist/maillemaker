@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="What's new in Maillemaker, the European 4-in-1 chainmaille inlay designer: new features and fixes, newest first." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0b0c'/%3E%3Cg fill='none' stroke-width='3.5'%3E%3Ccircle cx='12' cy='16' r='7.5' stroke='%23c9ccd1'/%3E%3Ccircle cx='20' cy='16' r='7.5' stroke='%23c81d36'/%3E%3C/g%3E%3C/svg%3E" />
+    <title>What's new in Maillemaker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English+SC&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="/src/app/style.css" />
+    <link rel="stylesheet" href="/src/app/manual.css" />
+    <script data-goatcounter="https://erynmontgomery.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  </head>
+  <body class="manual">
+    <header class="man-top">
+      <a class="man-brand" href="./">Maillemaker</a>
+      <span class="man-top-title">What's new</span>
+      <a class="man-back" href="manual.html">Manual</a>
+      <a href="./">Open the app</a>
+    </header>
+
+    <div class="man-layout man-single">
+      <main class="man-body">
+        <h1>What's new</h1>
+        <p class="man-lede">New features and fixes, newest first. Thank you to everyone who has tried Maillemaker and sent feedback. A lot of this came from you.</p>
+        <p>Found a bug or have an idea? <a href="https://erynmontgomery.com/?about=maillemaker#contact">Send feedback</a>.</p>
+
+        <section class="man-update" id="2026-12-19-colors">
+          <p class="man-date"><time datetime="2026-12-19">December 19, 2026</time></p>
+          <h2>Swap colors, cleaner imports and one-click shapes</h2>
+          <ul>
+            <li><b>Swap a color.</b> Every palette color has a <b>Swap</b> button. Pick any real ring color and the rings, <b>Materials</b> and <b>Shopping</b> all update. This fixes a bug where recoloring a color still told you to buy the old one.</li>
+            <li><b>Colors get real names.</b> When you pick a color with the color box, it's named after the closest ring color you can buy.</li>
+            <li><b>Recolor a picture before it becomes rings.</b> In the import window, click a color to swap it, so a black-and-white picture can go straight to a colorful inlay.</li>
+            <li><b>Cleaner imports.</b> Each ring now takes the color of the part you actually see on the woven sheet. Lines come out at least two columns wide, with no stray white ring splitting them. Pixel art still maps one pixel to one ring.</li>
+            <li><b>Shape the edges.</b> In the <b>Sheet</b> tab, cut a point, a V-notch or rounded corners in one click. See <a href="manual.html#shape">Cut a shape</a>.</li>
+            <li><b>Trim the canvas.</b> Cut rows or columns off any edge without resizing the whole design, or click <b>Trim empty edges</b> to tidy up after cutting a shape.</li>
+          </ul>
+        </section>
+
+        <section class="man-update" id="2026-12-19-manual">
+          <p class="man-date"><time datetime="2026-12-19">December 19, 2026</time></p>
+          <h2>A manual, a demo video and fixes</h2>
+          <ul>
+            <li><b>The <a href="manual.html">manual</a></b> covers everything from setting up a sheet to weaving it, with a demo video.</li>
+            <li><b>Phones and tablets:</b> pinch to zoom works, and tapping a box no longer zooms the whole page on iPhone.</li>
+            <li><b>Shopping:</b> each shop's listings stay separate, sold-out colors are left out, and rings match the sheet's metal.</li>
+            <li><b>Sheet size</b> remembers whether you work in rings, inches or cm.</li>
+            <li><b>Fixed:</b> rings lost when rotating or expanding the canvas, and the import window collapsing in Safari.</li>
+          </ul>
+        </section>
+
+        <section class="man-update" id="2026-12-18-launch">
+          <p class="man-date"><time datetime="2026-12-18">December 18, 2026</time></p>
+          <h2>Maillemaker is out</h2>
+          <p>The first public version. Design a European 4-in-1 inlay ring by ring, or start from a picture. Maillemaker works out the finished size, ring counts, weight and cost, finds which shops sell each ring color, and walks you through weaving it row by row. It has a 3D preview, saves as you go, and works on computers and iPads.</p>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/src/app/whats-new-page.ts"></script>
+  </body>
+</html>
