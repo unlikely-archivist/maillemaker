@@ -68,7 +68,7 @@ body.manual {
 .man-fixes dd { margin-bottom: 20px; }
 
 .man-body figure { margin: 0 0 22px; }
-.man-body img { display: block; width: 100%; height: auto; border: 1px solid var(--border); }
+.man-body img, .man-body video { display: block; width: 100%; height: auto; border: 1px solid var(--border); }
 .man-body figcaption { padding-top: 6px; font-size: 14px; color: var(--text-dim); }
 .man-body .man-side { float: right; width: 270px; margin: 6px 0 20px 32px; }
 .man-side ~ .man-defs { grid-template-columns: 110px minmax(0, 1fr); }

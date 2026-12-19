@@ -8,6 +8,10 @@ A free, open source design tool for planning European 4-in-1 chainmaille inlays.
 
 ![The Maillemaker app with a red and gold wyvern banner in the middle, the color palette on the left, and a shopping list with prices on the right](docs/preview.png)
 
+## Watch the demo
+
+[![The Maillemaker demo video, with a play button over a red and gold wyvern banner](docs/demo-thumbnail.png)](https://erynmontgomery.com/maillemaker/demo.mp4)
+
 ## How it works
 
 **1. Set up your sheet.** Choose your jump ring size and how many rings across and down. You see the finished size before you start.
