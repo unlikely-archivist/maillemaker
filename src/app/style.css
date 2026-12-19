@@ -952,7 +952,7 @@ kbd {
 
 .studio-dialog.studio-dialog-wide { width: min(1080px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
 .studio-dialog-wide[open] { display: flex; flex-direction: column; }
-.import-studio-body { display: grid; grid-template-columns: 1.15fr 1.15fr 0.9fr; gap: 14px; overflow-y: auto; flex: 1; min-height: 0; align-items: start; }
+.import-studio-body { display: grid; grid-template-columns: 1.15fr 1.15fr 0.9fr; gap: 14px; overflow-y: auto; flex: 1 1 auto; min-height: 0; align-items: start; }
 .import-col-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; min-height: 24px; }
 
 .crop-stage {
