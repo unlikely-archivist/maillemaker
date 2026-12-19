@@ -348,6 +348,8 @@ kbd {
 
 .credit-links {
   display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
   justify-content: space-between;
   padding: 7px 11px;
   border-top: 1px solid var(--border-strong);
@@ -1170,6 +1172,7 @@ table.counts td:first-child { text-align: left; font-family: var(--font-sans); }
 .dialog-head h3 { margin: 0; font: 18px/1.1 var(--fell); color: #f0ecec; }
 .dialog-body { padding: 15px; }
 .dialog-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--border); }
+.dialog-foot a { color: var(--text-bright); }
 
 .template-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
 .template-card { flex-direction: column; align-items: flex-start; padding: 9px 10px; background: #080808; border: 1px solid var(--border-strong); text-align: left; }

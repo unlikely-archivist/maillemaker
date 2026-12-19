@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="How to use Maillemaker: set up a sheet, pick ring colors, design a European 4-in-1 inlay, order rings, and weave it row by row." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0b0c'/%3E%3Cg fill='none' stroke-width='3.5'%3E%3Ccircle cx='12' cy='16' r='7.5' stroke='%23c9ccd1'/%3E%3Ccircle cx='20' cy='16' r='7.5' stroke='%23c81d36'/%3E%3C/g%3E%3C/svg%3E" />
+    <title>Maillemaker Manual</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English+SC&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="/src/app/style.css" />
+    <link rel="stylesheet" href="/src/app/manual.css" />
+  </head>
+  <body class="manual">
+    <header class="man-top">
+      <a class="man-brand" href="./">Maillemaker</a>
+      <span class="man-top-title">Manual</span>
+      <a class="man-back" href="./">Open the app</a>
+    </header>
+
+    <div class="man-layout">
+      <nav class="man-toc" aria-label="Manual sections">
+        <ol>
+          <li><a href="#start">Quick start</a></li>
+          <li><a href="#screen">The screen</a></li>
+          <li><a href="#sheet">Set up your sheet</a></li>
+          <li><a href="#colors">Pick your colors</a></li>
+          <li><a href="#design">Design it</a></li>
+          <li><a href="#shape">Cut a shape</a></li>
+          <li><a href="#picture">Work from a picture</a></li>
+          <li><a href="#materials">Check the numbers</a></li>
+          <li><a href="#shopping">Order rings</a></li>
+          <li><a href="#weave">Weave it</a></li>
+          <li><a href="#save">Save and export</a></li>
+          <li><a href="#shortcuts">Shortcuts</a></li>
+          <li><a href="#fixes">Fix a problem</a></li>
+          <li><a href="#words">Words to know</a></li>
+        </ol>
+      </nav>
+
+      <main class="man-body">
+        <h1>How to use Maillemaker</h1>
+        <p class="man-lede">Maillemaker plans European 4-in-1 inlays: you design the sheet ring by ring, and it works out the size, the ring counts, the order and the weaving steps. It doesn't teach the weave itself, so learn to make a plain European 4-in-1 patch first.</p>
+
+        <section id="start">
+          <h2>Quick start</h2>
+          <ol class="man-steps">
+            <li><strong>Click New.</strong> Choose a ring size and how many rings across and down. The finished size shows under the boxes.</li>
+            <li><strong>Add colors.</strong> In the <b>Colors</b> tab, click any color under <b>Known Ring Colors</b> to add it to your palette.</li>
+            <li><strong>Paint.</strong> Click a numbered color above the sheet, then drag across the rings.</li>
+            <li><strong>Check the numbers.</strong> <b>Materials</b>, on the right, shows ring counts, size, weight and cost as you work.</li>
+            <li><strong>Order.</strong> The <b>Shopping</b> tab shows which shops sell each color and how many packs you need.</li>
+            <li><strong>Weave.</strong> Open the <b>Weave</b> tab and click row 1. Check off each row as you finish it.</li>
+            <li><strong>Click Save.</strong> This downloads a backup file you can open again later.</li>
+          </ol>
+          <p>You can undo any change to the design, so try things.</p>
+        </section>
+
+        <section id="screen">
+          <h2>The screen</h2>
+          <figure>
+            <img src="/docs/design-by-hand.png" width="1600" height="1000" alt="The Maillemaker window: tabs for colors, image and sheet on the left, the ring sheet with a toolbar above it in the middle, and tabs for materials, shopping and weave on the right" />
+          </figure>
+          <dl class="man-defs">
+            <dt>Top bar</dt><dd>Project name, New, Open, Save, the autosave status, Undo, Redo, Help and Export.</dd>
+            <dt>Left panel</dt><dd><b>Colors</b> is your palette, <b>Image</b> is for working from a picture, and <b>Sheet</b> sets ring size and dimensions.</dd>
+            <dt>Middle</dt><dd>Your sheet, with the tools and colors above it. The ring under your pointer is named at the bottom left. Zoom is at the bottom right.</dd>
+            <dt>Right panel</dt><dd><b>Materials</b> has the numbers, <b>Shopping</b> has the order, and <b>Weave</b> has the row-by-row steps.</dd>
+          </dl>
+          <p>The two square buttons at the far ends of the top bar hide or show the side panels. On a phone, New, Open, Save, Export and Help are under <b>File</b>.</p>
+        </section>
+
+        <section id="sheet">
+          <h2>Set up your sheet</h2>
+          <figure class="man-side">
+            <img src="/docs/new-pattern.png" width="920" height="1048" loading="lazy" alt="The New Pattern window, with ring size, sheet size in rings, and the finished size in inches" />
+          </figure>
+          <p>Click <b>New</b> to start a sheet. You can change everything later in the <b>Sheet</b> tab. A sheet can be 2 to 200 rings in each direction.</p>
+
+          <h3>Choose a ring size</h3>
+          <p>Every size in the list works for European 4-in-1. Smaller rings show more detail in the same space, but you need more of them. <b>Fit</b> describes how the weave feels: tight rings make a dense, stiff sheet that is harder to weave, and loose rings make an open, floppy one. If you're not sure, pick one marked ideal.</p>
+          <div class="man-scroll">
+            <table class="man-table">
+              <thead><tr><th>Ring size</th><th>Wire</th><th>Inside width</th><th><abbr title="Aspect ratio">AR</abbr></th><th>Fit</th></tr></thead>
+              <tbody id="ring-size-rows"></tbody>
+            </table>
+          </div>
+          <p>Shops measure wire in two systems, SWG and AWG, and the same number means a different thickness in each. Check the system as well as the number before you order.</p>
+
+          <h3>Set the dimensions</h3>
+          <p>In the <b>Sheet</b> tab, set width and height in <b>Rings</b>, <b>Inches</b> or <b>cm</b>. With inches or centimeters, the app picks the number of rings that comes closest at your current stretch.</p>
+          <p>This setting also matters when you change ring size. In <b>Rings</b>, the ring count stays the same and the finished size changes. In <b>Inches</b> or <b>cm</b>, the finished size stays about the same and the ring count changes.</p>
+
+          <h3>Resize a design you've started</h3>
+          <p>If a new size would change the grid under your artwork, the app shows before and after and asks what to do:</p>
+          <dl class="man-defs">
+            <dt>Keep ring grid</dt><dd>Nothing moves. The piece gets bigger or smaller because the rings do. Offered only when you change ring size.</dd>
+            <dt>Scale artwork</dt><dd>Redraws the design to fill the new grid. Check small details afterward.</dd>
+            <dt>Pad / crop</dt><dd>Keeps every ring as it is and adds or trims at the edges. <b>Anchor position</b> sets which part stays put.</dd>
+          </dl>
+          <p>To add room on one side only, open <b>Expand canvas</b>. Each click adds four rows or columns, as solid rings or as empty gaps.</p>
+
+          <h3>Row alignment</h3>
+          <dl class="man-defs">
+            <dt>Equal length</dt><dd>Every row has the same number of rings, and every other row sits half a ring to the right.</dd>
+            <dt>Alternating</dt><dd>Every other row is one ring shorter, so the left and right edges match. Use it for designs that must be exactly symmetrical.</dd>
+          </dl>
+
+          <h3>Stretch and drape</h3>
+          <p>European 4-in-1 stretches, so a sheet has a range of sizes instead of one. The two sliders show how it looks pulled wide or narrow, and compact or hanging. They change the picture on screen, not the ring count. <b>Materials</b> always lists the full size range.</p>
+        </section>
+
+        <section id="colors">
+          <h2>Pick your colors</h2>
+          <figure class="man-side">
+            <img src="/docs/palette.png" width="608" height="1410" loading="lazy" alt="The Colors tab, with a four-color palette and a list of ring colors suppliers sell" />
+          </figure>
+          <p>Your palette is the list of numbered colors in the <b>Colors</b> tab. The same numbers appear above the sheet, on the printed chart and on your keyboard.</p>
+
+          <h3>Add colors that shops sell</h3>
+          <p>Under <b>Known Ring Colors</b>, choose a metal and click a color. The letters under each name are the shops that carry it. <b>Only colors sold in this ring size</b> hides anything you couldn't buy for this sheet, so leave it on unless you're just exploring.</p>
+
+          <h3>Add your own color</h3>
+          <p>Click <b>+ Custom</b>, then use the square under <b>Pick</b> to choose it and type a name. Custom colors may not match anything in the shops.</p>
+
+          <h3>Change or remove colors</h3>
+          <ul>
+            <li>Changing a palette color changes every ring painted with it.</li>
+            <li>The <b>×</b> removes a color. Any rings using it switch to color 1.</li>
+            <li><b>Clear unused</b> removes colors that aren't on the sheet.</li>
+            <li><b>Fill sheet</b> paints every ring with the active color, and fills gaps too.</li>
+          </ul>
+        </section>
+
+        <section id="design">
+          <h2>Design it</h2>
+          <p>Choose a tool above the sheet, then click or drag on the rings.</p>
+          <div class="man-scroll">
+            <table class="man-table">
+              <thead><tr><th>Tool</th><th>Key</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr><th>Brush</th><td><kbd>B</kbd></td><td>Paints rings and puts rings back into gaps. Hold <kbd>Shift</kbd> while dragging for a straight line.</td></tr>
+                <tr><th>Gap</th><td><kbd>E</kbd></td><td>Removes rings. See <a href="#shape">Cut a shape</a>.</td></tr>
+                <tr><th>Fill</th><td><kbd>F</kbd></td><td>Recolors one connected area of the same color.</td></tr>
+                <tr><th>Pick</th><td><kbd>I</kbd></td><td>Copies the color of the ring you click.</td></tr>
+                <tr><th>Replace</th><td><kbd>R</kbd></td><td>Recolors every ring of the clicked color, across the whole sheet.</td></tr>
+                <tr><th>Hand</th><td><kbd>H</kbd></td><td>Slides the view without painting. You can also hold <kbd>Space</kbd> and drag.</td></tr>
+                <tr><th>Image</th><td><kbd>M</kbd></td><td>Moves and resizes a picture you're tracing.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><b>Size</b> sets the brush to 1, 7 or 19 rings.</p>
+
+          <h3>Mirror, flip and rotate</h3>
+          <dl class="man-defs">
+            <dt>Mirror menu</dt><dd>Repeats what you paint on the other side as you go. <b>Quadrants</b> paints all four corners at once. It doesn't change rings you've already painted.</dd>
+            <dt>Flip</dt><dd>Turns the whole design over, left to right or top to bottom.</dd>
+            <dt>Rot</dt><dd>Turns the artwork 90° while the weave stays horizontal. The proportions will look different, because rings aren't spaced the same across and down.</dd>
+          </dl>
+
+          <h3>Change the view</h3>
+          <dl class="man-defs">
+            <dt>3D / 2D</dt><dd>3D shows metal rings, the way the finished piece will look. 2D is a flat grid that makes single rings easier to see.</dd>
+            <dt>Guides</dt><dd>Shows a line every five rings, plus lines at the center and the quarters.</dd>
+            <dt>Backdrop</dt><dd>Switches the background between black, gray and light. Use it to find dark rings on a dark screen.</dd>
+          </dl>
+          <p class="man-tip">Check the design in 3D before you commit to it. Lines one ring thick can look broken once they're woven, so make important lines thicker. A solid background in one color helps letters and logos stand out.</p>
+        </section>
+
+        <section id="shape">
+          <h2>Cut a shape</h2>
+          <p>A sheet starts as a rectangle. Remove rings with <b>Gap</b> to make a pointed banner, a curved edge or a hole. To undo a cut, paint over it with the brush.</p>
+          <div class="man-trio">
+            <figure><img src="/docs/shape-cut.png" width="700" height="703" loading="lazy" alt="Silver sheet cut to a pointed banner shape around a wyvern" /><figcaption>Cut the outline</figcaption></figure>
+            <figure><img src="/docs/shape-border.png" width="700" height="703" loading="lazy" alt="The same banner with a copper and red border" /><figcaption>Paint a border</figcaption></figure>
+            <figure><img src="/docs/shape-fill.png" width="700" height="703" loading="lazy" alt="The same banner with its background filled in black" /><figcaption>Fill the background</figcaption></figure>
+          </div>
+          <p>Once you have gaps, <b>Materials</b> checks that the piece will hold together:</p>
+          <dl class="man-defs">
+            <dt>1 solid piece</dt><dd>Everything is linked. You're ready to weave.</dd>
+            <dt>Floating rings</dt><dd>These aren't linked to anything and would fall out. Remove them, or add rings next to them in the row above or below.</dd>
+            <dt>Disconnected pieces</dt><dd>The design is in separate parts. Add rings to join them, unless you want separate parts.</dd>
+            <dt>Single-link edge rings</dt><dd>These hang from only one other ring. They'll hold, but they can flop around.</dd>
+          </dl>
+          <p>Rings link only to the rows above and below. Two rings side by side in the same row don't hold each other.</p>
+        </section>
+
+        <section id="picture">
+          <h2>Work from a picture</h2>
+          <p>This is optional. Drop a PNG, JPG or WebP onto the window, paste one, or open it from the <b>Image</b> tab. You can turn it into rings or trace over it.</p>
+          <figure>
+            <img src="/docs/import-picture.png" width="1400" height="939" loading="lazy" alt="The import window, with the original picture on the left, a ring preview in the middle, and color and size options on the right" />
+          </figure>
+
+          <h3>Turn it into rings</h3>
+          <ol>
+            <li><strong>Crop it.</strong> Drag the corners in close around the subject, or click <b>Auto-trim</b>. If the colors look muddy, raise the contrast or saturation.</li>
+            <li><strong>Choose a sheet size.</strong> The suggestions show their finished size. More rings keep more detail.</li>
+            <li><strong>Choose the colors.</strong> Take them from the picture or use your own palette. Fewer colors usually look cleaner and are easier to weave.</li>
+            <li><strong>Choose what happens to the background.</strong> Keep it, swap it for silver rings, or leave it out so the piece is cut to the subject's shape.</li>
+            <li><strong>Choose a style.</strong> <b>Crisp</b> suits logos and pixel art, <b>Smooth</b> suits soft drawings, and <b>Shaded</b> suits photos on big sheets.</li>
+            <li><strong>Click Apply to Rings.</strong> This replaces the design on your sheet. Undo brings the old one back.</li>
+          </ol>
+          <p>Expect to clean up the result by hand. Your picture stays on top of the rings for comparison. Press <kbd>O</kbd> to hide it.</p>
+
+          <h3>Trace it</h3>
+          <p>Click <b>Place as tracing overlay only</b>. The picture sits over your sheet and no rings change. Set its opacity in the bar above the sheet, use <b>Move / Resize</b> to line it up, then switch back to the brush and paint. The overlay never appears in exports.</p>
+
+          <h3>Auto-generate inlay</h3>
+          <p>This tool in the <b>Image</b> tab tries several sizes and returns the best match within your maximum width and height. It works only when you run Maillemaker on your own computer. The <a href="https://github.com/unlikely-archivist/maillemaker#run-it-locally" target="_blank" rel="noopener">setup steps are on GitHub</a>.</p>
+          <p>The result opens as a <b>Suggestion</b> beside your own design. Switch between the two in the top bar, then choose <b>Keep</b> to replace yours or <b>Discard</b> to drop it.</p>
+        </section>
+
+        <section id="materials">
+          <h2>Check the numbers</h2>
+          <figure class="man-side">
+            <img src="/docs/panel-materials.png" width="590" height="1450" loading="lazy" alt="Materials panel with ring counts, size, weight, time and cost" />
+          </figure>
+          <dl class="man-defs">
+            <dt>Total rings</dt><dd>Every ring in the design. Gaps aren't counted.</dd>
+            <dt>Est. size</dt><dd>The smallest to largest finished size, from fully compressed to fully stretched.</dd>
+            <dt>Est. weight</dt><dd>Based on the metal of each color. Colors with no metal of their own use <b>Default sheet metal</b> in the Sheet tab.</dd>
+            <dt>Est. time</dt><dd>Blank until you enter your weaving speed. Time yourself for 15 minutes, count the rings and multiply by four.</dd>
+            <dt>Est. cost</dt><dd>Whole packs from the shops chosen in Shopping, before shipping and tax.</dd>
+          </dl>
+          <p><b>Spare</b> adds 5% or 10% to every color, to cover rings you drop, scratch or bend. It carries through to the shopping list and the build list.</p>
+        </section>
+
+        <section id="shopping">
+          <h2>Order rings</h2>
+          <figure class="man-side">
+            <img src="/docs/panel-order.png" width="590" height="1450" loading="lazy" alt="Shopping panel with packs, prices and an order total for one supplier" />
+          </figure>
+          <p>The <b>Shopping</b> tab turns your ring counts into packs to buy.</p>
+          <ol>
+            <li>Set <b>Spare</b> in Materials first.</li>
+            <li>Under <b>By Color</b>, choose a shop for each color. Using fewer shops usually saves on shipping.</li>
+            <li>If a shop's price has changed, type the new price per pack.</li>
+            <li>Under <b>Order by Supplier</b>, click <b>Order</b> to open each product page. <b>Copy list</b> copies everything as text.</li>
+          </ol>
+          <p class="man-tip">Prices and stock are saved copies, not live. The date they were checked is at the top of the tab. Confirm the price, ring size and color with the shop before you pay.</p>
+          <p><b>Close match</b> means the shop's ring is slightly different from yours, often because it uses the other wire system. Don't mix a close match with exact rings in one piece without testing a small patch first.</p>
+          <p>If a color is <b>not found for your ring size</b>, pick a similar one in the Colors tab, try a nearby ring size, or find it elsewhere yourself.</p>
+        </section>
+
+        <section id="weave">
+          <h2>Weave it</h2>
+          <figure>
+            <img src="/docs/weave.png" width="1600" height="900" loading="lazy" alt="Weave mode, showing the colors to pick up for the current row and a checklist of finished rows" />
+          </figure>
+          <p>Open the <b>Weave</b> tab and click a row. That row stands out on the sheet, and a bar lists the rings to pick up in order, such as <i>4 Black, 2 Gold, 4 Black</i>.</p>
+          <ul>
+            <li>Row 1 is the top. Read every row left to right.</li>
+            <li><b>Done</b> checks off the row and moves to the next one. <b>Prev</b> and <b>Next</b> move without checking anything off.</li>
+            <li>A <b>gap</b> means leave that spot empty.</li>
+            <li>The <b>×</b> closes the bar. Your checked rows are saved with the project.</li>
+            <li><b>Reset</b> clears every check. Undo doesn't bring them back.</li>
+          </ul>
+          <p>To work away from the screen, print the chart described below.</p>
+        </section>
+
+        <section id="save">
+          <h2>Save and export</h2>
+          <h3>Keep your work safe</h3>
+          <p>The app autosaves one design, in the browser you're using. It isn't stored online, so it won't appear on another device, and clearing your browser data deletes it. Starting or opening another design replaces it.</p>
+          <p>Click <b>Save</b> to download a project file you can keep, move or share. It holds the design, palette, tracing picture, weaving speed and checked rows. It doesn't hold your spare percentage, shop choices or typed-in prices, so use <b>Copy list</b> to keep those.</p>
+          <dl class="man-defs">
+            <dt>Saved</dt><dd>You've downloaded the latest version.</dd>
+            <dt>Autosaved*</dt><dd>It's safe in this browser, but you have changes you haven't downloaded.</dd>
+            <dt>Picture not saved</dt><dd>Browser storage is full. The rings are safe, but the picture isn't. Click Save.</dd>
+            <dt>Not saved</dt><dd>The browser is blocking storage or it's full. Click Save now.</dd>
+          </dl>
+
+          <h3>Export</h3>
+          <div class="man-scroll">
+            <table class="man-table">
+              <thead><tr><th>File</th><th>Use it for</th></tr></thead>
+              <tbody>
+                <tr><th>3D ring preview</th><td>Showing people the design. It captures your current view, so click <b>Fit</b> first. The background can be transparent.</td></tr>
+                <tr><th>Printable chart</th><td>Weaving from paper. Every ring has its color number, gaps are dashed circles, and a legend gives the counts.</td></tr>
+                <tr><th>Build list</th><td>A text file with materials and every row written out.</td></tr>
+                <tr><th>Project file</th><td>Opening the design again. This is the same file as Save.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="shortcuts">
+          <h2>Shortcuts</h2>
+          <div class="man-scroll">
+            <table class="man-table">
+              <thead><tr><th>Keyboard</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr><td><kbd>B</kbd> <kbd>E</kbd> <kbd>F</kbd> <kbd>I</kbd> <kbd>R</kbd> <kbd>H</kbd> <kbd>M</kbd></td><td>Brush, Gap, Fill, Pick, Replace, Hand, Image</td></tr>
+                <tr><td><kbd>1</kbd> to <kbd>9</kbd></td><td>Choose a palette color</td></tr>
+                <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Smaller or larger brush</td></tr>
+                <tr><td><kbd>Shift</kbd> + drag</td><td>Straight line</td></tr>
+                <tr><td><kbd>Space</kbd> + drag</td><td>Slide the view</td></tr>
+                <tr><td><kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></td><td>Zoom in, zoom out, fit the sheet</td></tr>
+                <tr><td><kbd>G</kbd> <kbd>V</kbd> <kbd>O</kbd></td><td>Guides, 3D or 2D, picture overlay</td></tr>
+                <tr><td>Arrow keys, <kbd>Enter</kbd></td><td>Move around the sheet and paint, once the sheet is selected with <kbd>Tab</kbd></td></tr>
+                <tr><td><kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>Z</kbd></td><td>Undo. Add <kbd>Shift</kbd> to redo.</td></tr>
+                <tr><td><kbd>Ctrl</kbd> or <kbd>⌘</kbd> + <kbd>S</kbd></td><td>Save</td></tr>
+                <tr><td><kbd>?</kbd></td><td>Help</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="man-scroll">
+            <table class="man-table">
+              <thead><tr><th>Mouse, trackpad or touch</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr><td>Scroll</td><td>Slide the view</td></tr>
+                <tr><td><kbd>Ctrl</kbd> or <kbd>⌘</kbd> + scroll</td><td>Zoom</td></tr>
+                <tr><td>Right-button drag</td><td>Slide the view</td></tr>
+                <tr><td>One finger</td><td>Use the current tool</td></tr>
+                <tr><td>Two fingers</td><td>Slide and zoom. With the Image tool, move and resize the picture.</td></tr>
+                <tr><td>Two-finger tap</td><td>Undo</td></tr>
+                <tr><td>Three-finger tap</td><td>Redo</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="fixes">
+          <h2>Fix a problem</h2>
+          <dl class="man-fixes">
+            <dt>My design disappeared</dt>
+            <dd>Autosave belongs to one browser on one device, so check you're using the same one. If you've saved a project file, click <b>Open</b> and choose it.</dd>
+            <dt>Dragging moves the sheet instead of painting</dt>
+            <dd>The Hand tool is on. Press <kbd>B</kbd>.</dd>
+            <dt>Painting removes rings</dt>
+            <dd>The Gap color is selected. Click a numbered color.</dd>
+            <dt>Paint appears in places I didn't click</dt>
+            <dd>Mirror is on. Set the menu above the sheet to <b>Mirror: Off</b>. If whole clusters change, set the brush size to 1.</dd>
+            <dt>My mirrored design isn't quite even</dt>
+            <dd>With equal rows, every other row sits half a ring over, so the sides can't match exactly. Switch <b>Row alignment</b> to <b>Alternating</b>.</dd>
+            <dt>I can't find a color I want</dt>
+            <dd>It may not be sold in your ring size. Change the metal, try another ring size, or turn off <b>Only colors sold in this ring size</b>.</dd>
+            <dt>The design looks squashed or stretched</dt>
+            <dd>Adjust the two stretch sliders in the <b>Sheet</b> tab.</dd>
+            <dt>My picture came out as a blur</dt>
+            <dd>Crop closer, use more rings, choose fewer colors or raise the contrast. If small details still get lost, trace the picture instead.</dd>
+            <dt>There's a picture covering my rings</dt>
+            <dd>Press <kbd>O</kbd>.</dd>
+            <dt>Something is broken</dt>
+            <dd>Click <b>Save</b> first, then reload the page. If it keeps happening, <a href="https://github.com/unlikely-archivist/maillemaker/issues" target="_blank" rel="noopener">report it on GitHub</a>.</dd>
+          </dl>
+        </section>
+
+        <section id="words">
+          <h2>Words to know</h2>
+          <dl class="man-defs">
+            <dt>European 4-in-1</dt><dd>A weave where each ring passes through four others, two in the row above and two in the row below.</dd>
+            <dt>Inlay</dt><dd>A picture or pattern made by using different colored rings within one sheet.</dd>
+            <dt>Gauge</dt><dd>Wire thickness. A higher number means thinner wire.</dd>
+            <dt>SWG and AWG</dt><dd>Two gauge systems, British and American. The same number is not the same wire.</dd>
+            <dt>Inside width</dt><dd>The distance across the hole in a ring, also called inner diameter or ID.</dd>
+            <dt>Aspect ratio (AR)</dt><dd>Inside width divided by wire thickness. A low number is tight and a high number is loose.</dd>
+            <dt>Springback</dt><dd>Wire opens up slightly after it's coiled, so real rings measure a little larger than their listed size.</dd>
+            <dt>Gap</dt><dd>A spot in the pattern with no ring.</dd>
+          </dl>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/src/app/manual.ts"></script>
+  </body>
+</html>

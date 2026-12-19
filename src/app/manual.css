@@ -1,0 +1,99 @@
+/* Manual page. Uses the app's colors and fonts from style.css, but scrolls like a normal page. */
+html:has(body.manual) { height: auto; overflow: auto; scroll-padding-top: 68px; }
+body.manual {
+  display: block;
+  height: auto;
+  overflow: visible;
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+.manual a { color: #f0909c; text-underline-offset: 3px; }
+.manual a:hover { color: #fff; }
+.manual a:focus-visible { outline: 2px solid #f0909c; outline-offset: 3px; }
+.manual b, .manual strong { color: var(--text-bright); }
+.manual kbd { font-size: 13px; padding: 2px 6px; }
+
+.man-top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 52px;
+  padding: 0 24px;
+  background: #080808;
+  border-bottom: 1px solid var(--border-strong);
+}
+.manual .man-brand { font: 27px/1 var(--gothic); color: #fff; text-decoration: none; }
+.man-top-title { font: 19px/1 var(--fell); color: var(--text-dim); }
+.manual .man-back { margin-left: auto; }
+
+.man-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 800px);
+  gap: 64px;
+  justify-content: center;
+  padding: 0 24px;
+}
+.man-toc {
+  position: sticky;
+  top: 52px;
+  align-self: start;
+  max-height: calc(100dvh - 52px);
+  overflow-y: auto;
+  padding: 44px 0 24px;
+}
+.man-toc ol { list-style: none; margin: 0; padding: 0; }
+.manual .man-toc a { display: block; padding: 5px 0; color: var(--text-dim); text-decoration: none; font-size: 14px; }
+.manual .man-toc a:hover { color: #fff; text-decoration: underline; }
+
+.man-body { padding: 40px 0 120px; }
+.man-body h1 { margin: 0 0 14px; font: 44px/1.1 var(--fell); color: #fff; text-wrap: balance; }
+.man-lede { margin: 0; font-size: 17.5px; }
+.man-body section { margin-top: 72px; display: flow-root; }
+.man-body h2 { margin: 0 0 16px; padding-bottom: 8px; font: 31px/1.2 var(--fell); color: #fff; border-bottom: 1px solid var(--accent); }
+.man-body h3 { margin: 34px 0 8px; font: 22px/1.3 var(--fell); color: var(--text-bright); }
+.man-body p { margin: 0 0 14px; }
+.man-body ul, .man-body ol { margin: 0 0 14px; padding-left: 24px; }
+.man-body li { margin-bottom: 7px; }
+.man-body li::marker { color: #e0475b; }
+.man-steps { font-size: 16.5px; }
+.man-tip { display: flow-root; padding: 14px 18px; background: var(--accent-soft); color: #e3cdd0; }
+
+.man-defs { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 10px 22px; margin: 0 0 18px; }
+.man-defs dt, .man-fixes dt { color: var(--text-bright); font-weight: 700; }
+.man-defs dd, .man-fixes dd { margin: 0; }
+.man-fixes { margin: 0; }
+.man-fixes dd { margin-bottom: 20px; }
+
+.man-body figure { margin: 0 0 22px; }
+.man-body img { display: block; width: 100%; height: auto; border: 1px solid var(--border); }
+.man-body figcaption { padding-top: 6px; font-size: 14px; color: var(--text-dim); }
+.man-body .man-side { float: right; width: 270px; margin: 6px 0 20px 32px; }
+.man-side ~ .man-defs { grid-template-columns: 110px minmax(0, 1fr); }
+.man-side ~ .man-scroll { clear: both; }
+.man-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+.man-scroll { overflow-x: auto; margin-bottom: 18px; }
+.man-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.man-table th, .man-table td { padding: 8px 18px 8px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+.man-table thead th { color: var(--text-dim); font-weight: 400; }
+.man-table tbody th { color: var(--text-bright); white-space: nowrap; }
+.man-table kbd { white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .man-layout { display: block; padding: 0 18px; }
+  .man-top { padding: 0 18px; }
+  .man-toc { position: static; max-height: none; padding: 24px 0 0; }
+  .man-toc ol { columns: 2; column-gap: 20px; }
+  .man-body { padding-top: 28px; }
+  .man-body h1 { font-size: 36px; }
+  .man-body section { margin-top: 56px; }
+}
+@media (max-width: 560px) {
+  .man-body .man-side { float: none; width: min(100%, 300px); margin: 0 0 20px; }
+  .man-defs, .man-side ~ .man-defs { grid-template-columns: 1fr; gap: 2px; }
+  .man-defs dd { margin-bottom: 12px; }
+  .man-trio { grid-template-columns: 1fr; }
+}
