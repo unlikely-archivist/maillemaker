@@ -2,7 +2,7 @@ import { checkPatternAvailability } from "../core/catalog.ts";
 // Sheet controls: ring size, default metal, color availability notes, grid size (rings / in / cm), expand edges, explicit resize strategy modal, row mode, and 2D drape.
 import { gridForSize, patternStats, sizeRangeText } from "../core/counts.ts";
 import { layoutStretch2D, type E41Layout } from "../core/e41-solver.ts";
-import { expandSheet } from "../core/edit.ts";
+import { expandSheet, trimEmptyEdges, trimSheet, type SheetSide } from "../core/edit.ts";
 import { naturalDepth, notchEdge, pointEdge, roundCorners, type Corner, type Edge } from "../core/shapes.ts";
 import { METALS, type MetalId } from "../core/metals.ts";
 import { countTrimmedRings, EMPTY, resized, scaledPattern, type Pattern, type ResizeAnchor, type RowMode } from "../core/pattern.ts";
@@ -302,18 +302,48 @@ export function initSheetPanel(): void {
     };
   }
 
+  const edgeAmount = (): number => {
+    const el = document.getElementById("edge-amount") as HTMLInputElement | null;
+    const n = Math.round(Number(el?.value ?? 4));
+    return Number.isFinite(n) ? Math.min(40, Math.max(1, n)) : 4;
+  };
+  const sideWord = (side: SheetSide, n: number) =>
+    `${n} ${side === "left" || side === "right" ? (n === 1 ? "column" : "columns") : n === 1 ? "row" : "rows"}`;
+
   document.querySelectorAll<HTMLButtonElement>("[data-expand-side]").forEach((btn) => {
     btn.onclick = () => {
-      const side = btn.dataset.expandSide as "top" | "bottom" | "left" | "right";
+      const side = btn.dataset.expandSide as SheetSide;
       const fillMode = (document.getElementById("expand-fill-mode") as HTMLSelectElement | null)?.value ?? "base";
       const fill = fillMode === "empty" ? EMPTY : 0;
       const cur = current();
-      const next = expandSheet(cur, side, 4, fill);
-      if (next === cur) return setStatus(`Can't expand ${side}: that would go past 200 rings`, true);
+      const next = expandSheet(cur, side, edgeAmount(), fill);
+      if (next === cur) return setStatus(`Can't add to the ${side}: that would go past 200 rings`, true);
       setPattern(next);
-      setStatus(`Expanded ${side} by ${next.cols - cur.cols + next.rows - cur.rows} (${next.cols} × ${next.rows})`, false, true);
+      setStatus(`Added ${sideWord(side, next.cols - cur.cols + next.rows - cur.rows)} on the ${side} (${next.cols} × ${next.rows})`, false, true);
     };
   });
+
+  document.querySelectorAll<HTMLButtonElement>("[data-trim-side]").forEach((btn) => {
+    btn.onclick = () => {
+      const side = btn.dataset.trimSide as SheetSide;
+      const cur = current();
+      const { pattern: next, removed } = trimSheet(cur, side, edgeAmount());
+      if (next === cur) return setStatus(`Can't trim the ${side}: the sheet is already as small as it goes`, true);
+      setPattern(next);
+      const cut = sideWord(side, cur.cols - next.cols + cur.rows - next.rows);
+      const lost = removed ? `, cutting ${removed} ${removed === 1 ? "ring" : "rings"}` : "";
+      setStatus(`Trimmed ${cut} off the ${side}${lost} (${next.cols} × ${next.rows}). Undo puts them back.`, false, true);
+    };
+  });
+
+  const trimEmpty = document.getElementById("trim-empty");
+  if (trimEmpty) trimEmpty.onclick = () => {
+    const cur = current();
+    const next = trimEmptyEdges(cur);
+    if (next === cur) return setStatus("No empty edges to trim");
+    setPattern(next);
+    setStatus(`Trimmed empty edges: ${cur.cols} × ${cur.rows} → ${next.cols} × ${next.rows}`, false, true);
+  };
 
   initShapeControls();
 

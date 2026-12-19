@@ -1114,7 +1114,8 @@ table.counts td:first-child { text-align: left; font-family: var(--font-sans); }
   border: 1px solid #444;
 }
 .avail-note.ok { border-color: #2f5e3b; color: #b7e4c2; background: #07120a; }
-.expand-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.edge-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 4px 6px; align-items: center; margin-top: 8px; }
+.edge-label { font-size: 12px; color: var(--text-dim); min-width: 48px; }
 
 /* ---------- Shopping List & Cost Breakdown ---------- */
 .shop-color-list, .shop-supplier-groups { display: flex; flex-direction: column; gap: 6px; }
