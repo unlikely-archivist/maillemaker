@@ -104,7 +104,7 @@ interface CatalogOffer {
   match: "exact" | "close-awg" | "close-mm";
   matchScore?: number; // internal ranking score (stripped before writing JSON)
   supplierSize: string; // exact size string as sold by the supplier
-  colors: string[]; // canonical color names available on this listing (or bare metal name)
+  colors: string[]; // canonical color names sold on this listing, minus any the shop reports as out of stock (most shops do not report it)
   finish?: "shiny" | "matte" | "bare" | "oxidized" | "enameled" | "anodized";
   price: number | null;
   currency: "USD" | "CAD" | "EUR" | "AUD";
@@ -435,6 +435,7 @@ async function scrapeChainmailJoe(): Promise<CatalogOffer[]> {
       // Query BigCommerce attribute API to get EXACT colors stocked in this size + exact per-size variant price!
       let colors: string[] = page.metal === "bright-aluminum" ? ["Bright Aluminum"] : [];
       let price = basePrice;
+      let stockKnown = false;
       try {
         const res = await fetch(`https://chainmailjoe.com/remote/v1/product-attributes/${prodId}`, {
           method: "POST",
@@ -452,6 +453,7 @@ async function scrapeChainmailJoe(): Promise<CatalogOffer[]> {
           };
           if (json.data?.price?.without_tax?.value) price = json.data.price.without_tax.value;
           if (page.metal === "anodized-aluminum") {
+            stockKnown = Boolean(json.data?.in_stock_attributes ?? json.data?.available_variant_values);
             const avail = new Set([...(json.data?.in_stock_attributes ?? []), ...(json.data?.available_variant_values ?? [])]);
             const found = new Set<string>();
             let firstColorValId: number | null = null;
@@ -479,7 +481,8 @@ async function scrapeChainmailJoe(): Promise<CatalogOffer[]> {
           }
         }
       } catch {}
-      if (page.metal === "anodized-aluminum" && colors.length === 0) {
+      // only fall back to every advertised color when the shop didn't answer, never when it answered "none"
+      if (page.metal === "anodized-aluminum" && !stockKnown) {
         colors = [...new Set(colorLabels.values())];
       }
       if (!colors.length) continue;
@@ -1018,7 +1021,7 @@ interface ShopifyProduct {
   product_type: string;
   body_html?: string;
   options?: { name: string; values: string[] }[];
-  variants?: { title: string; price: string; available: boolean; option1?: string; option2?: string }[];
+  variants?: { title: string; price: string; available: boolean; option1?: string; option2?: string; option3?: string }[];
 }
 
 async function fetchShopifyAll(base: string, maxPages = 4): Promise<ShopifyProduct[]> {
@@ -1031,6 +1034,14 @@ async function fetchShopifyAll(base: string, maxPages = 4): Promise<ShopifyProdu
     await new Promise((r) => setTimeout(r, 120));
   }
   return all;
+}
+
+/** Values of the matching option that at least one in-stock variant has. */
+function inStockOptions(p: ShopifyProduct, name: RegExp): string[] {
+  const inStock = (p.variants ?? []).filter((v) => v.available);
+  return (p.options ?? []).flatMap((opt, i) =>
+    name.test(opt.name) ? opt.values.filter((value) => inStock.some((v) => [v.option1, v.option2, v.option3][i] === value)) : [],
+  );
 }
 
 async function scrapeTomsRingshop(): Promise<CatalogOffer[]> {
@@ -1074,14 +1085,12 @@ async function scrapeTomsRingshop(): Promise<CatalogOffer[]> {
     const matched = matchRingSize(wireMm, idMm, swgM ? `${swgM[1]} ${swgM[2].toUpperCase()}` : undefined, frac ?? undefined);
     if (!matched) continue;
 
+    const availVar = p.variants?.find((v) => v.available);
+    if (!availVar) continue; // sold out
     const colorSet = new Set<string>();
-    for (const opt of p.options ?? []) {
-      if (/color|farbe/i.test(opt.name)) {
-        for (const v of opt.values) {
-          const norm = normalizeColorName(v, metal);
-          if (norm) colorSet.add(norm);
-        }
-      }
+    for (const v of inStockOptions(p, /color|farbe/i)) {
+      const norm = normalizeColorName(v, metal);
+      if (norm) colorSet.add(norm);
     }
     if (colorSet.size === 0) {
       const bare = normalizeColorName(metal.replace(/-/g, " "), metal);
@@ -1093,9 +1102,8 @@ async function scrapeTomsRingshop(): Promise<CatalogOffer[]> {
     const bodyText = decodeEntities((p.body_html || "").replace(/<[^>]+>/g, " "));
     const perOzM = bodyText.match(/rings?\s*per\s*(?:ounce|oz|30\s*g)(?:\s*\([^)]*\))?\s*[:~≈-]?\s*(\d{2,4})/i);
     const packRingsM = !perOzM ? bodyText.match(/(?:bag|pack|paket|packung)[^0-9]{0,16}(\d{2,4})\s*(?:rings?|stücke?|stk|pcs)/i) : null;
-    const availVar = p.variants?.find((v) => v.available) || p.variants?.[0];
-    const price = availVar ? Number(availVar.price) : null;
-    const grams = (availVar as { grams?: number } | undefined)?.grams ?? 30;
+    const price = Number(availVar.price);
+    const grams = (availVar as { grams?: number }).grams ?? 30;
 
     let packType: "rings" | "oz" = "oz";
     let packQty = 1;
@@ -1173,15 +1181,13 @@ async function scrapeTheQueenRing(): Promise<CatalogOffer[]> {
     }
     if (!metal) continue;
 
+    const availVar = p.variants?.find((v) => v.available);
+    if (!availVar) continue; // sold out
     const colorSet = new Set<string>();
     if (/zwart/i.test(t)) colorSet.add(metal === "stainless-steel" ? "Blackened Steel" : "Black");
-    for (const opt of p.options ?? []) {
-      if (/kleur|color/i.test(opt.name)) {
-        for (const v of opt.values) {
-          const norm = normalizeColorName(v, metal);
-          if (norm) colorSet.add(norm);
-        }
-      }
+    for (const v of inStockOptions(p, /kleur|color/i)) {
+      const norm = normalizeColorName(v, metal);
+      if (norm) colorSet.add(norm);
     }
     if (colorSet.size === 0) {
       const bare = normalizeColorName(metal.replace(/-/g, " "), metal);
@@ -1191,8 +1197,7 @@ async function scrapeTheQueenRing(): Promise<CatalogOffer[]> {
     if (!colors.length) continue;
     const countM = t.match(/(\d+)\s*(?:ringen|rings|stuks)/i);
     const packRings = countM ? Number(countM[1]) : null;
-    const availVar = p.variants?.find((v) => v.available) || p.variants?.[0];
-    const price = availVar && packRings ? Number(availVar.price) : null;
+    const price = packRings ? Number(availVar.price) : null;
 
     offers.push({
       supplier: "qr",
@@ -1236,6 +1241,7 @@ async function scrapeUrbanMaille(): Promise<CatalogOffer[]> {
 
     // Urban Maille sells per individual ring or small increment; inspect variants by metal
     for (const v of p.variants ?? []) {
+      if (!v.available) continue;
       const mName = (v.option1 || v.title || "").toLowerCase();
       let metal: MetalId | null = null;
       let color = "";
@@ -1284,6 +1290,7 @@ async function scrapeUrbanMaille(): Promise<CatalogOffer[]> {
 interface WooProduct {
   name: string;
   permalink: string;
+  is_in_stock?: boolean;
   description?: string;
   prices?: { price?: string; currency_minor_unit?: number };
   attributes?: { name: string; terms?: { name: string }[] }[];
@@ -1295,6 +1302,7 @@ async function scrapeSpiderchain(): Promise<CatalogOffer[]> {
     const prods = await fetchJson<WooProduct[]>(`https://www.spiderchain.com/wp-json/wc/store/v1/products?per_page=100&page=${page}`);
     if (!prods?.length) break;
     for (const p of prods) {
+      if (p.is_in_stock === false) continue;
       const name = decodeEntities(p.name);
       if (!/jump rings/i.test(name) || /sampler|rubber|square/i.test(name)) continue;
       const gM = name.match(/(\d+)\s*Gauge/i);
@@ -1373,31 +1381,14 @@ async function scrapeSpiderchain(): Promise<CatalogOffer[]> {
 }
 
 // ============================================================================
-// Deduplicate & merge offers per (supplier, metal, ringSize, finish)
+// Drop repeats of the same listing. Different listings stay separate, so every color keeps its own link, pack and price.
 // ============================================================================
 function mergeOffers(raw: CatalogOffer[]): CatalogOffer[] {
   const map = new Map<string, CatalogOffer>();
   for (const o of raw) {
     if (!o.colors.length) continue;
-    // Keep distinct single-color precious/special product URLs separate (e.g. Yellow vs Rose vs White Gold Filled on Spiderchain)
-    const singleKey = o.colors.length === 1 && (o.metal === "gold-filled" || o.metal === "sterling-silver") ? `|${o.colors[0]}` : "";
-    const key = `${o.supplier}|${o.metal}|${o.ringSize}|${o.finish ?? ""}${singleKey}`;
-    const existing = map.get(key);
-    if (!existing) {
-      map.set(key, { ...o, colors: [...new Set(o.colors)].sort() });
-    } else {
-      const mergedColors = [...new Set([...existing.colors, ...o.colors])].sort();
-      const sNew = o.matchScore ?? 0.5;
-      const sOld = existing.matchScore ?? 0.5;
-      // Prefer closer physical ring-size match FIRST, then exact match, then priced listing
-      const preferNew =
-        sNew < sOld - 0.005 ||
-        (Math.abs(sNew - sOld) <= 0.005 &&
-          ((o.match === "exact" && existing.match !== "exact") ||
-            (existing.price === null && o.price !== null) ||
-            (o.price !== null && existing.price !== null && o.price / o.ringsPerPack < existing.price / existing.ringsPerPack)));
-      map.set(key, preferNew ? { ...o, colors: mergedColors } : { ...existing, colors: mergedColors });
-    }
+    const key = JSON.stringify([o.supplier, o.metal, o.ringSize, o.finish, o.url, o.supplierSize, o.price, o.packType, o.ringsPerPack]);
+    map.set(key, { ...o, colors: [...new Set([...(map.get(key)?.colors ?? []), ...o.colors])].sort() });
   }
   return [...map.values()]
     .map(({ matchScore: _drop, ...rest }) => rest)

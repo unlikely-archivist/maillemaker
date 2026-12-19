@@ -38,7 +38,7 @@ function renderAvailBox(el: HTMLElement | null, p: Pattern, targetSize: string):
   if (missing.length === 0) {
     const allSups = [...new Set(issues.flatMap((i) => i.supplierShorts))].slice(0, 5);
     el.className = "avail-note ok";
-    el.textContent = `✓ All ${issues.length} painted color${issues.length === 1 ? "" : "s"} stocked in ${targetSize} (${allSups.join(", ")}).`;
+    el.textContent = `✓ All ${issues.length} painted color${issues.length === 1 ? "" : "s"} sold in ${targetSize} (${allSups.join(", ")}).`;
   } else {
     el.className = "avail-note";
     const lines = missing.map((m) =>

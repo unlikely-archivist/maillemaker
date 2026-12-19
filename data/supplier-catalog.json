@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "scrapedAt": "2026-12-18",
+  "scrapedAt": "2026-12-19",
   "usdRates": {
     "USD": 1,
     "CAD": 0.72,
@@ -303,6 +303,24 @@
       "metal": "bright-aluminum",
       "ringSize": "14 SWG 1/2\"",
       "match": "close-awg",
+      "supplierSize": "12 AWG 12mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 73,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/12-awg-14swg-bright-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "14 SWG 1/2\"",
+      "match": "close-awg",
       "supplierSize": "12 AWG 1/2\"",
       "colors": [
         "Bright Aluminum"
@@ -407,6 +425,26 @@
       "ringsPerPackEstimated": true,
       "url": "https://theringlord.com/saw-cut-copper-14g/",
       "sku": "SX-CU-14"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "14 SWG 1/2\"",
+      "match": "close-awg",
+      "supplierSize": "12 AWG 12mm",
+      "colors": [
+        "Gold",
+        "Red",
+        "Silver"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 24,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/12-awg-14swg-enameled-copper-jump-rings-1-ounce/"
     },
     {
       "supplier": "wgm",
@@ -724,6 +762,24 @@
       "url": "https://weavegotmaille.com/12-awg-14swg-brass-nugold-jump-rings-1-ounce/"
     },
     {
+      "supplier": "wgm",
+      "metal": "brass",
+      "ringSize": "14 SWG 3/8\"",
+      "match": "close-awg",
+      "supplierSize": "12 AWG 10mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 9.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 27,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/12-awg-14swg-brass-nugold-jump-rings-1-ounce/"
+    },
+    {
       "supplier": "cj",
       "metal": "bright-aluminum",
       "ringSize": "14 SWG 3/8\"",
@@ -758,6 +814,24 @@
       "ringsPerPack": 100,
       "ringsPerPackEstimated": false,
       "url": "https://www.metaldesignz.com/bright-aluminum-jump-rings-14-gauge-3-8-id/"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "14 SWG 3/8\"",
+      "match": "close-mm",
+      "supplierSize": "14 SWG (2×9.9mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 3.53,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 100,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-9-90mm-ar-4-950"
     },
     {
       "supplier": "tom",
@@ -811,6 +885,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 89,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/12-awg-14swg-bright-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "14 SWG 3/8\"",
+      "match": "close-awg",
+      "supplierSize": "12 AWG 10mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 86,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/12-awg-14swg-bright-aluminum-jump-rings-1-ounce/"
     },
@@ -911,6 +1003,26 @@
       "metal": "copper",
       "ringSize": "14 SWG 3/8\"",
       "match": "close-awg",
+      "supplierSize": "12 AWG 9mm",
+      "colors": [
+        "Gold",
+        "Red",
+        "Silver"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 31,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/12-awg-14swg-enameled-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "14 SWG 3/8\"",
+      "match": "close-awg",
       "supplierSize": "12 AWG 3/8\"",
       "colors": [
         "Gold",
@@ -923,6 +1035,26 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 29,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/12-awg-14swg-enameled-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "14 SWG 3/8\"",
+      "match": "close-awg",
+      "supplierSize": "12 AWG 10mm",
+      "colors": [
+        "Gold",
+        "Red",
+        "Silver"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 28,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/12-awg-14swg-enameled-copper-jump-rings-1-ounce/"
     },
@@ -1033,6 +1165,24 @@
       "ringsPerPack": 200,
       "ringsPerPackEstimated": false,
       "url": "https://www.thequeenring.com/products/rvs-20x99-mm"
+    },
+    {
+      "supplier": "qr",
+      "metal": "stainless-steel",
+      "ringSize": "14 SWG 3/8\"",
+      "match": "close-mm",
+      "supplierSize": "2×10mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 27.5,
+      "currency": "EUR",
+      "packType": "rings",
+      "packQty": 300,
+      "ringsPerPack": 300,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.thequeenring.com/products/gezaagde-zacht-rvs-ringen-2-0x10-0-mm-300-ringen"
     },
     {
       "supplier": "trl",
@@ -1279,6 +1429,24 @@
       "supplier": "tom",
       "metal": "bright-aluminum",
       "ringSize": "14 SWG 5/16\"",
+      "match": "close-mm",
+      "supplierSize": "14 SWG (2×8.2mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 3.7,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 117,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-8-20mm-ar-4-100"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "14 SWG 5/16\"",
       "match": "exact",
       "supplierSize": "14 SWG (2×7.7mm)",
       "colors": [
@@ -1513,6 +1681,24 @@
       "ringsPerPack": 100,
       "ringsPerPackEstimated": false,
       "url": "https://www.metaldesignz.com/stainless-steel-jump-rings-14-gauge-5-16-id/"
+    },
+    {
+      "supplier": "qr",
+      "metal": "stainless-steel",
+      "ringSize": "14 SWG 5/16\"",
+      "match": "close-mm",
+      "supplierSize": "2×8.2mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 9,
+      "currency": "EUR",
+      "packType": "rings",
+      "packQty": 200,
+      "ringsPerPack": 200,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.thequeenring.com/products/rvs-20x82-mm"
     },
     {
       "supplier": "qr",
@@ -1784,6 +1970,24 @@
       "supplier": "tom",
       "metal": "bright-aluminum",
       "ringSize": "14 SWG 7/16\"",
+      "match": "close-mm",
+      "supplierSize": "14 SWG (2×11.6mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 3.34,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 88,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-11-60mm-ar-5-800"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "14 SWG 7/16\"",
       "match": "exact",
       "supplierSize": "14 SWG (2×11mm)",
       "colors": [
@@ -1797,6 +2001,24 @@
       "ringsPerPack": 92,
       "ringsPerPackEstimated": false,
       "url": "https://www.toms-ringshop.at/products/id-11-00mm-ar-5-500"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "14 SWG 7/16\"",
+      "match": "close-mm",
+      "supplierSize": "14 SWG (2×10.45mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 3.47,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 96,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-10-45mm-ar-5-225"
     },
     {
       "supplier": "trl",
@@ -2211,6 +2433,24 @@
       "url": "https://www.toms-ringshop.at/products/id-7-10mm-ar-3-550"
     },
     {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "14 SWG 9/32\"",
+      "match": "close-mm",
+      "supplierSize": "14 SWG (2×6.9mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 3.99,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 134,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-6-90mm-ar-3-450"
+    },
+    {
       "supplier": "trl",
       "metal": "bright-aluminum",
       "ringSize": "14 SWG 9/32\"",
@@ -2228,6 +2468,24 @@
       "ringsPerPackEstimated": true,
       "url": "https://theringlord.com/saw-cut-bright-aluminum-14g/",
       "sku": "SX-AB-14"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "14 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "12 AWG 7mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 116,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/12-awg-14swg-bright-aluminum-jump-rings-1-ounce/"
     },
     {
       "supplier": "wgm",
@@ -2320,6 +2578,26 @@
       "ringsPerPack": 38,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/12-awg-14swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "14 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "12 AWG 7mm",
+      "colors": [
+        "Gold",
+        "Red",
+        "Silver"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 38,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/12-awg-14swg-enameled-copper-jump-rings-1-ounce/"
     },
     {
       "supplier": "wgm",
@@ -2543,7 +2821,6 @@
         "Cobalt Blue",
         "Emerald",
         "Frost Silver",
-        "Gold",
         "Gunmetal",
         "Lilac",
         "Orange",
@@ -2635,6 +2912,42 @@
       "metal": "anodized-aluminum",
       "ringSize": "16 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "14 AWG 6mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bubblegum Pink",
+        "Burgundy",
+        "Cobalt Blue",
+        "Emerald",
+        "Forest Green",
+        "Gold",
+        "Gunmetal",
+        "Lilac",
+        "Lime",
+        "Olive Green",
+        "Orange",
+        "Red",
+        "Rose",
+        "Sky Blue",
+        "Turquoise",
+        "Violet",
+        "Yellow"
+      ],
+      "finish": "shiny",
+      "price": 11.12,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 228,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-anodized-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "anodized-aluminum",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "14 AWG 1/4\"",
       "colors": [
         "Black",
@@ -2668,6 +2981,60 @@
     },
     {
       "supplier": "wgm",
+      "metal": "anodized-aluminum",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 6.5mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bubblegum Pink",
+        "Burgundy",
+        "Cobalt Blue",
+        "Emerald",
+        "Forest Green",
+        "Gold",
+        "Gunmetal",
+        "Lilac",
+        "Lime",
+        "Olive Green",
+        "Orange",
+        "Red",
+        "Rose",
+        "Sky Blue",
+        "Turquoise",
+        "Violet",
+        "Yellow"
+      ],
+      "finish": "shiny",
+      "price": 11.12,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 219,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-anodized-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "argentium-silver",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 6.00mm",
+      "colors": [
+        "Silver"
+      ],
+      "finish": "bare",
+      "price": 166.19,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 60,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-argentium-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
       "metal": "argentium-silver",
       "ringSize": "16 SWG 1/4\"",
       "match": "close-awg",
@@ -2681,6 +3048,24 @@
       "packType": "ozt",
       "packQty": 1,
       "ringsPerPack": 58,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-argentium-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "argentium-silver",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 6.5mm",
+      "colors": [
+        "Silver"
+      ],
+      "finish": "bare",
+      "price": 166.19,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 55,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/14-awg-16swg-argentium-jump-rings/"
     },
@@ -2726,6 +3111,24 @@
       "metal": "brass",
       "ringSize": "16 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "14 AWG 6mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 9.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 63,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-brass-nugold-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "brass",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "14 AWG 1/4\"",
       "colors": [
         "Gold"
@@ -2736,6 +3139,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 60,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-brass-nugold-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "brass",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 6.5mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 9.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 57,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/14-awg-16swg-brass-nugold-jump-rings-1-ounce/"
     },
@@ -2776,22 +3197,22 @@
       "url": "https://www.metaldesignz.com/bright-aluminum-jump-rings-16-gauge-1-4-id/"
     },
     {
-      "supplier": "qr",
+      "supplier": "tom",
       "metal": "bright-aluminum",
       "ringSize": "16 SWG 1/4\"",
       "match": "close-mm",
-      "supplierSize": "1.6×6.6mm",
+      "supplierSize": "16 SWG (1.6×6.7mm)",
       "colors": [
         "Bright Aluminum"
       ],
       "finish": "bare",
-      "price": 9.5,
+      "price": 3.45,
       "currency": "EUR",
-      "packType": "rings",
-      "packQty": 750,
-      "ringsPerPack": 750,
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 231,
       "ringsPerPackEstimated": false,
-      "url": "https://www.thequeenring.com/products/aluminium-16x66-mm"
+      "url": "https://www.toms-ringshop.at/products/id-6-70mm-ar-4-188"
     },
     {
       "supplier": "tom",
@@ -2810,6 +3231,24 @@
       "ringsPerPack": 238,
       "ringsPerPackEstimated": false,
       "url": "https://www.toms-ringshop.at/products/id-6-35mm-ar-3-969"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-mm",
+      "supplierSize": "16 SWG (1.6×6.05mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 3.57,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 250,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-6-05mm-ar-3-781"
     },
     {
       "supplier": "trl",
@@ -2835,6 +3274,24 @@
       "metal": "bright-aluminum",
       "ringSize": "16 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "14 AWG 6mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 228,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-bright-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "14 AWG 1/4\"",
       "colors": [
         "Bright Aluminum"
@@ -2845,6 +3302,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 224,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-bright-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 6.5mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 219,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/14-awg-16swg-bright-aluminum-jump-rings-1-ounce/"
     },
@@ -2926,6 +3401,24 @@
       "metal": "copper",
       "ringSize": "16 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "14 AWG 6mm",
+      "colors": [
+        "Copper"
+      ],
+      "finish": "bare",
+      "price": 13.44,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 63,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "14 AWG 1/4\"",
       "colors": [
         "Copper"
@@ -2938,6 +3431,50 @@
       "ringsPerPack": 60,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/14-awg-16swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 6.5mm",
+      "colors": [
+        "Copper"
+      ],
+      "finish": "bare",
+      "price": 13.44,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 57,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 6mm",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Burgundy",
+        "Gold",
+        "Green",
+        "Olive Green",
+        "Purple",
+        "Red",
+        "Silver"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 63,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-enameled-copper-jump-rings-1-ounce/"
     },
     {
       "supplier": "wgm",
@@ -2962,6 +3499,32 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 60,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-enameled-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 6.5mm",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Burgundy",
+        "Gold",
+        "Green",
+        "Olive Green",
+        "Purple",
+        "Red",
+        "Silver"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 57,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/14-awg-16swg-enameled-copper-jump-rings-1-ounce/"
     },
@@ -3024,6 +3587,24 @@
       "metal": "gold-filled",
       "ringSize": "16 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "14 AWG 6.00mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 305.19,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 68,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-gold-filled-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "gold-filled",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "14 AWG 1/4\"",
       "colors": [
         "Gold"
@@ -3034,6 +3615,24 @@
       "packType": "ozt",
       "packQty": 1,
       "ringsPerPack": 67,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-gold-filled-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "gold-filled",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 6.5mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 305.19,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 64,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/14-awg-16swg-gold-filled-jump-rings/"
     },
@@ -3072,24 +3671,6 @@
       "ringsPerPack": 100,
       "ringsPerPackEstimated": false,
       "url": "https://www.metaldesignz.com/stainless-steel-jump-rings-16-gauge-1-4-id/"
-    },
-    {
-      "supplier": "tom",
-      "metal": "stainless-steel",
-      "ringSize": "16 SWG 1/4\"",
-      "match": "close-mm",
-      "supplierSize": "16 SWG (1.58×6.49mm)",
-      "colors": [
-        "Stainless Steel"
-      ],
-      "finish": "bare",
-      "price": 8.05,
-      "currency": "EUR",
-      "packType": "oz",
-      "packQty": 1,
-      "ringsPerPack": 78,
-      "ringsPerPackEstimated": false,
-      "url": "https://www.toms-ringshop.at/products/id-6-49mm-ar-4-108-wire-1-58-16swg-ss"
     },
     {
       "supplier": "trl",
@@ -3134,6 +3715,24 @@
       "metal": "stainless-steel",
       "ringSize": "16 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "14 AWG 6mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 6.8,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 75,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-stainless-steel-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "stainless-steel",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "14 AWG 1/4\"",
       "colors": [
         "Stainless Steel"
@@ -3144,6 +3743,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 72,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-stainless-steel-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "stainless-steel",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 6.5mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 6.8,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 70,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/14-awg-16swg-stainless-steel-jump-rings-1-ounce/"
     },
@@ -3170,6 +3787,24 @@
       "metal": "sterling-silver",
       "ringSize": "16 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "14 AWG 6.00mm",
+      "colors": [
+        "Sterling Silver"
+      ],
+      "finish": "bare",
+      "price": 161.85,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 60,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-sterling-silver-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "sterling-silver",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "14 AWG 1/4\"",
       "colors": [
         "Sterling Silver"
@@ -3180,6 +3815,24 @@
       "packType": "ozt",
       "packQty": 1,
       "ringsPerPack": 57,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-sterling-silver-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "sterling-silver",
+      "ringSize": "16 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 6.5mm",
+      "colors": [
+        "Sterling Silver"
+      ],
+      "finish": "bare",
+      "price": 161.85,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 54,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/14-awg-16swg-sterling-silver-jump-rings/"
     },
@@ -3288,7 +3941,6 @@
       "supplierSize": "16 SWG 3/8\"",
       "colors": [
         "Black",
-        "Blue",
         "Bronze",
         "Bubblegum Pink",
         "Champagne",
@@ -3313,6 +3965,26 @@
         "Yellow"
       ],
       "finish": "shiny",
+      "price": 6.5,
+      "currency": "CAD",
+      "packType": "rings",
+      "packQty": 100,
+      "ringsPerPack": 100,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.metaldesignz.com/anodized-aluminum-jump-rings-16-gauge-3-8/"
+    },
+    {
+      "supplier": "md",
+      "metal": "anodized-aluminum",
+      "ringSize": "16 SWG 3/8\"",
+      "match": "exact",
+      "supplierSize": "16 SWG 3/8\"",
+      "colors": [
+        "Blue",
+        "Green",
+        "Purple"
+      ],
+      "finish": "shiny",
       "price": 4.5,
       "currency": "CAD",
       "packType": "rings",
@@ -3329,8 +4001,7 @@
       "supplierSize": "1.6×10mm",
       "colors": [
         "Green",
-        "Red",
-        "Violet"
+        "Red"
       ],
       "finish": "shiny",
       "price": null,
@@ -3339,7 +4010,7 @@
       "packQty": 100,
       "ringsPerPack": 100,
       "ringsPerPackEstimated": true,
-      "url": "https://www.thequeenring.com/products/mat-gekleurd-aluminium-16-100"
+      "url": "https://www.thequeenring.com/products/glanzend-gekleurd-aluminium-16-100"
     },
     {
       "supplier": "trl",
@@ -3449,6 +4120,42 @@
     },
     {
       "supplier": "wgm",
+      "metal": "anodized-aluminum",
+      "ringSize": "16 SWG 3/8\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 10mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bubblegum Pink",
+        "Burgundy",
+        "Cobalt Blue",
+        "Emerald",
+        "Forest Green",
+        "Gold",
+        "Gunmetal",
+        "Lilac",
+        "Lime",
+        "Olive Green",
+        "Orange",
+        "Red",
+        "Rose",
+        "Sky Blue",
+        "Turquoise",
+        "Violet",
+        "Yellow"
+      ],
+      "finish": "shiny",
+      "price": 11.12,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 143,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-anodized-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
       "metal": "argentium-silver",
       "ringSize": "16 SWG 3/8\"",
       "match": "close-awg",
@@ -3507,6 +4214,24 @@
       "metal": "brass",
       "ringSize": "16 SWG 3/8\"",
       "match": "close-awg",
+      "supplierSize": "14 AWG 9mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 9.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 48,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-brass-nugold-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "brass",
+      "ringSize": "16 SWG 3/8\"",
+      "match": "close-awg",
       "supplierSize": "14 AWG 3/8\"",
       "colors": [
         "Gold"
@@ -3517,6 +4242,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 43,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-brass-nugold-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "brass",
+      "ringSize": "16 SWG 3/8\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 10mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 9.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 41,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/14-awg-16swg-brass-nugold-jump-rings-1-ounce/"
     },
@@ -3578,6 +4321,24 @@
       "supplier": "tom",
       "metal": "bright-aluminum",
       "ringSize": "16 SWG 3/8\"",
+      "match": "close-mm",
+      "supplierSize": "16 SWG (1.6×9.95mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 2.62,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 165,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-9-95mm-ar-6-219"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "16 SWG 3/8\"",
       "match": "exact",
       "supplierSize": "16 SWG (1.6×9.4mm)",
       "colors": [
@@ -3626,6 +4387,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 152,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-bright-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "16 SWG 3/8\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 10mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 143,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/14-awg-16swg-bright-aluminum-jump-rings-1-ounce/"
     },
@@ -3689,6 +4468,24 @@
       "metal": "copper",
       "ringSize": "16 SWG 3/8\"",
       "match": "close-awg",
+      "supplierSize": "14 AWG 9mm",
+      "colors": [
+        "Copper"
+      ],
+      "finish": "bare",
+      "price": 13.44,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 48,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "16 SWG 3/8\"",
+      "match": "close-awg",
       "supplierSize": "14 AWG 3/8\"",
       "colors": [
         "Copper"
@@ -3701,6 +4498,50 @@
       "ringsPerPack": 43,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/14-awg-16swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "16 SWG 3/8\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 10mm",
+      "colors": [
+        "Copper"
+      ],
+      "finish": "bare",
+      "price": 13.44,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 38,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "16 SWG 3/8\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 9mm",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Burgundy",
+        "Gold",
+        "Green",
+        "Olive Green",
+        "Purple",
+        "Red",
+        "Silver"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 48,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-enameled-copper-jump-rings-1-ounce/"
     },
     {
       "supplier": "wgm",
@@ -3725,6 +4566,32 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 43,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-enameled-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "16 SWG 3/8\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 10mm",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Burgundy",
+        "Gold",
+        "Green",
+        "Olive Green",
+        "Purple",
+        "Red",
+        "Silver"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 38,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/14-awg-16swg-enameled-copper-jump-rings-1-ounce/"
     },
@@ -3859,6 +4726,24 @@
       "metal": "stainless-steel",
       "ringSize": "16 SWG 3/8\"",
       "match": "close-mm",
+      "supplierSize": "16 SWG (1.58×10.11mm)",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 7.48,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 54,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-10-11mm-ar-6-399-wire-1-58-16swg-ss"
+    },
+    {
+      "supplier": "tom",
+      "metal": "stainless-steel",
+      "ringSize": "16 SWG 3/8\"",
+      "match": "close-mm",
       "supplierSize": "16 SWG (1.58×9.53mm)",
       "colors": [
         "Stainless Steel"
@@ -3871,6 +4756,24 @@
       "ringsPerPack": 56,
       "ringsPerPackEstimated": false,
       "url": "https://www.toms-ringshop.at/products/id-9-53mm-ar-6-032-wire-1-58-16swg-ss"
+    },
+    {
+      "supplier": "tom",
+      "metal": "stainless-steel",
+      "ringSize": "16 SWG 3/8\"",
+      "match": "close-mm",
+      "supplierSize": "16 SWG (1.58×8.98mm)",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 7.5,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 60,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-8-98mm-ar-5-684-wire-1-58-16swg-ss"
     },
     {
       "supplier": "trl",
@@ -3925,6 +4828,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 50,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-stainless-steel-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "stainless-steel",
+      "ringSize": "16 SWG 3/8\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 10mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 6.8,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 47,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/14-awg-16swg-stainless-steel-jump-rings-1-ounce/"
     },
@@ -4070,7 +4991,6 @@
       "supplierSize": "1.6×8.2mm",
       "colors": [
         "Black",
-        "Green",
         "Red"
       ],
       "finish": "shiny",
@@ -4100,9 +5020,7 @@
         "Lilac",
         "Orange",
         "Red",
-        "Rose",
-        "Sky Blue",
-        "Stormy Gray"
+        "Sky Blue"
       ],
       "finish": "shiny",
       "price": 10.66,
@@ -4347,6 +5265,24 @@
       "ringsPerPack": 750,
       "ringsPerPackEstimated": false,
       "url": "https://www.thequeenring.com/products/aluminium-16x82-mm"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "16 SWG 5/16\"",
+      "match": "close-mm",
+      "supplierSize": "16 SWG (1.6×8.25mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 2.98,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 193,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-8-25mm-ar-5-156"
     },
     {
       "supplier": "tom",
@@ -4633,9 +5569,26 @@
       "metal": "stainless-steel",
       "ringSize": "16 SWG 5/16\"",
       "match": "close-mm",
+      "supplierSize": "1.6×8.5mm",
+      "colors": [
+        "Blackened Steel"
+      ],
+      "finish": "bare",
+      "price": 5.4,
+      "currency": "EUR",
+      "packType": "rings",
+      "packQty": 100,
+      "ringsPerPack": 100,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.thequeenring.com/products/madcraft-zwart-rvs-1-6x8-2-mm-100-ringen-copy"
+    },
+    {
+      "supplier": "qr",
+      "metal": "stainless-steel",
+      "ringSize": "16 SWG 5/16\"",
+      "match": "close-mm",
       "supplierSize": "1.6×8.2mm",
       "colors": [
-        "Blackened Steel",
         "Stainless Steel"
       ],
       "finish": "bare",
@@ -4646,6 +5599,24 @@
       "ringsPerPack": 400,
       "ringsPerPackEstimated": false,
       "url": "https://www.thequeenring.com/products/rvs-16x82-mm"
+    },
+    {
+      "supplier": "tom",
+      "metal": "stainless-steel",
+      "ringSize": "16 SWG 5/16\"",
+      "match": "close-mm",
+      "supplierSize": "16 SWG (1.58×8.39mm)",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 7.53,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 63,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-8-39mm-ar-5-310-wire-1-58-16swg-ss"
     },
     {
       "supplier": "tom",
@@ -5117,6 +6088,24 @@
       "supplier": "tom",
       "metal": "bright-aluminum",
       "ringSize": "16 SWG 7/32\"",
+      "match": "close-mm",
+      "supplierSize": "16 SWG (1.6×5.85mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 3.74,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 254,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-5-85mm-ar-3-656"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "16 SWG 7/32\"",
       "match": "exact",
       "supplierSize": "16 SWG (1.6×5.55mm)",
       "colors": [
@@ -5130,6 +6119,24 @@
       "ringsPerPack": 268,
       "ringsPerPackEstimated": false,
       "url": "https://www.toms-ringshop.at/products/id-5-30-ar-3-314"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "16 SWG 7/32\"",
+      "match": "close-mm",
+      "supplierSize": "16 SWG (1.6×5.3mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 4.1,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 276,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-5-30-ar-3-313"
     },
     {
       "supplier": "trl",
@@ -5403,13 +6410,31 @@
         "Stainless Steel"
       ],
       "finish": "bare",
-      "price": 8.7,
+      "price": 8.71,
       "currency": "EUR",
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 87,
       "ringsPerPackEstimated": false,
       "url": "https://www.toms-ringshop.at/products/id-5-63mm-ar-3-563-wire-1-58-16swg-ss"
+    },
+    {
+      "supplier": "tom",
+      "metal": "stainless-steel",
+      "ringSize": "16 SWG 7/32\"",
+      "match": "close-mm",
+      "supplierSize": "16 SWG (1.58×5.4mm)",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 8.98,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 90,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-5-40mm-ar-3-418-wire-1-58-16swg-ss"
     },
     {
       "supplier": "trl",
@@ -5608,6 +6633,42 @@
       "metal": "anodized-aluminum",
       "ringSize": "16 SWG 9/32\"",
       "match": "close-awg",
+      "supplierSize": "14 AWG 7mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bubblegum Pink",
+        "Burgundy",
+        "Cobalt Blue",
+        "Emerald",
+        "Forest Green",
+        "Gold",
+        "Gunmetal",
+        "Lilac",
+        "Lime",
+        "Olive Green",
+        "Orange",
+        "Red",
+        "Rose",
+        "Sky Blue",
+        "Turquoise",
+        "Violet",
+        "Yellow"
+      ],
+      "finish": "shiny",
+      "price": 11.12,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 205,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-anodized-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "anodized-aluminum",
+      "ringSize": "16 SWG 9/32\"",
+      "match": "close-awg",
       "supplierSize": "14 AWG 9/32\"",
       "colors": [
         "Black",
@@ -5699,6 +6760,24 @@
       "metal": "brass",
       "ringSize": "16 SWG 9/32\"",
       "match": "close-awg",
+      "supplierSize": "14 AWG 7mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 9.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 55,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-brass-nugold-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "brass",
+      "ringSize": "16 SWG 9/32\"",
+      "match": "close-awg",
       "supplierSize": "14 AWG 9/32\"",
       "colors": [
         "Gold"
@@ -5767,6 +6846,24 @@
       "url": "https://www.toms-ringshop.at/products/id-7-20mm-ar-4-500"
     },
     {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "16 SWG 9/32\"",
+      "match": "close-mm",
+      "supplierSize": "16 SWG (1.6×6.9mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 3.33,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 222,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-6-90mm-ar-4-313"
+    },
+    {
       "supplier": "trl",
       "metal": "bright-aluminum",
       "ringSize": "16 SWG 9/32\"",
@@ -5784,6 +6881,24 @@
       "ringsPerPackEstimated": true,
       "url": "https://theringlord.com/saw-cut-bright-aluminum-16g/",
       "sku": "SX-AB-16"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "16 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 7mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 205,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-bright-aluminum-jump-rings-1-ounce/"
     },
     {
       "supplier": "wgm",
@@ -5845,6 +6960,24 @@
       "metal": "copper",
       "ringSize": "16 SWG 9/32\"",
       "match": "close-awg",
+      "supplierSize": "14 AWG 7mm",
+      "colors": [
+        "Copper"
+      ],
+      "finish": "bare",
+      "price": 13.44,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 55,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "16 SWG 9/32\"",
+      "match": "close-awg",
       "supplierSize": "14 AWG 9/32\"",
       "colors": [
         "Copper"
@@ -5857,6 +6990,32 @@
       "ringsPerPack": 53,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/14-awg-16swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "16 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 7mm",
+      "colors": [
+        "Black",
+        "Bronze",
+        "Burgundy",
+        "Gold",
+        "Green",
+        "Olive Green",
+        "Purple",
+        "Red",
+        "Silver"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 55,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-enameled-copper-jump-rings-1-ounce/"
     },
     {
       "supplier": "wgm",
@@ -5997,6 +7156,24 @@
       "metal": "stainless-steel",
       "ringSize": "16 SWG 9/32\"",
       "match": "close-mm",
+      "supplierSize": "16 SWG (1.58×7.29mm)",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 7.86,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 71,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-7-29mm-ar-4-612-wire-1-58-16swg-ss"
+    },
+    {
+      "supplier": "tom",
+      "metal": "stainless-steel",
+      "ringSize": "16 SWG 9/32\"",
+      "match": "close-mm",
       "supplierSize": "16 SWG (1.58×7.03mm)",
       "colors": [
         "Stainless Steel"
@@ -6009,6 +7186,24 @@
       "ringsPerPack": 73,
       "ringsPerPackEstimated": false,
       "url": "https://www.toms-ringshop.at/products/id-7-03mm-ar-4-450-wire-1-58-16swg-ss"
+    },
+    {
+      "supplier": "tom",
+      "metal": "stainless-steel",
+      "ringSize": "16 SWG 9/32\"",
+      "match": "close-mm",
+      "supplierSize": "16 SWG (1.58×6.75mm)",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 7.94,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 76,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-6-75mm-ar-4-272-wire-1-58-16swg-ss"
     },
     {
       "supplier": "trl",
@@ -6028,6 +7223,24 @@
       "ringsPerPackEstimated": true,
       "url": "https://theringlord.com/saw-cut-stainless-steel-16g/",
       "sku": "SX-SS-16"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "stainless-steel",
+      "ringSize": "16 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "14 AWG 7mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 6.8,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 66,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/14-awg-16swg-stainless-steel-jump-rings-1-ounce/"
     },
     {
       "supplier": "wgm",
@@ -6158,7 +7371,6 @@
       "supplierSize": "1.2×6.6mm",
       "colors": [
         "Black",
-        "Green",
         "Red"
       ],
       "finish": "shiny",
@@ -6272,6 +7484,42 @@
       "metal": "anodized-aluminum",
       "ringSize": "18 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 6mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bubblegum Pink",
+        "Burgundy",
+        "Cobalt Blue",
+        "Emerald",
+        "Forest Green",
+        "Gold",
+        "Gunmetal",
+        "Lilac",
+        "Lime",
+        "Olive Green",
+        "Orange",
+        "Red",
+        "Rose",
+        "Sky Blue",
+        "Turquoise",
+        "Violet",
+        "Yellow"
+      ],
+      "finish": "shiny",
+      "price": 12.13,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 415,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-anodized-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "anodized-aluminum",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 1/4\"",
       "colors": [
         "Black",
@@ -6305,6 +7553,60 @@
     },
     {
       "supplier": "wgm",
+      "metal": "anodized-aluminum",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6.5mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bubblegum Pink",
+        "Burgundy",
+        "Cobalt Blue",
+        "Emerald",
+        "Forest Green",
+        "Gold",
+        "Gunmetal",
+        "Lilac",
+        "Lime",
+        "Olive Green",
+        "Orange",
+        "Red",
+        "Rose",
+        "Sky Blue",
+        "Turquoise",
+        "Violet",
+        "Yellow"
+      ],
+      "finish": "shiny",
+      "price": 12.13,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 378,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-anodized-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "argentium-silver",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6.00mm",
+      "colors": [
+        "Silver"
+      ],
+      "finish": "bare",
+      "price": 166.19,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 93,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-argentium-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
       "metal": "argentium-silver",
       "ringSize": "18 SWG 1/4\"",
       "match": "close-awg",
@@ -6318,6 +7620,24 @@
       "packType": "ozt",
       "packQty": 1,
       "ringsPerPack": 90,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-argentium-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "argentium-silver",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6.50mm",
+      "colors": [
+        "Silver"
+      ],
+      "finish": "bare",
+      "price": 166.19,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 88,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-argentium-jump-rings/"
     },
@@ -6381,6 +7701,24 @@
       "metal": "brass",
       "ringSize": "18 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 6mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 9.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 111,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-brass-nugold-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "brass",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 6.25mm",
       "colors": [
         "Gold"
@@ -6391,6 +7729,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 105,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-brass-nugold-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "brass",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6.5mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 9.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 99,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-brass-nugold-jump-rings-1-ounce/"
     },
@@ -6435,6 +7791,24 @@
       "metal": "bright-aluminum",
       "ringSize": "18 SWG 1/4\"",
       "match": "close-mm",
+      "supplierSize": "18 SWG (1.17×6.5mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 4.5,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 426,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-6-50mm-ar-5-556"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-mm",
       "supplierSize": "18 SWG (1.17×6.25mm)",
       "colors": [
         "Bright Aluminum"
@@ -6447,6 +7821,24 @@
       "ringsPerPack": 442,
       "ringsPerPackEstimated": false,
       "url": "https://www.toms-ringshop.at/products/id-6-25mm-ar-5-342"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-mm",
+      "supplierSize": "18 SWG (1.17×5.95mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 4.74,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 460,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-5-95mm-ar-5-085"
     },
     {
       "supplier": "trl",
@@ -6472,6 +7864,42 @@
       "metal": "bright-aluminum",
       "ringSize": "18 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 6mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 415,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-bright-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6.25mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 395,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-bright-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 1/4\"",
       "colors": [
         "Bright Aluminum"
@@ -6482,6 +7910,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 385,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-bright-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6.5mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 378,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-bright-aluminum-jump-rings-1-ounce/"
     },
@@ -6502,6 +7948,24 @@
       "ringsPerPack": 126,
       "ringsPerPackEstimated": true,
       "url": "https://www.toms-ringshop.at/products/id-6-40mm-15-64-ar-5-3-wire-1-2mm-18swg-brz"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bronze",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-mm",
+      "supplierSize": "18 SWG (1.2×6.6mm)",
+      "colors": [
+        "Bronze"
+      ],
+      "finish": "bare",
+      "price": 7.17,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 123,
+      "ringsPerPackEstimated": true,
+      "url": "https://www.toms-ringshop.at/products/id-6-60mm-1-4-ar-5-50-wire-1-2mm-18swg-brz"
     },
     {
       "supplier": "trl",
@@ -6563,6 +8027,39 @@
       "metal": "copper",
       "ringSize": "18 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 6mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bronze",
+        "Burgundy",
+        "Copper",
+        "Gold",
+        "Green",
+        "Gunmetal",
+        "Olive Green",
+        "Orange",
+        "Purple",
+        "Red",
+        "Rose",
+        "Seafoam",
+        "Silver",
+        "Yellow"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 102,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-enameled-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 1/4\"",
       "colors": [
         "Black",
@@ -6596,6 +8093,57 @@
       "metal": "copper",
       "ringSize": "18 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 6.5mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bronze",
+        "Burgundy",
+        "Copper",
+        "Gold",
+        "Green",
+        "Gunmetal",
+        "Olive Green",
+        "Orange",
+        "Purple",
+        "Red",
+        "Rose",
+        "Seafoam",
+        "Silver",
+        "Yellow"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 96,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-enameled-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6mm",
+      "colors": [
+        "Copper"
+      ],
+      "finish": "bare",
+      "price": 13.44,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 102,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 1/4\"",
       "colors": [
         "Copper"
@@ -6606,6 +8154,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 100,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6.5mm",
+      "colors": [
+        "Copper"
+      ],
+      "finish": "bare",
+      "price": 13.44,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 96,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-copper-jump-rings-1-ounce/"
     },
@@ -6668,6 +8234,24 @@
       "metal": "gold-filled",
       "ringSize": "18 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 6.00mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 305.19,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 116,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-gold-filled-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "gold-filled",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 1/4\"",
       "colors": [
         "Gold"
@@ -6682,6 +8266,42 @@
       "url": "https://weavegotmaille.com/16-awg-18swg-gold-filled-jump-rings/"
     },
     {
+      "supplier": "wgm",
+      "metal": "gold-filled",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6.50mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 305.19,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 108,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-gold-filled-jump-rings/"
+    },
+    {
+      "supplier": "md",
+      "metal": "niobium",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "exact",
+      "supplierSize": "18 SWG 1/4\"",
+      "colors": [
+        "Niobium"
+      ],
+      "finish": "anodized",
+      "price": 22,
+      "currency": "CAD",
+      "packType": "rings",
+      "packQty": 50,
+      "ringsPerPack": 50,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.metaldesignz.com/niobium-jump-rings-18-gauge-1-4-id/"
+    },
+    {
       "supplier": "md",
       "metal": "niobium",
       "ringSize": "18 SWG 1/4\"",
@@ -6693,7 +8313,6 @@
         "Green",
         "Ice Blue",
         "Navy Blue",
-        "Niobium",
         "Pink",
         "Purple",
         "Teal",
@@ -6701,13 +8320,35 @@
         "Yellow"
       ],
       "finish": "anodized",
-      "price": 22,
+      "price": 24,
       "currency": "CAD",
       "packType": "rings",
       "packQty": 50,
       "ringsPerPack": 50,
       "ringsPerPackEstimated": false,
-      "url": "https://www.metaldesignz.com/niobium-jump-rings-18-gauge-1-4-id/"
+      "url": "https://www.metaldesignz.com/anodized-niobium-jump-rings-18-gauge-1-4-id/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "niobium",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6mm",
+      "colors": [
+        "Blue",
+        "Hot Pink",
+        "Ice Blue",
+        "Navy Blue",
+        "Niobium"
+      ],
+      "finish": "anodized",
+      "price": 36.29,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 93,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-niobium-jump-rings-1-ounce/"
     },
     {
       "supplier": "wgm",
@@ -6728,6 +8369,28 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 91,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-niobium-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "niobium",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6.5mm",
+      "colors": [
+        "Blue",
+        "Hot Pink",
+        "Ice Blue",
+        "Navy Blue",
+        "Niobium"
+      ],
+      "finish": "anodized",
+      "price": 36.29,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 88,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-niobium-jump-rings-1-ounce/"
     },
@@ -6790,6 +8453,24 @@
       "metal": "stainless-steel",
       "ringSize": "18 SWG 1/4\"",
       "match": "close-mm",
+      "supplierSize": "18 SWG (1.17×6.56mm)",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 7.01,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 145,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-6-56mm-ar-5-607-wire-1-17-18swg-ss"
+    },
+    {
+      "supplier": "tom",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-mm",
       "supplierSize": "18 SWG (1.17×6.34mm)",
       "colors": [
         "Stainless Steel"
@@ -6846,6 +8527,42 @@
       "metal": "stainless-steel",
       "ringSize": "18 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 6mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 6.8,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 116,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-stainless-steel-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6.25mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 6.8,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 110,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-stainless-steel-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 1/4\"",
       "colors": [
         "Stainless Steel"
@@ -6856,6 +8573,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 109,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-stainless-steel-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6.5mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 6.8,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 108,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-stainless-steel-jump-rings-1-ounce/"
     },
@@ -6901,6 +8636,24 @@
       "metal": "sterling-silver",
       "ringSize": "18 SWG 1/4\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 6.00mm",
+      "colors": [
+        "Sterling Silver"
+      ],
+      "finish": "bare",
+      "price": 161.85,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 95,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-sterling-silver-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "sterling-silver",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 1/4\"",
       "colors": [
         "Sterling Silver"
@@ -6911,6 +8664,24 @@
       "packType": "ozt",
       "packQty": 1,
       "ringsPerPack": 93,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-sterling-silver-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "sterling-silver",
+      "ringSize": "18 SWG 1/4\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6.50mm",
+      "colors": [
+        "Sterling Silver"
+      ],
+      "finish": "bare",
+      "price": 161.85,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 90,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-sterling-silver-jump-rings/"
     },
@@ -7079,11 +8850,9 @@
         "Emerald",
         "Frost Silver",
         "Gold",
-        "Gunmetal",
         "Lilac",
         "Orange",
         "Red",
-        "Rose",
         "Sky Blue"
       ],
       "finish": "shiny",
@@ -7172,6 +8941,42 @@
       "metal": "anodized-aluminum",
       "ringSize": "18 SWG 3/16\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 4.5mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bubblegum Pink",
+        "Burgundy",
+        "Cobalt Blue",
+        "Emerald",
+        "Forest Green",
+        "Gold",
+        "Gunmetal",
+        "Lilac",
+        "Lime",
+        "Olive Green",
+        "Orange",
+        "Red",
+        "Rose",
+        "Sky Blue",
+        "Turquoise",
+        "Violet",
+        "Yellow"
+      ],
+      "finish": "shiny",
+      "price": 12.13,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 519,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-anodized-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "anodized-aluminum",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 3/16\"",
       "colors": [
         "Black",
@@ -7205,6 +9010,60 @@
     },
     {
       "supplier": "wgm",
+      "metal": "anodized-aluminum",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 5mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bubblegum Pink",
+        "Burgundy",
+        "Cobalt Blue",
+        "Emerald",
+        "Forest Green",
+        "Gold",
+        "Gunmetal",
+        "Lilac",
+        "Lime",
+        "Olive Green",
+        "Orange",
+        "Red",
+        "Rose",
+        "Sky Blue",
+        "Turquoise",
+        "Violet",
+        "Yellow"
+      ],
+      "finish": "shiny",
+      "price": 12.13,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 480,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-anodized-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "argentium-silver",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 4.50mm",
+      "colors": [
+        "Silver"
+      ],
+      "finish": "bare",
+      "price": 166.19,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 122,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-argentium-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
       "metal": "argentium-silver",
       "ringSize": "18 SWG 3/16\"",
       "match": "close-awg",
@@ -7218,6 +9077,24 @@
       "packType": "ozt",
       "packQty": 1,
       "ringsPerPack": 117,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-argentium-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "argentium-silver",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 5.00mm",
+      "colors": [
+        "Silver"
+      ],
+      "finish": "bare",
+      "price": 166.19,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 112,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-argentium-jump-rings/"
     },
@@ -7281,6 +9158,24 @@
       "metal": "brass",
       "ringSize": "18 SWG 3/16\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 4.5mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 9.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 136,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-brass-nugold-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "brass",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 3/16\"",
       "colors": [
         "Gold"
@@ -7291,6 +9186,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 129,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-brass-nugold-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "brass",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 5mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 9.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 123,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-brass-nugold-jump-rings-1-ounce/"
     },
@@ -7367,6 +9280,24 @@
       "url": "https://www.toms-ringshop.at/products/id-4-85mm-ar-4-145"
     },
     {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-mm",
+      "supplierSize": "18 SWG (1.17×4.55mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.4,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 578,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-4-55mm-ar-3-889"
+    },
+    {
       "supplier": "trl",
       "metal": "bright-aluminum",
       "ringSize": "18 SWG 3/16\"",
@@ -7390,6 +9321,24 @@
       "metal": "bright-aluminum",
       "ringSize": "18 SWG 3/16\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 4.5mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 519,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-bright-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 3/16\"",
       "colors": [
         "Bright Aluminum"
@@ -7400,6 +9349,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 502,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-bright-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 5mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 480,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-bright-aluminum-jump-rings-1-ounce/"
     },
@@ -7481,6 +9448,39 @@
       "metal": "copper",
       "ringSize": "18 SWG 3/16\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 4.5mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bronze",
+        "Burgundy",
+        "Copper",
+        "Gold",
+        "Green",
+        "Gunmetal",
+        "Olive Green",
+        "Orange",
+        "Purple",
+        "Red",
+        "Rose",
+        "Seafoam",
+        "Silver",
+        "Yellow"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 131,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-enameled-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 3/16\"",
       "colors": [
         "Black",
@@ -7514,6 +9514,57 @@
       "metal": "copper",
       "ringSize": "18 SWG 3/16\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 5mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bronze",
+        "Burgundy",
+        "Copper",
+        "Gold",
+        "Green",
+        "Gunmetal",
+        "Olive Green",
+        "Orange",
+        "Purple",
+        "Red",
+        "Rose",
+        "Seafoam",
+        "Silver",
+        "Yellow"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 121,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-enameled-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 4.5mm",
+      "colors": [
+        "Copper"
+      ],
+      "finish": "bare",
+      "price": 13.44,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 131,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 3/16\"",
       "colors": [
         "Copper"
@@ -7524,6 +9575,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 126,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 5mm",
+      "colors": [
+        "Copper"
+      ],
+      "finish": "bare",
+      "price": 13.44,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 121,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-copper-jump-rings-1-ounce/"
     },
@@ -7586,6 +9655,24 @@
       "metal": "gold-filled",
       "ringSize": "18 SWG 3/16\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 4.50mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 305.19,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 148,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-gold-filled-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "gold-filled",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 3/16\"",
       "colors": [
         "Gold"
@@ -7596,6 +9683,24 @@
       "packType": "ozt",
       "packQty": 1,
       "ringsPerPack": 142,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-gold-filled-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "gold-filled",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 5.00mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 305.19,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 135,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-gold-filled-jump-rings/"
     },
@@ -7611,12 +9716,29 @@
         "Green",
         "Ice Blue",
         "Navy Blue",
-        "Niobium",
         "Pink",
         "Purple",
         "Teal",
         "Violet",
         "Yellow"
+      ],
+      "finish": "anodized",
+      "price": 21,
+      "currency": "CAD",
+      "packType": "rings",
+      "packQty": 50,
+      "ringsPerPack": 50,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.metaldesignz.com/anodized-niobium-jump-rings-18-gauge-3-16-id/"
+    },
+    {
+      "supplier": "md",
+      "metal": "niobium",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "exact",
+      "supplierSize": "18 SWG 3/16\"",
+      "colors": [
+        "Niobium"
       ],
       "finish": "anodized",
       "price": 18.75,
@@ -7626,6 +9748,28 @@
       "ringsPerPack": 50,
       "ringsPerPackEstimated": false,
       "url": "https://www.metaldesignz.com/niobium-jump-rings-18-gauge-3-16-id/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "niobium",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 4.5mm",
+      "colors": [
+        "Blue",
+        "Hot Pink",
+        "Ice Blue",
+        "Navy Blue",
+        "Niobium"
+      ],
+      "finish": "anodized",
+      "price": 36.29,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 122,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-niobium-jump-rings-1-ounce/"
     },
     {
       "supplier": "wgm",
@@ -7646,6 +9790,28 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 117,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-niobium-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "niobium",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 5mm",
+      "colors": [
+        "Blue",
+        "Hot Pink",
+        "Ice Blue",
+        "Navy Blue",
+        "Niobium"
+      ],
+      "finish": "anodized",
+      "price": 36.29,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 112,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-niobium-jump-rings-1-ounce/"
     },
@@ -7692,8 +9858,7 @@
       "match": "exact",
       "supplierSize": "1.2×4.9mm",
       "colors": [
-        "Blackened Steel",
-        "Stainless Steel"
+        "Blackened Steel"
       ],
       "finish": "bare",
       "price": 4.4,
@@ -7705,22 +9870,76 @@
       "url": "https://www.thequeenring.com/products/madcraft-zwart-rvs-ringen-klein-1-2x4-9-mm-100-ringen"
     },
     {
-      "supplier": "tom",
+      "supplier": "qr",
       "metal": "stainless-steel",
       "ringSize": "18 SWG 3/16\"",
       "match": "close-mm",
-      "supplierSize": "18 SWG (1.17×4.74mm)",
+      "supplierSize": "1.2×5mm",
       "colors": [
         "Stainless Steel"
       ],
       "finish": "bare",
-      "price": 8.04,
+      "price": 14.5,
+      "currency": "EUR",
+      "packType": "rings",
+      "packQty": 500,
+      "ringsPerPack": 500,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.thequeenring.com/products/rvs-12x50-mm"
+    },
+    {
+      "supplier": "qr",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-mm",
+      "supplierSize": "1.2×4.6mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 17.5,
+      "currency": "EUR",
+      "packType": "rings",
+      "packQty": 2000,
+      "ringsPerPack": 2000,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.thequeenring.com/products/zacht-rvs-1-2x4-6-mm-2000-ringen"
+    },
+    {
+      "supplier": "tom",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-mm",
+      "supplierSize": "18 SWG (1.17×5.08mm)",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 7.97,
       "currency": "EUR",
       "packType": "oz",
       "packQty": 1,
-      "ringsPerPack": 190,
+      "ringsPerPack": 179,
       "ringsPerPackEstimated": false,
-      "url": "https://www.toms-ringshop.at/products/id-4-74mm-ar-4-051-wire-1-17-18swg-ss"
+      "url": "https://www.toms-ringshop.at/products/id-5-08mm-ar-4-342-wire-1-17-18swg-ss"
+    },
+    {
+      "supplier": "tom",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-mm",
+      "supplierSize": "18 SWG (1.17×4.48mm)",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 8.68,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 198,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-4-48mm-ar-3-829-wire-1-17-18swg-ss"
     },
     {
       "supplier": "trl",
@@ -7765,6 +9984,24 @@
       "metal": "stainless-steel",
       "ringSize": "18 SWG 3/16\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 4.5mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 6.8,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 152,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-stainless-steel-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 3/16\"",
       "colors": [
         "Stainless Steel"
@@ -7775,6 +10012,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 145,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-stainless-steel-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 5mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 6.8,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 138,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-stainless-steel-jump-rings-1-ounce/"
     },
@@ -7820,6 +10075,24 @@
       "metal": "sterling-silver",
       "ringSize": "18 SWG 3/16\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 4.50mm",
+      "colors": [
+        "Sterling Silver"
+      ],
+      "finish": "bare",
+      "price": 161.85,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 125,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-sterling-silver-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "sterling-silver",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 3/16\"",
       "colors": [
         "Sterling Silver"
@@ -7830,6 +10103,24 @@
       "packType": "ozt",
       "packQty": 1,
       "ringsPerPack": 121,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-sterling-silver-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "sterling-silver",
+      "ringSize": "18 SWG 3/16\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 5.00mm",
+      "colors": [
+        "Sterling Silver"
+      ],
+      "finish": "bare",
+      "price": 161.85,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 116,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-sterling-silver-jump-rings/"
     },
@@ -7954,8 +10245,25 @@
       "match": "exact",
       "supplierSize": "18 SWG 5/16\"",
       "colors": [
+        "Blue"
+      ],
+      "finish": "shiny",
+      "price": 3.75,
+      "currency": "CAD",
+      "packType": "rings",
+      "packQty": 100,
+      "ringsPerPack": 100,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.metaldesignz.com/new-anodized-aluminum-jump-rings-18-gauge-5-16/"
+    },
+    {
+      "supplier": "md",
+      "metal": "anodized-aluminum",
+      "ringSize": "18 SWG 5/16\"",
+      "match": "exact",
+      "supplierSize": "18 SWG 5/16\"",
+      "colors": [
         "Black",
-        "Blue",
         "Champagne",
         "Frost Silver",
         "Gold",
@@ -7975,7 +10283,7 @@
       "packQty": 100,
       "ringsPerPack": 100,
       "ringsPerPackEstimated": false,
-      "url": "https://www.metaldesignz.com/new-anodized-aluminum-jump-rings-18-gauge-5-16/"
+      "url": "https://www.metaldesignz.com/anodized-aluminum-jump-rings-18-gauge-5-16/"
     },
     {
       "supplier": "tom",
@@ -8154,12 +10462,30 @@
       "metal": "bright-aluminum",
       "ringSize": "18 SWG 5/16\"",
       "match": "close-mm",
+      "supplierSize": "18 SWG (1.17×8.5mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 4.24,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 344,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-8-55mm-ar-7-308"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 5/16\"",
+      "match": "close-mm",
       "supplierSize": "18 SWG (1.17×7.9mm)",
       "colors": [
         "Bright Aluminum"
       ],
       "finish": "bare",
-      "price": 4.26,
+      "price": 4.27,
       "currency": "EUR",
       "packType": "oz",
       "packQty": 1,
@@ -8389,18 +10715,7 @@
       "match": "exact",
       "supplierSize": "18 SWG 5/16\"",
       "colors": [
-        "Blue",
-        "Bronze",
-        "Green",
-        "Ice Blue",
-        "Indigo",
-        "Navy Blue",
-        "Niobium",
-        "Pink",
-        "Purple",
-        "Teal",
-        "Violet",
-        "Yellow"
+        "Niobium"
       ],
       "finish": "anodized",
       "price": 20,
@@ -8410,6 +10725,34 @@
       "ringsPerPack": 50,
       "ringsPerPackEstimated": false,
       "url": "https://www.metaldesignz.com/niobium-jump-rings-18-gauge-5-16-id/"
+    },
+    {
+      "supplier": "md",
+      "metal": "niobium",
+      "ringSize": "18 SWG 5/16\"",
+      "match": "exact",
+      "supplierSize": "18 SWG 5/16\"",
+      "colors": [
+        "Blue",
+        "Bronze",
+        "Green",
+        "Ice Blue",
+        "Indigo",
+        "Navy Blue",
+        "Pink",
+        "Purple",
+        "Teal",
+        "Violet",
+        "Yellow"
+      ],
+      "finish": "anodized",
+      "price": 26,
+      "currency": "CAD",
+      "packType": "rings",
+      "packQty": 50,
+      "ringsPerPack": 50,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.metaldesignz.com/anodized-niobium-jump-rings-18-gauge-5-16-id/"
     },
     {
       "supplier": "wgm",
@@ -8468,6 +10811,24 @@
       "ringsPerPack": 18516,
       "ringsPerPackEstimated": false,
       "url": "https://www.metaldesignz.com/stainless-steel-jump-rings-18-gauge-5-16-id/"
+    },
+    {
+      "supplier": "tom",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 5/16\"",
+      "match": "close-mm",
+      "supplierSize": "18 SWG (1.17×8.48mm)",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 6.62,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 115,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-8-48mm-ar-7-248-wire-1-17-18swg-ss"
     },
     {
       "supplier": "tom",
@@ -8689,24 +11050,6 @@
       "url": "https://www.metaldesignz.com/new-anodized-aluminum-jump-rings-18-gauge-5-32/"
     },
     {
-      "supplier": "qr",
-      "metal": "anodized-aluminum",
-      "ringSize": "18 SWG 5/32\"",
-      "match": "close-mm",
-      "supplierSize": "1.2×4.1mm",
-      "colors": [
-        "Green"
-      ],
-      "finish": "shiny",
-      "price": null,
-      "currency": "EUR",
-      "packType": "rings",
-      "packQty": 100,
-      "ringsPerPack": 100,
-      "ringsPerPackEstimated": true,
-      "url": "https://www.thequeenring.com/products/mat-gekleurd-aluminium-12-41"
-    },
-    {
       "supplier": "tom",
       "metal": "anodized-aluminum",
       "ringSize": "18 SWG 5/32\"",
@@ -8720,16 +11063,13 @@
         "Emerald",
         "Frost Silver",
         "Gold",
-        "Gunmetal",
         "Hot Pink",
         "Lilac",
         "Olive Green",
         "Orange",
         "Red",
-        "Rose",
         "Seafoam",
         "Sky Blue",
-        "Stormy Gray",
         "Turquoise"
       ],
       "finish": "shiny",
@@ -8841,7 +11181,7 @@
         "Gold"
       ],
       "finish": "bare",
-      "price": 6.61,
+      "price": 6.62,
       "currency": "EUR",
       "packType": "oz",
       "packQty": 1,
@@ -8921,6 +11261,24 @@
       "ringsPerPack": 632,
       "ringsPerPackEstimated": false,
       "url": "https://www.toms-ringshop.at/products/id-4-00mm-ar-3-419"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 5/32\"",
+      "match": "close-mm",
+      "supplierSize": "18 SWG (1.17×3.75mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 6.16,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 664,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-3-75mm-ar-3-205"
     },
     {
       "supplier": "trl",
@@ -9057,17 +11415,7 @@
       "match": "exact",
       "supplierSize": "18 SWG 5/32\"",
       "colors": [
-        "Blue",
-        "Bronze",
-        "Green",
-        "Ice Blue",
-        "Navy Blue",
-        "Niobium",
-        "Pink",
-        "Purple",
-        "Teal",
-        "Violet",
-        "Yellow"
+        "Niobium"
       ],
       "finish": "anodized",
       "price": 18.5,
@@ -9077,6 +11425,33 @@
       "ringsPerPack": 50,
       "ringsPerPackEstimated": false,
       "url": "https://www.metaldesignz.com/niobium-jump-rings-18-gauge-5-32-id/"
+    },
+    {
+      "supplier": "md",
+      "metal": "niobium",
+      "ringSize": "18 SWG 5/32\"",
+      "match": "exact",
+      "supplierSize": "18 SWG 5/32\"",
+      "colors": [
+        "Blue",
+        "Bronze",
+        "Green",
+        "Ice Blue",
+        "Navy Blue",
+        "Pink",
+        "Purple",
+        "Teal",
+        "Violet",
+        "Yellow"
+      ],
+      "finish": "anodized",
+      "price": 20.5,
+      "currency": "CAD",
+      "packType": "rings",
+      "packQty": 50,
+      "ringsPerPack": 50,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.metaldesignz.com/anodized-niobium-jump-rings-18-gauge-5-32-id/"
     },
     {
       "supplier": "wgm",
@@ -9141,18 +11516,18 @@
       "metal": "stainless-steel",
       "ringSize": "18 SWG 5/32\"",
       "match": "close-mm",
-      "supplierSize": "18 SWG (1.17×3.92mm)",
+      "supplierSize": "18 SWG (1.17×4.15mm)",
       "colors": [
         "Stainless Steel"
       ],
       "finish": "bare",
-      "price": 9.08,
+      "price": 8.9,
       "currency": "EUR",
       "packType": "oz",
       "packQty": 1,
-      "ringsPerPack": 222,
+      "ringsPerPack": 211,
       "ringsPerPackEstimated": false,
-      "url": "https://www.toms-ringshop.at/products/id-3-92mm-ar-3-350-wire-1-17-18swg-ss"
+      "url": "https://www.toms-ringshop.at/products/id-4-15mm-ar-3-547-wire-1-17-18swg-ss"
     },
     {
       "supplier": "trl",
@@ -9332,16 +11707,37 @@
       "match": "exact",
       "supplierSize": "18 SWG 7/32\"",
       "colors": [
-        "Black",
         "Blue",
+        "Gunmetal",
+        "Hot Pink",
+        "Orange",
+        "Purple",
+        "Turquoise",
+        "Violet"
+      ],
+      "finish": "shiny",
+      "price": 3.15,
+      "currency": "CAD",
+      "packType": "rings",
+      "packQty": 100,
+      "ringsPerPack": 100,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.metaldesignz.com/new-anodized-aluminum-jump-rings-18-gauge-7-32/"
+    },
+    {
+      "supplier": "md",
+      "metal": "anodized-aluminum",
+      "ringSize": "18 SWG 7/32\"",
+      "match": "exact",
+      "supplierSize": "18 SWG 7/32\"",
+      "colors": [
+        "Black",
         "Bronze",
         "Bubblegum Pink",
         "Champagne",
         "Frost Silver",
         "Gold",
         "Green",
-        "Gunmetal",
-        "Hot Pink",
         "Ice Blue",
         "Lilac",
         "Lime",
@@ -9357,7 +11753,6 @@
         "Sky Blue",
         "Teal",
         "Titanium Grey",
-        "Turquoise",
         "Violet",
         "Yellow"
       ],
@@ -9368,7 +11763,7 @@
       "packQty": 100,
       "ringsPerPack": 100,
       "ringsPerPackEstimated": false,
-      "url": "https://www.metaldesignz.com/new-anodized-aluminum-jump-rings-18-gauge-7-32/"
+      "url": "https://www.metaldesignz.com/anodized-aluminum-jump-rings-18-gauge-7-32/"
     },
     {
       "supplier": "tom",
@@ -9387,7 +11782,7 @@
         "Sky Blue"
       ],
       "finish": "shiny",
-      "price": 13.15,
+      "price": 13.16,
       "currency": "EUR",
       "packType": "oz",
       "packQty": 1,
@@ -9627,6 +12022,24 @@
       "ringsPerPack": 100,
       "ringsPerPackEstimated": false,
       "url": "https://www.metaldesignz.com/bright-aluminum-jump-rings-18-gauge-7-32-id/"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 7/32\"",
+      "match": "close-mm",
+      "supplierSize": "18 SWG (1.17×5.7mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 4.86,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 478,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-5-70mm-ar-4-872"
     },
     {
       "supplier": "tom",
@@ -9891,12 +12304,29 @@
         "Green",
         "Ice Blue",
         "Navy Blue",
-        "Niobium",
         "Pink",
         "Purple",
         "Teal",
         "Violet",
         "Yellow"
+      ],
+      "finish": "anodized",
+      "price": 22,
+      "currency": "CAD",
+      "packType": "rings",
+      "packQty": 50,
+      "ringsPerPack": 50,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.metaldesignz.com/anodized-niobium-jump-rings-18-gauge-7-32-id/"
+    },
+    {
+      "supplier": "md",
+      "metal": "niobium",
+      "ringSize": "18 SWG 7/32\"",
+      "match": "exact",
+      "supplierSize": "18 SWG 7/32\"",
+      "colors": [
+        "Niobium"
       ],
       "finish": "anodized",
       "price": 19,
@@ -9982,6 +12412,24 @@
       "ringsPerPack": 163,
       "ringsPerPackEstimated": false,
       "url": "https://www.toms-ringshop.at/products/id-5-60mm-ar-4-786-wire-1-17-18swg-ss"
+    },
+    {
+      "supplier": "tom",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 7/32\"",
+      "match": "close-mm",
+      "supplierSize": "18 SWG (1.17×5.37mm)",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 7.73,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 172,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-5-35mm-ar-4-573-wire-1-17-18swg-ss"
     },
     {
       "supplier": "trl",
@@ -10287,6 +12735,42 @@
       "metal": "anodized-aluminum",
       "ringSize": "18 SWG 9/32\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 7mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bubblegum Pink",
+        "Burgundy",
+        "Cobalt Blue",
+        "Emerald",
+        "Forest Green",
+        "Gold",
+        "Gunmetal",
+        "Lilac",
+        "Lime",
+        "Olive Green",
+        "Orange",
+        "Red",
+        "Rose",
+        "Sky Blue",
+        "Turquoise",
+        "Violet",
+        "Yellow"
+      ],
+      "finish": "shiny",
+      "price": 12.13,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 356,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-anodized-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "anodized-aluminum",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 9/32\"",
       "colors": [
         "Black",
@@ -10320,6 +12804,42 @@
     },
     {
       "supplier": "wgm",
+      "metal": "anodized-aluminum",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 7.5mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bubblegum Pink",
+        "Burgundy",
+        "Cobalt Blue",
+        "Emerald",
+        "Forest Green",
+        "Gold",
+        "Gunmetal",
+        "Lilac",
+        "Lime",
+        "Olive Green",
+        "Orange",
+        "Red",
+        "Rose",
+        "Sky Blue",
+        "Turquoise",
+        "Violet",
+        "Yellow"
+      ],
+      "finish": "shiny",
+      "price": 12.13,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 354,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-anodized-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
       "metal": "argentium-silver",
       "ringSize": "18 SWG 9/32\"",
       "match": "close-awg",
@@ -10333,6 +12853,24 @@
       "packType": "ozt",
       "packQty": 1,
       "ringsPerPack": 84,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-argentium-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "argentium-silver",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 7.50mm",
+      "colors": [
+        "Silver"
+      ],
+      "finish": "bare",
+      "price": 166.19,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 80,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-argentium-jump-rings/"
     },
@@ -10396,6 +12934,42 @@
       "metal": "brass",
       "ringSize": "18 SWG 9/32\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 6.75mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 9.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 96,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-brass-nugold-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "brass",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 7mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 9.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 93,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-brass-nugold-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "brass",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 9/32\"",
       "colors": [
         "Gold"
@@ -10406,6 +12980,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 91,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-brass-nugold-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "brass",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 7.5mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 9.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 89,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-brass-nugold-jump-rings-1-ounce/"
     },
@@ -10450,18 +13042,54 @@
       "metal": "bright-aluminum",
       "ringSize": "18 SWG 9/32\"",
       "match": "close-mm",
+      "supplierSize": "18 SWG (1.17×7.3mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 4.33,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 388,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-7-45mm-ar-6-368"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-mm",
       "supplierSize": "18 SWG (1.17×7.05mm)",
       "colors": [
         "Bright Aluminum"
       ],
       "finish": "bare",
-      "price": 4.38,
+      "price": 4.39,
       "currency": "EUR",
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 400,
       "ringsPerPackEstimated": false,
       "url": "https://www.toms-ringshop.at/products/id-7-05mm-ar-6-026"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-mm",
+      "supplierSize": "18 SWG (1.17×6.8mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 4.45,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 414,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-6-80mm-ar-5-812"
     },
     {
       "supplier": "trl",
@@ -10487,6 +13115,42 @@
       "metal": "bright-aluminum",
       "ringSize": "18 SWG 9/32\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 6.75mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 363,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-bright-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 7mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 356,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-bright-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 9/32\"",
       "colors": [
         "Bright Aluminum"
@@ -10497,6 +13161,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 355,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-bright-aluminum-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "bright-aluminum",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 7.5mm",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 5.99,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 354,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-bright-aluminum-jump-rings-1-ounce/"
     },
@@ -10578,6 +13260,39 @@
       "metal": "copper",
       "ringSize": "18 SWG 9/32\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 7mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bronze",
+        "Burgundy",
+        "Copper",
+        "Gold",
+        "Green",
+        "Gunmetal",
+        "Olive Green",
+        "Orange",
+        "Purple",
+        "Red",
+        "Rose",
+        "Seafoam",
+        "Silver",
+        "Yellow"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 91,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-enameled-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 9/32\"",
       "colors": [
         "Black",
@@ -10611,6 +13326,75 @@
       "metal": "copper",
       "ringSize": "18 SWG 9/32\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 7.5mm",
+      "colors": [
+        "Black",
+        "Blue",
+        "Bronze",
+        "Burgundy",
+        "Copper",
+        "Gold",
+        "Green",
+        "Gunmetal",
+        "Olive Green",
+        "Orange",
+        "Purple",
+        "Red",
+        "Rose",
+        "Seafoam",
+        "Silver",
+        "Yellow"
+      ],
+      "finish": "enameled",
+      "price": 17.04,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 85,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-enameled-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6.75mm",
+      "colors": [
+        "Copper"
+      ],
+      "finish": "bare",
+      "price": 13.44,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 93,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 7mm",
+      "colors": [
+        "Copper"
+      ],
+      "finish": "bare",
+      "price": 13.44,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 91,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 9/32\"",
       "colors": [
         "Copper"
@@ -10621,6 +13405,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 89,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-copper-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "copper",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 7.5mm",
+      "colors": [
+        "Copper"
+      ],
+      "finish": "bare",
+      "price": 13.44,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 85,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-copper-jump-rings-1-ounce/"
     },
@@ -10695,6 +13497,46 @@
       "ringsPerPack": 98,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-gold-filled-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "gold-filled",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 7.50mm",
+      "colors": [
+        "Gold"
+      ],
+      "finish": "bare",
+      "price": 305.19,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 96,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-gold-filled-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "niobium",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 6.75mm",
+      "colors": [
+        "Blue",
+        "Hot Pink",
+        "Ice Blue",
+        "Navy Blue",
+        "Niobium"
+      ],
+      "finish": "anodized",
+      "price": 36.29,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 86,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-niobium-jump-rings-1-ounce/"
     },
     {
       "supplier": "wgm",
@@ -10773,6 +13615,24 @@
       "url": "https://www.toms-ringshop.at/products/id-7-17mm-ar-6-128-wire-1-17-18swg-ss"
     },
     {
+      "supplier": "tom",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-mm",
+      "supplierSize": "18 SWG (1.17×6.92mm)",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 6.99,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 139,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-6-92mm-ar-5-915-wire-1-17-18swg-ss"
+    },
+    {
       "supplier": "trl",
       "metal": "stainless-steel",
       "ringSize": "18 SWG 9/32\"",
@@ -10796,6 +13656,42 @@
       "metal": "stainless-steel",
       "ringSize": "18 SWG 9/32\"",
       "match": "close-awg",
+      "supplierSize": "16 AWG 6.75mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 6.8,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 104,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-stainless-steel-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 7mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 6.8,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 100,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-stainless-steel-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
       "supplierSize": "16 AWG 9/32\"",
       "colors": [
         "Stainless Steel"
@@ -10806,6 +13702,24 @@
       "packType": "oz",
       "packQty": 1,
       "ringsPerPack": 99,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-stainless-steel-jump-rings-1-ounce/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "stainless-steel",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 7.5mm",
+      "colors": [
+        "Stainless Steel"
+      ],
+      "finish": "bare",
+      "price": 6.8,
+      "currency": "USD",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 97,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-stainless-steel-jump-rings-1-ounce/"
     },
@@ -10842,6 +13756,24 @@
       "packType": "ozt",
       "packQty": 1,
       "ringsPerPack": 84,
+      "ringsPerPackEstimated": false,
+      "url": "https://weavegotmaille.com/16-awg-18swg-sterling-silver-jump-rings/"
+    },
+    {
+      "supplier": "wgm",
+      "metal": "sterling-silver",
+      "ringSize": "18 SWG 9/32\"",
+      "match": "close-awg",
+      "supplierSize": "16 AWG 7.50mm",
+      "colors": [
+        "Sterling Silver"
+      ],
+      "finish": "bare",
+      "price": 161.85,
+      "currency": "USD",
+      "packType": "ozt",
+      "packQty": 1,
+      "ringsPerPack": 80,
       "ringsPerPackEstimated": false,
       "url": "https://weavegotmaille.com/16-awg-18swg-sterling-silver-jump-rings/"
     },
@@ -11119,13 +14051,31 @@
       "supplier": "tom",
       "metal": "bright-aluminum",
       "ringSize": "20 AWG 7/64\"",
+      "match": "close-mm",
+      "supplierSize": "20 AWG (0.8×2.95mm)",
+      "colors": [
+        "Bright Aluminum"
+      ],
+      "finish": "bare",
+      "price": 13.58,
+      "currency": "EUR",
+      "packType": "oz",
+      "packQty": 1,
+      "ringsPerPack": 1914,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.toms-ringshop.at/products/id-2-95mm-ar-3-688-wire-0-8mm-20awg-ba"
+    },
+    {
+      "supplier": "tom",
+      "metal": "bright-aluminum",
+      "ringSize": "20 AWG 7/64\"",
       "match": "exact",
       "supplierSize": "20 AWG (0.8×2.7mm)",
       "colors": [
         "Bright Aluminum"
       ],
       "finish": "bare",
-      "price": 14.02,
+      "price": 14.03,
       "currency": "EUR",
       "packType": "oz",
       "packQty": 1,
@@ -11423,12 +14373,29 @@
         "Green",
         "Ice Blue",
         "Navy Blue",
-        "Niobium",
         "Pink",
         "Purple",
         "Teal",
         "Violet",
         "Yellow"
+      ],
+      "finish": "anodized",
+      "price": 8.5,
+      "currency": "CAD",
+      "packType": "rings",
+      "packQty": 50,
+      "ringsPerPack": 50,
+      "ringsPerPackEstimated": false,
+      "url": "https://www.metaldesignz.com/anodized-niobium-jump-rings-20-gauge-7-64-id/"
+    },
+    {
+      "supplier": "md",
+      "metal": "niobium",
+      "ringSize": "20 AWG 7/64\"",
+      "match": "exact",
+      "supplierSize": "20 AWG 7/64\"",
+      "colors": [
+        "Niobium"
       ],
       "finish": "anodized",
       "price": 6.5,

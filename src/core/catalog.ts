@@ -190,31 +190,20 @@ function isBetterOffer(a: CatalogOffer, b?: CatalogOffer): boolean {
   return false;
 }
 
-/** Find all supplier offers carrying a specific palette swatch in a specific ring size. */
+/** Find all supplier offers for a palette color in a ring size, only in the metal its weight and label are based on. */
 export function offersForColor(c: PaletteColor, ringSize: string, defaultMetal: MetalId = "anodized-aluminum"): CatalogOffer[] {
-  const candidates = resolveCatalogColorNames(c);
   const targetMetal = inferColorMetal(c, defaultMetal);
-  const exactMetalMatches: CatalogOffer[] = [];
-  const fallbackMatches: CatalogOffer[] = [];
-
-  for (const offer of SUPPLIER_CATALOG.offers) {
-    if (offer.ringSize !== ringSize) continue;
-    const hasColor = candidates.some((cn) => offer.colors.includes(cn));
-    if (!hasColor) continue;
-    if (offer.metal === targetMetal) {
-      exactMetalMatches.push(offer);
-    } else if (!c.metal) {
-      fallbackMatches.push(offer);
-    }
-  }
-
-  const list = exactMetalMatches.length ? exactMetalMatches : fallbackMatches;
+  const find = (names: string[]) =>
+    SUPPLIER_CATALOG.offers.filter((o) => o.ringSize === ringSize && o.metal === targetMetal && names.some((n) => o.colors.includes(n)));
+  let list = find(resolveCatalogColorNames(c));
+  // a plain "Silver" or "Black" on a steel or sterling sheet is sold under that metal's own name
+  if (!list.length && !c.metal && targetMetal !== "anodized-aluminum") list = find(COLOR_ALIASES[c.name.trim().toLowerCase()] ?? []);
   return list.sort((a, b) => (isBetterOffer(a, b) ? -1 : 1));
 }
 
 /** Identifies one listing. A shop can sell the same color in more than one finish, each with its own page. */
 export function offerKey(o: CatalogOffer): string {
-  return `${o.supplier}|${o.finish ?? ""}|${o.url}`;
+  return `${o.supplier}|${o.finish ?? ""}|${o.supplierSize}|${o.url}`;
 }
 
 export interface ColorAvailabilityIssue {

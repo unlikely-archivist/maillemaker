@@ -105,6 +105,20 @@ describe("Metrology & Supplier Catalog Accuracy", () => {
     }
   });
 
+  it("only offers rings in the metal the label and weight use", () => {
+    const silver = { name: "Silver", hex: "#c9ccd1", catalogColor: "Bright Aluminum" };
+    const red = { name: "Red", hex: "#b01c1c" };
+    const size = '16 SWG 1/4"';
+    for (const c of [silver, red]) {
+      for (const metal of ["anodized-aluminum", "stainless-steel", "sterling-silver", "copper"] as const) {
+        for (const o of offersForColor(c, size, metal)) expect(o.metal).toBe(inferColorMetal(c, metal));
+      }
+    }
+    expect(offersForColor(silver, size).length).toBeGreaterThan(0);
+    expect(offersForColor(silver, size, "stainless-steel").length).toBeGreaterThan(0);
+    expect(offersForColor(red, size, "stainless-steel")).toEqual([]);
+  });
+
   it("keeps a custom price with its color when another color is removed", () => {
     const red = { name: "Red", hex: "#b01c1c" }, blue = { name: "Blue", hex: "#1c4ec4" };
     const priceOverrides = { [colorKey(blue)]: 7 };

@@ -151,7 +151,7 @@ function renderKnownColorsBrowser(): void {
         (!stocked ? " not-in-size" : ""),
       title: `${entry.name} (${getMetal(entry.metal).label})\n${
         stocked
-          ? `Stocked in ${ringSize}: ${supList.join(", ")}`
+          ? `Sold in ${ringSize}: ${supList.join(", ")}`
           : `Not recorded in ${ringSize} — carried in other sizes by: ${supList.join(", ")}`
       }${inPaletteIdx >= 0 ? "\nAlready in palette — click to select" : "\nClick to add to palette"}`,
     });
