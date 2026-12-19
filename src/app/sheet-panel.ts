@@ -3,6 +3,7 @@ import { checkPatternAvailability } from "../core/catalog.ts";
 import { gridForSize, patternStats, sizeRangeText } from "../core/counts.ts";
 import { layoutStretch2D, type E41Layout } from "../core/e41-solver.ts";
 import { expandSheet } from "../core/edit.ts";
+import { naturalDepth, notchEdge, pointEdge, roundCorners, type Corner, type Edge } from "../core/shapes.ts";
 import { METALS, type MetalId } from "../core/metals.ts";
 import { countTrimmedRings, EMPTY, resized, scaledPattern, type Pattern, type ResizeAnchor, type RowMode } from "../core/pattern.ts";
 import { aspectRatio, e41FitLabel, findRingSize, RING_SIZES, ringSizeId } from "../core/ring-sizes.ts";
@@ -314,6 +315,8 @@ export function initSheetPanel(): void {
     };
   });
 
+  initShapeControls();
+
   const sxInput = $<HTMLInputElement>("stretch-x");
   const syInput = $<HTMLInputElement>("stretch-y");
   sxInput.oninput = () => { $("stretch-x-val").textContent = `${Math.round(Number(sxInput.value) * 100)}%`; };
@@ -374,4 +377,82 @@ export function initSheetPanel(): void {
   };
 
   onRefresh(render);
+}
+
+/** "Shape the edges": one-click points, V-notches and rounded corners, each undoable. */
+function initShapeControls(): void {
+  const kind = document.getElementById("shape-kind") as HTMLSelectElement | null;
+  if (!kind) return;
+  const edge = $<HTMLSelectElement>("shape-edge");
+  const corners = $<HTMLSelectElement>("shape-corners");
+  const size = $<HTMLInputElement>("shape-size");
+  const sizeVal = $("shape-size-val");
+  const sizeLabel = $("shape-size-label");
+  const ends = $("shape-size-ends");
+
+  const unit = (): string => {
+    if (kind.value === "round") return "rings";
+    return edge.value === "top" || edge.value === "bottom" ? "rows" : "rings";
+  };
+  const showVal = () => {
+    const n = Number(size.value);
+    sizeVal.textContent = `${n} ${n === 1 ? unit().replace(/s$/, "") : unit()}`;
+  };
+  /** Reset the slider to a sensible size for this shape on this sheet. */
+  const reset = () => {
+    const p = current();
+    const l = layout();
+    if (!l) return;
+    const round = kind.value === "round";
+    $("shape-edge-field").hidden = round;
+    $("shape-corners-field").hidden = !round;
+    sizeLabel.textContent = round ? "Corner radius" : "Depth";
+    ends.firstElementChild!.textContent = round ? "Slight" : "Blunt";
+    ends.lastElementChild!.textContent = round ? "Very round" : "Long";
+    const e = edge.value as Edge;
+    const span = round ? Math.floor(Math.min(p.cols, p.rows) / 2) : e === "top" || e === "bottom" ? p.rows - 1 : p.cols - 1;
+    size.max = String(Math.max(1, span));
+    const def = round ? Math.max(1, Math.round(Math.min(p.cols, p.rows) / 6)) : naturalDepth(p, l, e);
+    size.value = String(Math.min(def, Math.max(1, span)));
+    showVal();
+  };
+  kind.onchange = reset;
+  edge.onchange = reset;
+  size.oninput = showVal;
+  // Keep the default in step when the sheet itself changes size.
+  let lastDims = "";
+  onRefresh(() => {
+    const p = current();
+    const dims = `${p.cols}x${p.rows}x${p.rowMode}`;
+    if (dims !== lastDims) { lastDims = dims; reset(); }
+  });
+
+  $<HTMLButtonElement>("shape-apply").onclick = () => {
+    const cur = current();
+    const l = layout();
+    if (!l) return setStatus("Ring size is still loading. Try again in a moment.", true);
+    const n = Number(size.value);
+    let next: Pattern;
+    let what: string;
+    if (kind.value === "round") {
+      const ks = corners.value.split(",") as Corner[];
+      next = roundCorners(cur, l, ks, n);
+      what = `Rounded ${ks.length === 4 ? "all four corners" : corners.selectedOptions[0].textContent!.toLowerCase() + " corners"}`;
+    } else {
+      const e = edge.value as Edge;
+      next = kind.value === "point" ? pointEdge(cur, l, e, n) : notchEdge(cur, l, e, n);
+      what = `${kind.value === "point" ? "Pointed" : "Notched"} the ${e} edge`;
+    }
+    const removed = countRings(cur) - countRings(next);
+    if (next === cur || removed <= 0) return setStatus("Nothing to cut: that edge already has this shape", true);
+    setPattern(next);
+    setStatus(`${what} (${removed} rings removed). Undo puts them back.`, false, true);
+  };
+  reset();
+}
+
+function countRings(p: Pattern): number {
+  let n = 0;
+  for (const v of p.rings) if (v !== EMPTY) n++;
+  return n;
 }
