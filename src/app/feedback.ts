@@ -4,7 +4,7 @@
 import { EMPTY } from "../core/pattern.ts";
 import { current, setStatus } from "./state.ts";
 
-export const FEEDBACK_URL = "https://erynmontgomery.com/#contact";
+export const FEEDBACK_URL = "https://erynmontgomery.com/?about=maillemaker#contact";
 
 export function bugDetails(): string {
   const p = current();
