@@ -359,6 +359,9 @@ kbd {
 }
 .credit-links a { color: var(--text-muted); }
 .credit-links a:hover { color: #fff; }
+.export-support { margin: 12px 0 0; text-align: center; }
+.export-support a { color: #e3b53c; text-decoration: none; }
+.export-support a:hover { text-decoration: underline; }
 
 /* ---------- Typography & Form Helpers ---------- */
 .section-head {

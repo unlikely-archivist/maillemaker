@@ -3,6 +3,7 @@ import { buildShoppingPlan, formatMoney, getSupplier, offerKey, SUPPLIER_CATALOG
 import { patternStats } from "../core/counts.ts";
 import { getMetal } from "../core/metals.ts";
 import { colorKey } from "../core/pattern.ts";
+import { trackEvent } from "./analytics.ts";
 import { el } from "./dom.ts";
 import { current, layout, setStatus, state } from "./state.ts";
 
@@ -209,16 +210,18 @@ export function renderShopping(p: ReturnType<typeof current>, colorCounts: Retur
         const o = item.selectedOffer!;
         const dot = el("span", { className: "dot" });
         dot.style.background = item.hex;
+        const orderLink = el("a", {
+          className: "sol-link",
+          href: o.url,
+          target: "_blank",
+          rel: "noopener noreferrer",
+          textContent: "Order ↗",
+          title: `Open ${g.supplierName} product page (${o.supplierSize})`,
+        });
+        orderLink.addEventListener("click", () => trackEvent(`order/${g.supplierId}`, `Order click: ${g.supplierName}`));
         const lineEl = el("div", { className: "supplier-order-line" },
           el("span", { className: "sol-name" }, dot, `${item.name} × ${item.packsNeeded}`),
-          el("a", {
-            className: "sol-link",
-            href: o.url,
-            target: "_blank",
-            rel: "noopener noreferrer",
-            textContent: "Order ↗",
-            title: `Open ${g.supplierName} product page (${o.supplierSize})`,
-          }),
+          orderLink,
         );
         card.append(lineEl);
       }

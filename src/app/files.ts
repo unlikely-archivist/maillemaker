@@ -4,6 +4,7 @@ import { fabricationReportText, patternStats, sizeRangeText } from "../core/coun
 import type { E41Layout } from "../core/e41-solver.ts";
 import { newPattern, type Pattern } from "../core/pattern.ts";
 import { parseProjectFile, toProjectFile, type ProjectFile } from "../core/project-file.ts";
+import { trackEvent } from "./analytics.ts";
 import { drawChart } from "./chart-image.ts";
 import { getLayouts } from "./layouts.ts";
 import type { Preview } from "./preview.ts";
@@ -170,6 +171,7 @@ export function saveProjectFile(): void {
   markSaved();
   saveAutosaveNow();
   downloadText(`${fileSlug()}.maillemaker.json`, projectJson("mine"), "application/json");
+  trackEvent("export/project-json", "Export Project JSON");
   setStatus(`Saved ${fileSlug()}.maillemaker.json`);
 }
 
@@ -511,10 +513,12 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
   const exportPng = () => {
     const transparent = $<HTMLInputElement>("export-transparent")?.checked ?? false;
     download(`${fileSlug()}-preview.png`, preview.toPNG(transparent));
+    trackEvent("export/preview-png", "Export 3D Preview PNG");
     setStatus(`Exported ${fileSlug()}-preview.png`);
   };
   const exportChart = () => {
     download(`${fileSlug()}-chart.png`, chartPng());
+    trackEvent("export/chart-png", "Export Printable Build Chart");
     setStatus(`Exported ${fileSlug()}-chart.png`);
   };
   const exportRows = () => {
@@ -526,6 +530,7 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
       sparePct: state.sparePct,
     });
     downloadText(`${fileSlug()}-build-list.txt`, text);
+    trackEvent("export/build-list-txt", "Export Fabrication Build List");
     setStatus(`Exported ${fileSlug()}-build-list.txt`);
   };
 
@@ -539,6 +544,8 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
   $("modal-btn-chart").onclick = () => { exportChart(); modalExport.close(); };
   $("modal-btn-rows").onclick = () => { exportRows(); modalExport.close(); };
   $("modal-btn-json").onclick = () => { saveProjectFile(); modalExport.close(); };
+  document.getElementById("link-kofi-footer")?.addEventListener("click", () => trackEvent("support/kofi-footer", "Ko-fi Footer"));
+  document.getElementById("link-kofi-export")?.addEventListener("click", () => trackEvent("support/kofi-export", "Ko-fi Export"));
 
   // Help Modal
   const modalHelp = $<HTMLDialogElement>("modal-help");
