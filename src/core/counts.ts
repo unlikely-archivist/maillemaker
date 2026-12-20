@@ -201,7 +201,7 @@ export function fabricationReportText(
   const allPrecious = s.colors.length > 0 && s.colors.every((c) => isPreciousMetal(inferColorMetal(p.palette[c.index], p.defaultMetal)));
   const ozTxt = allPrecious ? `${(s.weightGrams / 31.1035).toFixed(2)} troy oz` : `${(s.weightGrams / 28.3495).toFixed(1)} oz`;
   const lines: string[] = [
-    `${opts.projectName || "Untitled Maille Pattern"} — Maillemaker ${WEAVE_SHORT[weaveOf(p)]} Build Sheet`,
+    `${opts.projectName || "Untitled Maille Pattern"} — Maillemaker ${WEAVE_SHORT[weaveOf(p)]}${isJapanese(p) ? " (beta)" : ""} Build Sheet`,
     isJapanese(p)
       ? `Ring sizes: large ${p.ringSizes[0]}, small ${smallSizeId(p)} | Grid: ${p.cols} × ${p.rows} large rings (${p.rowMode} rows) | Total rings: ${s.total.toLocaleString()}`
       : `Ring size: ${p.ringSizes[0]} | Grid: ${p.cols} × ${p.rows} (${p.rowMode} rows) | Total rings: ${s.total.toLocaleString()}`,

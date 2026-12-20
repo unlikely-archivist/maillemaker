@@ -524,7 +524,7 @@ let ringOptionsFor = "";
 function renderWeaveSizes(p: Pattern): void {
   const jp = isJapanese(p);
   $("weave-name").hidden = !IS_BETA;
-  $("weave-name").textContent = `Weave: ${WEAVE_NAMES[weaveOf(p)]}${jp ? "" : " · start a New sheet to pick a Japanese weave"}`;
+  $("weave-name").textContent = `Weave: ${WEAVE_NAMES[weaveOf(p)]}${jp ? " (beta: weave a test patch before ordering)" : " · start a New sheet to pick a Japanese weave"}`;
   $("ring-size-label").textContent = jp ? "Large rings" : "Ring size (workable E4-1 sizes)";
   $("small-size-wrap").hidden = !jp;
   const warn = $("small-size-warn");

@@ -56,7 +56,7 @@ export function chartPng(draft: DraftName = state.view): string {
   const p = current(draft), l = layout()!;
   const s = patternStats(p, l);
   const sizes = weaveOf(p) === "e41" ? p.ringSizes[0] : `${p.ringSizes[0]} + ${p.ringSizes[1]}`;
-  const title = `${state.projectName || "Maillemaker"} · ${sizes} ${WEAVE_SHORT[weaveOf(p)]} (${p.rowMode}) · ${p.cols} × ${p.rows} · ${s.total.toLocaleString()} rings`;
+  const title = `${state.projectName || "Maillemaker"} · ${sizes} ${WEAVE_SHORT[weaveOf(p)]}${isJapanese(p) ? " (beta)" : ""} (${p.rowMode}) · ${p.cols} × ${p.rows} · ${s.total.toLocaleString()} rings`;
   const [lenMain, lenSub] = lengthUnits();
   const sub = `Est. ${sizeRangeText(p, state.layouts!, lenMain)} (${sizeRangeText(p, state.layouts!, lenSub)}), depending on stretch\nRow 1 at top, left → right · Dashed ○ = gap`;
   return drawChart(p, title, sub, undefined, isJapanese(p) ? 2 : 1).toDataURL("image/png"); // small-ring numbers need the extra resolution
@@ -449,6 +449,7 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
   const sizeText = (cols: number, rows: number, layouts: E41Layout[]) => sizeRangeText(newSheetLike(cols, rows), layouts, lengthUnits()[0]);
   const showNewSizes = async () => {
     const ringSize = newRingSize.value, weave = weaveChoice();
+    $("new-weave-beta-note").hidden = weave === "e41";
     const warn = $("new-weave-warn");
     const problem = weave === "e41" ? null : japaneseSizeProblem(weave, findRingSize(ringSize), findRingSize(newSmallSize.value));
     warn.hidden = !problem;

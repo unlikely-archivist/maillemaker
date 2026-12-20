@@ -26,7 +26,7 @@ A free, open source design tool for planning European 4-in-1 chainmaille inlays.
 
 ![A red, black and gold diamond panel being painted with a mirrored brush](docs/design-by-hand.png)
 
-**Japanese weaves (beta).** On the [beta page](https://erynmontgomery.com/maillemaker/beta.html), you can try Japanese 12-in-2 and 6-in-1. In these weaves, flat large rings are joined by small rings, and every ring, small ones included, can be its own color. Counts, weight, the shopping list, picture import, weave steps and the printed chart cover both ring sizes.
+**Japanese weaves (beta).** On the [beta page](https://erynmontgomery.com/maillemaker/beta.html), you can try Japanese 12-in-2 and 6-in-1. In these weaves, flat large rings are joined by small rings, and every ring, small ones included, can be its own color. Counts, weight, the shopping list, picture import, weave steps and the printed chart cover both ring sizes. It's still being checked, so weave a small test patch before you order rings for a big piece.
 
 ![A Japanese 12-in-2 sheet with a red rose on black, framed in silver](docs/japanese-12-2.png)
 
