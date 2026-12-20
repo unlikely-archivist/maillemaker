@@ -487,6 +487,15 @@
           </div>
           <table class="counts" id="counts"></table>
 
+          <div id="sets-section">
+          <div class="section-head spaced">
+            <h3>4-in-1 sets</h3>
+            <button type="button" id="btn-sets-chart" class="subtle-btn small" title="Download the sets chart">Sets chart</button>
+          </div>
+          <p class="hint" id="sets-summary"></p>
+          <table class="counts sets-table" id="sets-table"></table>
+          </div>
+
           <label class="field spaced">Weaving speed (rings / hour)
             <input id="rph" type="number" min="1" placeholder="e.g. 250" />
           </label>
@@ -781,6 +790,10 @@
           <button type="button" id="modal-btn-chart" class="export-card">
             <strong>Printable Build Chart (.png)</strong>
             <span>Numbered colorblind-friendly grid, gap symbols &amp; legend</span>
+          </button>
+          <button type="button" id="modal-btn-sets" class="export-card" data-e41-only>
+            <strong>4-in-1 Sets Chart (.png)</strong>
+            <span>Numbered sets (a center ring + 4) to make ahead, and the joining rings between them</span>
           </button>
           <button type="button" id="modal-btn-rows" class="export-card">
             <strong>Fabrication Build List (.txt)</strong>

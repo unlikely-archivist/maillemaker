@@ -4,6 +4,7 @@ import { hexToRgb } from "../core/color.ts";
 import { sizeGroups } from "../core/counts.ts";
 import { forEachJoin, isJapanese, joinEndsPresent, joinTarget, perJoin, smallColor } from "../core/japanese.ts";
 import { EMPTY, rowLength, type Pattern } from "../core/pattern.ts";
+import { setTypeText, type SetPlan } from "../core/sets.ts";
 
 function contrastInk(hex: string): string {
   const [r, g, b] = hexToRgb(hex);
@@ -41,7 +42,11 @@ function wrapTitle(g: CanvasRenderingContext2D, title: string, width: number): s
   return lines;
 }
 
-export function drawChart(p: Pattern, title: string, subtitle = "Weave direction: Row 1 at top, left → right · Dashed ○ = gap (no ring)"): HTMLCanvasElement {
+/**
+ * With `sets`, the chart shows 4-in-1 sets instead of palette numbers: each set center is a bold ring carrying
+ * its set number, with lines to the rings through it, and joining rings are smaller dots in their color.
+ */
+export function drawChart(p: Pattern, title: string, subtitle = "Weave direction: Row 1 at top, left → right · Dashed ○ = gap (no ring)", sets?: SetPlan, scale = 1): HTMLCanvasElement {
   const jp = isJapanese(p);
   // Japanese charts space the large rings out on their hexagonal grid so the small rings between them show
   const cell = jp ? (p.cols > 50 || p.rows > 50 ? 24 : 32) : p.cols > 70 || p.rows > 70 ? 15 : 19;
@@ -54,16 +59,20 @@ export function drawChart(p: Pattern, title: string, subtitle = "Weave direction
   const gridW = (p.cols + 0.5) * cell;
   const gridH = p.rows * rowH;
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(540, Math.ceil(gridW + margin * 2));
+  const W = Math.max(540, Math.ceil(gridW + margin * 2));
   const g = canvas.getContext("2d")!;
   g.font = TITLE_FONT;
-  const titleLines = wrapTitle(g, title, canvas.width - 2 * margin);
+  const titleLines = wrapTitle(g, title, W - 2 * margin);
   const extraTitleHeight = (titleLines.length - 1) * TITLE_LINE_HEIGHT;
   const topHeader = 42 + 14 * subtitleLines.length + extraTitleHeight;
-  canvas.height = Math.ceil(topHeader + gridH + margin + 36 + legendLines * legendRow);
+  const legendRows = sets ? 3 + sets.types.length + sets.joining.size + (sets.loose.size ? 1 + sets.loose.size : 0) : legendLines;
+  const H = Math.ceil(topHeader + gridH + margin + 36 + legendRows * legendRow);
+  canvas.width = W * scale; // resizing resets the context, so scale after
+  canvas.height = H * scale;
+  if (scale !== 1) g.setTransform(scale, 0, 0, scale, 0, 0);
 
   g.fillStyle = "#ffffff";
-  g.fillRect(0, 0, canvas.width, canvas.height);
+  g.fillRect(0, 0, W, H);
 
   // Header
   g.fillStyle = "#111111";
@@ -86,6 +95,33 @@ export function drawChart(p: Pattern, title: string, subtitle = "Weave direction
       g.moveTo(margin + c * cell, topHeader);
       g.lineTo(margin + c * cell, topHeader + gridH);
       g.stroke();
+    }
+  }
+
+  const ringX = (r: number, c: number) => margin + c * cell + (r % 2) * (cell / 2) + cell / 2;
+  const ringY = (r: number) => topHeader + r * rowH + rowH / 2;
+  if (sets) {
+    // Shade each set as a diamond behind its rings, so the 5 rings read as one unit
+    for (const s of sets.sets) {
+      const cx = ringX(...s.center), cy = ringY(s.center[0]);
+      const pts = s.outer.map(([r, c]) => [ringX(r, c), ringY(r)] as const)
+        .sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+      g.beginPath();
+      if (pts.length >= 3) {
+        pts.forEach(([x, y], i) => {
+          const ex = cx + (x - cx) * 1.32, ey = cy + (y - cy) * 1.32;
+          if (i) g.lineTo(ex, ey); else g.moveTo(ex, ey);
+        });
+        g.closePath();
+      } else {
+        g.arc(cx, cy, cell * 0.95, 0, Math.PI * 2);
+      }
+      g.fillStyle = "#e4e4e8";
+      g.fill();
+      g.strokeStyle = "#8a8a92";
+      g.lineWidth = 1.5;
+      g.stroke();
+      g.lineWidth = 1;
     }
   }
 
@@ -136,7 +172,7 @@ export function drawChart(p: Pattern, title: string, subtitle = "Weave direction
 
     for (let c = 0; c < rowLength(p, r); c++) {
       const idx = p.rings[r * p.cols + c];
-      const x = margin + c * cell + (r % 2) * (cell / 2) + cell / 2;
+      const x = ringX(r, c);
       if (idx === EMPTY) {
         // Explicit dashed gap symbol so makers never lose count
         g.save();
@@ -149,6 +185,28 @@ export function drawChart(p: Pattern, title: string, subtitle = "Weave direction
         continue;
       }
       const hex = p.palette[idx]?.hex ?? "#ff00ff";
+      if (sets) {
+        const role = sets.roles[r * p.cols + c];
+        const id = sets.setIdAt[r * p.cols + c];
+        g.beginPath();
+        g.arc(x, cy, cell * (role === "center" ? 0.46 : role === "join" ? 0.27 : 0.4), 0, Math.PI * 2);
+        g.fillStyle = hex;
+        g.fill();
+        g.strokeStyle = role === "center" ? "#000000" : "rgba(0,0,0,0.45)";
+        g.lineWidth = role === "center" ? 2.5 : 1;
+        if (role === "loose") g.setLineDash([3, 2]);
+        g.stroke();
+        g.setLineDash([]);
+        g.lineWidth = 1;
+        if (role === "center") {
+          const label = String(id);
+          g.fillStyle = contrastInk(hex);
+          g.font = `bold ${label.length > 2 ? 7 : cell >= 18 ? 9 : 8}px monospace`;
+          g.textAlign = "center";
+          g.fillText(label, x, cy + 3);
+        }
+        continue;
+      }
       g.beginPath();
       g.arc(x, cy, cell * (jp ? 0.27 : 0.43), 0, Math.PI * 2);
       g.fillStyle = hex;
@@ -167,6 +225,10 @@ export function drawChart(p: Pattern, title: string, subtitle = "Weave direction
   // Legend
   g.textAlign = "left";
   let y = topHeader + gridH + 34;
+  if (sets) {
+    drawSetsLegend(g, p, sets, margin, y, legendRow);
+    return canvas;
+  }
   g.fillStyle = "#111111";
   g.font = "bold 12px sans-serif";
   g.fillText("LEGEND & RING COUNTS", margin, y - 14);
@@ -197,4 +259,65 @@ export function drawChart(p: Pattern, title: string, subtitle = "Weave direction
     }
   }
   return canvas;
+}
+
+function swatch(g: CanvasRenderingContext2D, hex: string, x: number, y: number, r: number, bold = false): void {
+  g.beginPath();
+  g.arc(x, y, r, 0, Math.PI * 2);
+  g.fillStyle = hex;
+  g.fill();
+  g.strokeStyle = bold ? "#000000" : "#444444";
+  g.lineWidth = bold ? 2 : 1;
+  g.stroke();
+  g.lineWidth = 1;
+}
+
+function drawSetsLegend(g: CanvasRenderingContext2D, p: Pattern, sets: SetPlan, margin: number, top: number, rowH: number): void {
+  const hex = (i: number) => p.palette[i]?.hex ?? "#ff00ff";
+  const name = (i: number) => p.palette[i]?.name ?? `color ${i + 1}`;
+  let y = top;
+  let first = true;
+  const heading = (text: string) => {
+    if (!first) y += 10;
+    first = false;
+    g.textAlign = "left";
+    g.fillStyle = "#111111";
+    g.font = "bold 12px sans-serif";
+    g.fillText(text, margin, y - 14 + 10);
+    y += rowH;
+  };
+  heading("4-IN-1 SETS: make these first");
+  for (const t of sets.types) {
+    swatch(g, hex(t.center), margin + 8, y - 4, 8, true);
+    g.fillStyle = contrastInk(hex(t.center));
+    g.font = "bold 9px monospace";
+    g.textAlign = "center";
+    g.fillText(String(t.id), margin + 8, y - 1);
+    t.outer.forEach((c, i) => swatch(g, hex(c), margin + 24 + i * 13, y - 4, 5.5));
+    g.textAlign = "left";
+    g.fillStyle = "#111111";
+    g.font = "12.5px sans-serif";
+    g.fillText(`Set ${t.id}: ${setTypeText(p, t)} × ${t.count.toLocaleString()}${t.outer.length < 4 ? " (edge)" : ""}`, margin + 80, y);
+    y += rowH;
+  }
+  heading("JOINING RINGS: close each through 4 rings of neighboring sets");
+  for (const [c, n] of [...sets.joining.entries()].sort((a, b) => b[1] - a[1])) {
+    swatch(g, hex(c), margin + 8, y - 4, 5);
+    g.textAlign = "left";
+    g.fillStyle = "#111111";
+    g.font = "12.5px sans-serif";
+    g.fillText(`${name(c)}: ${n.toLocaleString()} joining rings`, margin + 24, y);
+    y += rowH;
+  }
+  if (sets.loose.size) {
+    heading("RINGS IN NO SET (dashed): add them on their own");
+    for (const [c, n] of [...sets.loose.entries()].sort((a, b) => b[1] - a[1])) {
+      swatch(g, hex(c), margin + 8, y - 4, 6);
+      g.textAlign = "left";
+      g.fillStyle = "#111111";
+      g.font = "12.5px sans-serif";
+      g.fillText(`${name(c)}: ${n.toLocaleString()} rings`, margin + 24, y);
+      y += rowH;
+    }
+  }
 }

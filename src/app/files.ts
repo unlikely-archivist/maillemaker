@@ -1,3 +1,4 @@
+import { countSetRings, planSets } from "../core/sets.ts";
 import { aspectRatio, e41FitLabel, findRingSize, isCustomRingSize, RING_SIZES, ringSizeId, ringSizeLabel, tryFindRingSize } from "../core/ring-sizes.ts";
 import { getUnits, lengthUnits } from "./units.ts";
 // New / open / save project files, immediate autosave, interactive spotlight tour, and fabrication exports.
@@ -59,6 +60,16 @@ export function chartPng(draft: DraftName = state.view): string {
   const [lenMain, lenSub] = lengthUnits();
   const sub = `Est. ${sizeRangeText(p, state.layouts!, lenMain)} (${sizeRangeText(p, state.layouts!, lenSub)}), depending on stretch\nRow 1 at top, left → right · Dashed ○ = gap`;
   return drawChart(p, title, sub).toDataURL("image/png");
+}
+
+/** The build chart drawn as 4-in-1 sets: numbered set centers, the rings through them, and joining rings. */
+export function setsChartPng(draft: DraftName = state.view): string {
+  const p = current(draft);
+  const plan = planSets(p);
+  const k = countSetRings(plan);
+  const title = `${state.projectName || "Maillemaker"} · 4-in-1 sets · ${p.ringSizes[0]} · ${p.cols} × ${p.rows} · ${k.sets.toLocaleString()} sets + ${k.joining.toLocaleString()} joining rings`;
+  const sub = "Row 1 at top, left → right · Shaded diamond = one set\nBold numbered ring = set center · Small dots between sets = joining rings";
+  return drawChart(p, title, sub, plan, 2).toDataURL("image/png"); // double resolution, for printing
 }
 
 /** Open a project. Everything that can fail runs first, so a bad file leaves the current design and autosave alone. */
@@ -588,6 +599,11 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
     trackEvent("export/chart-png", "Export Printable Build Chart");
     setStatus(`Exported ${fileSlug()}-chart.png`);
   };
+  const exportSets = () => {
+    download(`${fileSlug()}-sets-chart.png`, setsChartPng());
+    trackEvent("export/sets-chart-png", "Export 4-in-1 Sets Chart");
+    setStatus(`Exported ${fileSlug()}-sets-chart.png`);
+  };
   const exportRows = () => {
     const l = layout();
     if (!l) return;
@@ -604,12 +620,14 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
   $("btn-export-png").onclick = exportPng;
   $("btn-export-chart").onclick = exportChart;
   $("btn-export-rows").onclick = exportRows;
+  $("btn-sets-chart").onclick = exportSets;
 
   const modalExport = $<HTMLDialogElement>("modal-export");
   $("btn-open-export").onclick = () => modalExport.showModal();
   $("modal-btn-png").onclick = () => { exportPng(); modalExport.close(); };
   $("modal-btn-chart").onclick = () => { exportChart(); modalExport.close(); };
   $("modal-btn-rows").onclick = () => { exportRows(); modalExport.close(); };
+  $("modal-btn-sets").onclick = () => { exportSets(); modalExport.close(); };
   $("modal-btn-json").onclick = () => { saveProjectFile(); modalExport.close(); };
   document.getElementById("link-kofi-footer")?.addEventListener("click", () => trackEvent("support/kofi-footer", "Ko-fi Footer"));
   document.getElementById("link-kofi-export")?.addEventListener("click", () => trackEvent("support/kofi-export", "Ko-fi Export"));

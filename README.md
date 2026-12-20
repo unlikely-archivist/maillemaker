@@ -50,6 +50,10 @@ A free, open source design tool for planning European 4-in-1 chainmaille inlays.
 
 ![Weave mode, showing the colors to pick up for the current row and a checklist of finished rows](docs/weave.png)
 
+Like to prep ahead? **4-in-1 sets** splits the design into sets of a center ring with 4 rings through it, numbered and counted by color, plus the joining rings that tie them together. The sets chart shows where each set goes.
+
+![A sets chart: each set is a shaded diamond around a numbered center ring, with a list of sets by color](docs/sets-chart.png)
+
 Or download a 3D image, a numbered chart to print, or row-by-row text.
 
 | 3D image | Printable chart |

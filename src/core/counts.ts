@@ -4,6 +4,7 @@ import { isPreciousMetal, metalDensity } from "./metals.ts";
 import { forEachJoin, isJapanese, smallExists, smallIndex, smallSizeId, WEAVE_SHORT, weaveOf } from "./japanese.ts";
 import { EMPTY, rowLength, type Pattern } from "./pattern.ts";
 import { findRingSize, ringMassGrams } from "./ring-sizes.ts";
+import { setsReportText } from "./sets.ts";
 
 export interface ColorCount {
   index: number;
@@ -217,6 +218,7 @@ export function fabricationReportText(
       lines.push(`  ${g.label ? "  " : ""}[${c.index + 1}] ${c.name}: ${c.count.toLocaleString()} rings${spare > 0 ? ` (buy ${buy.toLocaleString()})` : ""}`);
     }
   }
+  if (!isJapanese(p)) lines.push("", ...setsReportText(p));
   lines.push("", "ROW-BY-ROW ASSEMBLY:", rowChartText(p));
   return lines.join("\n");
 }
