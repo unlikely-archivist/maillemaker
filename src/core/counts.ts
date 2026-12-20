@@ -3,6 +3,7 @@ import type { E41Layout } from "./e41-solver.ts";
 import { isPreciousMetal, metalDensity } from "./metals.ts";
 import { EMPTY, rowLength, type Pattern } from "./pattern.ts";
 import { findRingSize, ringMassGrams } from "./ring-sizes.ts";
+import { setsReportText } from "./sets.ts";
 
 export interface ColorCount {
   index: number;
@@ -139,6 +140,7 @@ export function fabricationReportText(
     const buy = spare > 0 ? Math.ceil(c.count * (1 + spare / 100)) : c.count;
     lines.push(`  [${c.index + 1}] ${c.name}: ${c.count.toLocaleString()} rings${spare > 0 ? ` (buy ${buy.toLocaleString()})` : ""}`);
   }
+  lines.push("", ...setsReportText(p));
   lines.push("", "ROW-BY-ROW ASSEMBLY:", rowChartText(p));
   return lines.join("\n");
 }

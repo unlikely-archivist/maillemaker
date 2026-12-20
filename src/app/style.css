@@ -1346,3 +1346,18 @@ button.imp-swatch-chip:hover { border-color: #777; }
 .custom-ring { margin-top: 8px; padding: 10px; border: 1px solid var(--border-strong); background: #080808; }
 .custom-ring .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 #custom-ring-note.is-error { color: #f0909c; }
+
+/* 4-in-1 sets table (Materials tab) */
+.sets-table td:nth-child(2), .sets-table th:nth-child(2) { text-align: left; line-height: 1.5; }
+.sets-table td:first-child { width: 34px; }
+.set-num {
+  display: inline-block; min-width: 22px; padding: 1px 4px; border: 2px solid currentColor; border-radius: 999px;
+  text-align: center; font-weight: 700; font-size: 11px;
+}
+.dot.set-center { width: 13px; height: 13px; outline: 2px solid var(--text, #eee); outline-offset: 1px; }
+.dot.set-outer { width: 9px; height: 9px; margin-right: 2px; }
+.set-plus { margin: 0 4px 0 2px; opacity: 0.6; }
+.set-desc { display: block; font: 11px/1.35 var(--font-sans); color: var(--text-muted); }
+.sets-extra td { opacity: 0.85; }
+.sets-extra td:nth-child(2) { font-family: var(--font-sans); }
+.sets-extra .dot { margin-right: 6px; vertical-align: -1px; }
