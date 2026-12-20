@@ -1,6 +1,7 @@
 // Materials tab, the switcher between the user's design and a suggested draft, and setup for the other side panels.
 import { inferColorMetal } from "../core/catalog.ts";
 import { patternStats, rowChartText, sizeRangeText } from "../core/counts.ts";
+import { lengthUnits, weightTexts } from "./units.ts";
 import { analyzeTopology } from "../core/edit.ts";
 import { getMetal, isPreciousMetal } from "../core/metals.ts";
 import { $, el } from "./dom.ts";
@@ -26,13 +27,12 @@ function renderStats(): void {
   };
   const usedMetalIds = [...new Set(s.colors.map((c) => inferColorMetal(p.palette[c.index], p.defaultMetal)))];
   const allPrecious = usedMetalIds.length > 0 && usedMetalIds.every((m) => isPreciousMetal(m));
-  const ozSub = allPrecious
-    ? `${(s.weightGrams / 31.1035).toFixed(2)} troy oz`
-    : `${(s.weightGrams / 28.3495).toFixed(1)} oz`;
+  const [weightMain, weightSub] = weightTexts(s.weightGrams, allPrecious);
   addCard("Total Rings", s.total.toLocaleString(), `${p.cols} × ${p.rows} grid`);
   const unbroken = (t: string) => t.replaceAll("–", "–\u2060").replace(/ (?=in|cm|×)/g, "\u00a0"); // wrap only after ×
-  addCard("Est. Size", unbroken(sizeRangeText(p, state.layouts!, "in")), unbroken(sizeRangeText(p, state.layouts!, "cm")));
-  addCard("Est. Weight", `${Math.round(s.weightGrams)} g`, ozSub);
+  const [lenMain, lenSub] = lengthUnits();
+  addCard("Est. Size", unbroken(sizeRangeText(p, state.layouts!, lenMain)), unbroken(sizeRangeText(p, state.layouts!, lenSub)));
+  addCard("Est. Weight", weightMain, weightSub);
   addCard("Est. Time", s.hours === undefined ? "—" : `${s.hours.toFixed(1)} hrs`, s.hours === undefined ? "set speed below" : `@ ${state.ringsPerHour}/hr`);
 
   const cost = el("div", { className: "metric-card wide", id: "stats-cost" });

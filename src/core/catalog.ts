@@ -4,7 +4,7 @@ import { hexToRgb, labDist2, rgbToLab } from "./color.ts";
 import type { ColorCount } from "./counts.ts";
 import { getMetal, METALS, type MetalId } from "./metals.ts";
 import { colorKey, EMPTY, type PaletteColor, type Pattern } from "./pattern.ts";
-import { RING_SIZES, ringSizeId } from "./ring-sizes.ts";
+import { RING_SIZES, ringSizeId, tryFindRingSize, type RingSize } from "./ring-sizes.ts";
 
 export type Currency = "USD" | "CAD" | "EUR" | "AUD";
 
@@ -236,7 +236,10 @@ export function checkPatternAvailability(
 ): ColorAvailabilityIssue[] {
   const used = new Set<number>();
   for (const r of p.rings) if (r !== EMPTY) used.add(r);
-  const allSizeIds = RING_SIZES.map(ringSizeId);
+  // Suggest the closest sizes first: nearest inside diameter and wire to the one asked for.
+  const target = tryFindRingSize(targetRingSize);
+  const closeness = (s: RingSize) => (target ? Math.abs(s.idMm - target.idMm) + 2 * Math.abs(s.wireMm - target.wireMm) : 0);
+  const allSizeIds = [...RING_SIZES].sort((a, b) => closeness(a) - closeness(b)).map(ringSizeId);
 
   const out: ColorAvailabilityIssue[] = [];
   for (const idx of [...used].sort((a, b) => a - b)) {

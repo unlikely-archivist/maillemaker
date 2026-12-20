@@ -1342,3 +1342,7 @@ button.imp-swatch-chip:hover { border-color: #777; }
   text-decoration: none;
 }
 .help-feedback a.subtle-btn:hover { background: var(--surface-3); border-color: #888; color: #fff; }
+
+.custom-ring { margin-top: 8px; padding: 10px; border: 1px solid var(--border-strong); background: #080808; }
+.custom-ring .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+#custom-ring-note.is-error { color: #f0909c; }

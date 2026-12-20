@@ -1,4 +1,5 @@
-import { aspectRatio, e41FitLabel, findRingSize, RING_SIZES, ringSizeId } from "../core/ring-sizes.ts";
+import { aspectRatio, e41FitLabel, findRingSize, isCustomRingSize, RING_SIZES, ringSizeId, ringSizeLabel, tryFindRingSize } from "../core/ring-sizes.ts";
+import { getUnits, lengthUnits } from "./units.ts";
 // New / open / save project files, immediate autosave, interactive spotlight tour, and fabrication exports.
 import { fabricationReportText, patternStats, sizeRangeText } from "../core/counts.ts";
 import type { E41Layout } from "../core/e41-solver.ts";
@@ -52,7 +53,8 @@ export function chartPng(draft: DraftName = state.view): string {
   const p = current(draft), l = layout()!;
   const s = patternStats(p, l);
   const title = `${state.projectName || "Maillemaker"} · ${p.ringSizes[0]} E4-1 (${p.rowMode}) · ${p.cols} × ${p.rows} · ${s.total.toLocaleString()} rings`;
-  const sub = `Est. ${sizeRangeText(p, state.layouts!, "in")} (${sizeRangeText(p, state.layouts!, "cm")}), depending on stretch\nRow 1 at top, left → right · Dashed ○ = gap`;
+  const [lenMain, lenSub] = lengthUnits();
+  const sub = `Est. ${sizeRangeText(p, state.layouts!, lenMain)} (${sizeRangeText(p, state.layouts!, lenSub)}), depending on stretch\nRow 1 at top, left → right · Dashed ○ = gap`;
   return drawChart(p, title, sub).toDataURL("image/png");
 }
 
@@ -379,15 +381,23 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
   const newNameInput = $<HTMLInputElement>("new-project-name");
   const dirtyWarn = $("new-dirty-warn");
 
-  for (const s of RING_SIZES) {
-    const o = document.createElement("option");
-    o.value = ringSizeId(s);
-    o.textContent = `${ringSizeId(s)} (AR ${aspectRatio(s).toFixed(1)} · ${e41FitLabel(s)})`;
-    newRingSize.append(o);
-  }
+  /** The ring sizes on offer, named in the chosen units, plus the sheet's own size if it's a custom one. */
+  const fillNewRingSizes = () => {
+    const keep = newRingSize.value;
+    const own = current("mine").ringSizes[0];
+    const sizes = isCustomRingSize(own) ? [...RING_SIZES, findRingSize(own)] : RING_SIZES;
+    newRingSize.replaceChildren(...sizes.map((s) => {
+      const o = document.createElement("option");
+      o.value = ringSizeId(s);
+      o.textContent = `${ringSizeLabel(s, getUnits())} (AR ${aspectRatio(s).toFixed(1)} · ${e41FitLabel(s)})`;
+      return o;
+    }));
+    if (keep && sizes.some((s) => ringSizeId(s) === keep)) newRingSize.value = keep;
+  };
+  fillNewRingSizes();
 
   const sizeText = (cols: number, rows: number, layouts: E41Layout[]) =>
-    sizeRangeText({ cols, rows, rowMode: current("mine").rowMode, ringSizes: [newRingSize.value] } as Pattern, layouts, "in");
+    sizeRangeText({ cols, rows, rowMode: current("mine").rowMode, ringSizes: [newRingSize.value] } as Pattern, layouts, lengthUnits()[0]);
   const showNewSizes = async () => {
     const ringSize = newRingSize.value;
     const layouts = await getLayouts(findRingSize(ringSize));
@@ -416,7 +426,8 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
     newCols.value = String(p.cols);
     newRows.value = String(p.rows);
     newNameInput.value = "Untitled Inlay";
-    newRingSize.value = RING_SIZES.some((r) => ringSizeId(r) === p.ringSizes[0]) ? p.ringSizes[0] : '16 SWG 1/4"';
+    fillNewRingSizes();
+    newRingSize.value = tryFindRingSize(p.ringSizes[0]) ? p.ringSizes[0] : '16 SWG 1/4"';
     dirtyWarn.hidden = !isDirty();
     if (!modalNew.open) modalNew.showModal();
     void showNewSizes();

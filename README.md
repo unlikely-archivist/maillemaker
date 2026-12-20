@@ -14,7 +14,7 @@ A free, open source design tool for planning European 4-in-1 chainmaille inlays.
 
 ## How it works
 
-**1. Set up your sheet.** Choose your jump ring size and how many rings across and down. You see the finished size before you start.
+**1. Set up your sheet.** Choose your jump ring size, or enter your own in mm, and how many rings across and down. You see the finished size before you start, in inches or metric.
 
 **2. Pick your colors.** Build a palette from ring colors real suppliers sell in your size, or add your own. Swap any color for another, and the shopping list follows.
 
