@@ -1,6 +1,6 @@
 // Image Studio: visual drag-to-crop + live ring-grid pixelation modal, smart detail size recommendations,
 // main-color extraction, and iPad-friendly tracing overlay move/resize controls.
-import { forEachJoin, isJapanese, joinEndsPresent, joinTarget, perJoin, smallColor } from "../core/japanese.ts";
+import { forEachJoin, isJapanese, joinEndsPresent, joinTarget, perJoin, sheetRingSizes, smallColor } from "../core/japanese.ts";
 import { trackEvent } from "./analytics.ts";
 import { sizeRangeText } from "../core/counts.ts";
 import { lengthUnits } from "./units.ts";
@@ -401,7 +401,8 @@ function recomputeExtractedPalette(): void {
   if (!source) return;
   const box = cropBox(source.pixels, { ...DEFAULT_IMAGE_SETTINGS, crop: imp.crop });
   const cur = current();
-  const ringColors = imp.snapToReal ? stockedRingColors(cur.ringSizes[0], cur.defaultMetal) : undefined;
+  // Japanese sheets snap to colors sold in both ring sizes, so every ring can be bought in its color
+  const ringColors = imp.snapToReal ? stockedRingColors(sheetRingSizes(cur), cur.defaultMetal) : undefined;
   const pixels = preparePixels(source.pixels, box, imp.adjust, imp.background !== "keep");
   imp.extractedPalette = extractPaletteFromPixels(pixels, imp.colorCount, box, ringColors);
   renderImportSwatches();
@@ -460,7 +461,7 @@ function renderImportSwatches(): void {
     const cur = current();
     box.append(el("div", {
       className: "alert-warn",
-      textContent: `No ${getMetal(cur.defaultMetal).label} colors are sold in ${cur.ringSizes[0]}. Change the ring size or metal, or turn off snapping.`,
+      textContent: `No ${getMetal(cur.defaultMetal).label} colors are sold in ${sheetRingSizes(cur).join(" and ")}. Change the ring size or metal, or turn off snapping.`,
     }));
     return;
   }
@@ -479,7 +480,7 @@ function renderImportSwatches(): void {
     chip.setAttribute("aria-label", `${shown.name}${swapped ? `, in place of ${c.name}` : ""}. Change ring color`);
     chip.onclick = () => openRingColorPicker({
       title: `Ring color for the picture's ${c.name}`,
-      ringSize: cur.ringSizes[0],
+      ringSize: sheetRingSizes(cur),
       metal: shown.metal ?? cur.defaultMetal ?? "anodized-aluminum",
       current: shown,
       reset: swapped ? { label: `Back to ${c.name}`, onReset: () => { imp.swaps.delete(colorKey(c)); renderImportSwatches(); scheduleImportPreview(false); } } : undefined,

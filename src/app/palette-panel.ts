@@ -1,5 +1,6 @@
 // Colors tab: the palette editor, the list of ring colors suppliers sell, and the numbered swatches in the toolbar.
-import { getSupplier, inferColorMetal, knownColorsFor, nearestStockedColor, SUPPLIER_CATALOG } from "../core/catalog.ts";
+import { getSupplier, inferColorMetal, knownColorsForSizes, nearestStockedColor, SUPPLIER_CATALOG } from "../core/catalog.ts";
+import { sheetRingSizes } from "../core/japanese.ts";
 import { fillSheet } from "../core/edit.ts";
 import { getMetal, METALS, type MetalId } from "../core/metals.ts";
 import { countAllRings } from "../core/counts.ts";
@@ -84,9 +85,15 @@ function renderKnownColorsBrowser(): void {
   if (!grid) return;
 
   const p = current();
-  const ringSize = p.ringSizes[0];
-  const entries = knownColorsFor(ringSize, catalogMetalFilter);
-  const filtered = catalogOnlyStocked ? entries.filter((e) => e.suppliersInSize.length > 0) : entries;
+  // Japanese sheets have two ring sizes: a color counts as stocked when it's sold in both
+  const sizes = sheetRingSizes(p);
+  const ringSize = sizes.join(" and ");
+  const two = sizes.length > 1;
+  const sizeName = (size: string) => (two ? (size === sizes[0] ? "large" : "small") : size);
+  const onlyLabel = document.getElementById("catalog-only-stocked-label");
+  if (onlyLabel) onlyLabel.textContent = two ? "Only colors sold in both ring sizes" : "Only colors sold in this ring size";
+  const entries = knownColorsForSizes(sizes, catalogMetalFilter);
+  const filtered = catalogOnlyStocked ? entries.filter((e) => e.soldIn.length === sizes.length) : entries;
 
   if (countEl) countEl.textContent = `${filtered.length} shown`;
   if (noteEl) {
@@ -108,7 +115,8 @@ function renderKnownColorsBrowser(): void {
   }
 
   for (const entry of filtered) {
-    const stocked = entry.suppliersInSize.length > 0;
+    const stocked = entry.soldIn.length === sizes.length;
+    const partly = !stocked && entry.soldIn.length > 0;
     const supList = (stocked ? entry.suppliersInSize : entry.suppliersAnySize)
       .map((id) => getSupplier(id)?.short ?? id.toUpperCase())
       .slice(0, 4);
@@ -126,14 +134,16 @@ function renderKnownColorsBrowser(): void {
       title: `${entry.name} (${getMetal(entry.metal).label})\n${
         stocked
           ? `Sold in ${ringSize}: ${supList.join(", ")}`
-          : `Not recorded in ${ringSize} — carried in other sizes by: ${supList.join(", ")}`
+          : partly
+            ? `Only sold in ${entry.soldIn.join(" and ")}`
+            : `Not recorded in ${ringSize} — carried in other sizes by: ${supList.join(", ")}`
       }${inPaletteIdx >= 0 ? "\nAlready in palette — click to select" : "\nClick to add to palette"}`,
     });
     const dot = el("span", { className: "cat-dot" });
     dot.style.background = entry.hex;
     const info = el("span", { className: "cat-info" },
       el("span", { className: "cat-name", textContent: entry.name }),
-      el("span", { className: "cat-sups", textContent: stocked ? supList.join("·") : `other sizes` }),
+      el("span", { className: "cat-sups", textContent: stocked ? supList.join("·") : partly ? `${entry.soldIn.map(sizeName).join(", ")} only` : `other sizes` }),
     );
     btn.append(dot, info);
     btn.onclick = () => {
@@ -276,14 +286,15 @@ function renderPalette(force = false): void {
       const before = cur.palette[i];
       // the shopping list buys by name, so a recolored swatch takes the name of the nearest ring actually sold;
       // the shade picked stays as drawn
-      const ring = nearestStockedColor(colorInput.value, cur.ringSizes[0], inferColorMetal(before, cur.defaultMetal));
+      const sizes = sheetRingSizes(cur);
+      const ring = nearestStockedColor(colorInput.value, sizes, inferColorMetal(before, cur.defaultMetal));
       if (!ring) {
         updateColor(i, { hex: colorInput.value });
-        setStatus(`No ${getMetal(inferColorMetal(before, cur.defaultMetal)).label} rings are sold in ${cur.ringSizes[0]}: ${before.name} is now a custom color to source yourself`, false, true);
+        setStatus(`No ${getMetal(inferColorMetal(before, cur.defaultMetal)).label} rings are sold in ${sizes.join(" and ")}: ${before.name} is now a custom color to source yourself`, false, true);
         return;
       }
       setPattern(swapPaletteColor(cur, i, { ...ring, hex: colorInput.value }));
-      if (ring.name !== before.name) setStatus(`${before.name} → ${ring.name}: the nearest ring sold in ${cur.ringSizes[0]}. The shopping list now buys ${ring.name}.`, false, true);
+      if (ring.name !== before.name) setStatus(`${before.name} → ${ring.name}: the nearest ring sold in ${sizes.join(" and ")}. The shopping list now buys ${ring.name}.`, false, true);
     };
 
     const swap = el("button", {
@@ -298,7 +309,7 @@ function renderPalette(force = false): void {
       const cur = current();
       openRingColorPicker({
         title: `Swap ${c.name}`,
-        ringSize: cur.ringSizes[0],
+        ringSize: sheetRingSizes(cur),
         // a plain "Silver" reads as bright aluminum; open on the sheet's metal so the full color range shows
         metal: c.metal ?? cur.defaultMetal ?? "anodized-aluminum",
         current: c,

@@ -49,7 +49,7 @@ function wrapTitle(g: CanvasRenderingContext2D, title: string, width: number): s
 export function drawChart(p: Pattern, title: string, subtitle = "Weave direction: Row 1 at top, left → right · Dashed ○ = gap (no ring)", sets?: SetPlan, scale = 1): HTMLCanvasElement {
   const jp = isJapanese(p);
   // Japanese charts space the large rings out on their hexagonal grid so the small rings between them show
-  const cell = jp ? (p.cols > 50 || p.rows > 50 ? 24 : 32) : p.cols > 70 || p.rows > 70 ? 15 : 19;
+  const cell = jp ? (p.cols > 50 || p.rows > 50 ? 34 : 44) : p.cols > 70 || p.rows > 70 ? 15 : 19;
   const rowH = jp ? cell * 0.866 : cell;
   const margin = 48;
   const subtitleLines = subtitle.split("\n");
@@ -133,13 +133,13 @@ export function drawChart(p: Pattern, title: string, subtitle = "Weave direction
       if (!joinEndsPresent(p, r, c, k)) return;
       const [ax, ay] = at(r, c), [bx, by] = at(...joinTarget(r, c, Math.floor(k / per)));
       const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len;
-      const side = per === 2 ? (k % 2 === 0 ? 1 : -1) * cell * 0.075 : 0;
+      const side = per === 2 ? (k % 2 === 0 ? 1 : -1) * cell * 0.1 : 0;
       const mx = (ax + bx) / 2 - uy * side, my = (ay + by) / 2 + ux * side;
       const idx = smallColor(p, r, c, k);
       g.save();
       g.translate(mx, my);
       g.rotate(Math.atan2(uy, ux));
-      const w = cell * 0.34, h = per === 2 ? cell * 0.12 : cell * 0.17;
+      const w = cell * 0.42, h = per === 2 ? cell * 0.18 : cell * 0.27;
       if (idx === EMPTY) {
         g.setLineDash([2, 2]);
         g.strokeStyle = "#999999";
@@ -151,6 +151,16 @@ export function drawChart(p: Pattern, title: string, subtitle = "Weave direction
         g.strokeRect(-w / 2, -h / 2, w, h);
       }
       g.restore();
+      if (idx !== EMPTY) {
+        // palette number on every small ring too, upright so it reads the same on every join
+        const hex = p.palette[idx]?.hex ?? "#ff00ff";
+        g.fillStyle = contrastInk(hex);
+        g.font = `bold ${per === 2 ? 7 : 9}px monospace`;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillText(String(idx + 1), mx, my + 0.5);
+        g.textBaseline = "alphabetic";
+      }
     });
   }
 
@@ -254,7 +264,7 @@ export function drawChart(p: Pattern, title: string, subtitle = "Weave direction
       g.textAlign = "left";
       g.fillStyle = "#111111";
       g.font = "12.5px sans-serif";
-      g.fillText(`${p.palette[idx]?.name ?? `color ${idx + 1}`}: ${n.toLocaleString()} rings`, margin + 24, y);
+      g.fillText(`${p.palette[idx]?.name ?? `color ${idx + 1}`}: ${n.toLocaleString()} ring${n === 1 ? "" : "s"}`, margin + 24, y);
       y += legendRow;
     }
   }
@@ -306,7 +316,7 @@ function drawSetsLegend(g: CanvasRenderingContext2D, p: Pattern, sets: SetPlan, 
     g.textAlign = "left";
     g.fillStyle = "#111111";
     g.font = "12.5px sans-serif";
-    g.fillText(`${name(c)}: ${n.toLocaleString()} joining rings`, margin + 24, y);
+    g.fillText(`${name(c)}: ${n.toLocaleString()} joining ring${n === 1 ? "" : "s"}`, margin + 24, y);
     y += rowH;
   }
   if (sets.loose.size) {
@@ -316,7 +326,7 @@ function drawSetsLegend(g: CanvasRenderingContext2D, p: Pattern, sets: SetPlan, 
       g.textAlign = "left";
       g.fillStyle = "#111111";
       g.font = "12.5px sans-serif";
-      g.fillText(`${name(c)}: ${n.toLocaleString()} rings`, margin + 24, y);
+      g.fillText(`${name(c)}: ${n.toLocaleString()} ring${n === 1 ? "" : "s"}`, margin + 24, y);
       y += rowH;
     }
   }

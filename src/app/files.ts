@@ -3,7 +3,7 @@ import { aspectRatio, e41FitLabel, findRingSize, isCustomRingSize, RING_SIZES, r
 import { getUnits, lengthUnits } from "./units.ts";
 // New / open / save project files, immediate autosave, interactive spotlight tour, and fabrication exports.
 import { fabricationReportText, patternStats, sizeGroups, sizeRangeText } from "../core/counts.ts";
-import { JAPANESE_SIZE_PAIRS, japaneseLayouts, japaneseSizeProblem, WEAVE_NAMES, WEAVE_SHORT, weaveOf } from "../core/japanese.ts";
+import { isJapanese, JAPANESE_SIZE_PAIRS, japaneseLayouts, japaneseSizeProblem, WEAVE_NAMES, WEAVE_SHORT, weaveOf } from "../core/japanese.ts";
 import type { E41Layout } from "../core/e41-solver.ts";
 import { newPattern, type Pattern, type WeaveId } from "../core/pattern.ts";
 import { parseProjectFile, toProjectFile, type ProjectFile } from "../core/project-file.ts";
@@ -59,7 +59,7 @@ export function chartPng(draft: DraftName = state.view): string {
   const title = `${state.projectName || "Maillemaker"} · ${sizes} ${WEAVE_SHORT[weaveOf(p)]} (${p.rowMode}) · ${p.cols} × ${p.rows} · ${s.total.toLocaleString()} rings`;
   const [lenMain, lenSub] = lengthUnits();
   const sub = `Est. ${sizeRangeText(p, state.layouts!, lenMain)} (${sizeRangeText(p, state.layouts!, lenSub)}), depending on stretch\nRow 1 at top, left → right · Dashed ○ = gap`;
-  return drawChart(p, title, sub).toDataURL("image/png");
+  return drawChart(p, title, sub, undefined, isJapanese(p) ? 2 : 1).toDataURL("image/png"); // small-ring numbers need the extra resolution
 }
 
 /** The build chart drawn as 4-in-1 sets: numbered set centers, the rings through them, and joining rings. */
@@ -457,7 +457,13 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
       ? await getLayouts(findRingSize(ringSize))
       : japaneseLayouts(weave, findRingSize(ringSize), findRingSize(newSmallSize.value));
     if (newRingSize.value !== ringSize) return; // picked another size while this one was solving
+    // Japanese sheets are counted in large rings; the small rings come on top
+    const unit = weave === "e41" ? "rings" : "large rings";
+    $("new-size-label").textContent = `Sheet size, in ${unit}`;
+    $("new-cols-label").textContent = `Columns (${unit} across)`;
+    $("new-rows-label").textContent = `Rows (${unit} down)`;
     modalNew.querySelectorAll<HTMLButtonElement>("[data-tpl-cols]").forEach((btn) => {
+      btn.querySelector("strong")!.textContent = `${btn.dataset.tplCols} × ${btn.dataset.tplRows} ${unit}`;
       btn.querySelector("[data-tpl-size]")!.textContent = sizeText(Number(btn.dataset.tplCols), Number(btn.dataset.tplRows), layouts);
     });
     const cols = Number(newCols.value), rows = Number(newRows.value);

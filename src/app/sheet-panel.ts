@@ -8,7 +8,7 @@ import { naturalDepth, notchEdge, pointEdge, roundCorners, type Corner, type Edg
 import { METALS, type MetalId } from "../core/metals.ts";
 import { countTrimmedRings, EMPTY, resized, scaledPattern, type Pattern, type ResizeAnchor, type RowMode } from "../core/pattern.ts";
 import { aspectRatio, customRingSize, customRingSizeProblem, e41FitLabel, findRingSize, isCustomRingSize, RING_SIZES, ringSizeId, ringSizeLabel } from "../core/ring-sizes.ts";
-import { isJapanese, japaneseSizeProblem, smallSizeId, WEAVE_NAMES, weaveOf } from "../core/japanese.ts";
+import { isJapanese, japaneseSizeProblem, smallSizeId, WEAVE_NAMES, WEAVE_SHORT, weaveOf } from "../core/japanese.ts";
 import { IS_BETA } from "./channel.ts";
 import { getUnits, lengthUnits, onUnitsChange, setUnits, weightTexts } from "./units.ts";
 import { current, ensureLayouts, layout, onRefresh, refresh, resolveLayout, setPattern, setStatus, state } from "./state.ts";
@@ -296,7 +296,7 @@ export function initSheetPanel(): void {
   sel.onchange = () => {
     if (sel.value === CUSTOM_OPTION) {
       sel.value = current().ringSizes[0];
-      openCustomRing();
+      openCustomRing("large");
       return;
     }
     closeCustomRing();
@@ -304,7 +304,16 @@ export function initSheetPanel(): void {
   };
   initCustomRing();
   initUnits();
-  $<HTMLSelectElement>("small-ring-size").onchange = (e) => void apply({ smallRingSize: (e.target as HTMLSelectElement).value });
+  const smallSel = $<HTMLSelectElement>("small-ring-size");
+  smallSel.onchange = () => {
+    if (smallSel.value === CUSTOM_OPTION) {
+      smallSel.value = smallSizeId(current());
+      openCustomRing("small");
+      return;
+    }
+    closeCustomRing();
+    void apply({ smallRingSize: smallSel.value });
+  };
 
   const metalSel = document.getElementById("default-metal") as HTMLSelectElement | null;
   if (metalSel) {
@@ -524,12 +533,15 @@ function renderWeaveSizes(p: Pattern): void {
   const small = $<HTMLSelectElement>("small-ring-size");
   const smallId = smallSizeId(p);
   const sizes = isCustomRingSize(smallId) ? [findRingSize(smallId), ...RING_SIZES] : RING_SIZES;
+  const customSmall = document.createElement("option");
+  customSmall.value = CUSTOM_OPTION;
+  customSmall.textContent = "Custom size (mm)…";
   small.replaceChildren(...sizes.map((s) => {
     const o = document.createElement("option");
     o.value = ringSizeId(s);
     o.textContent = `${ringSizeLabel(s, getUnits())} (AR ${aspectRatio(s).toFixed(1)})`;
     return o;
-  }));
+  }), customSmall);
   small.value = smallId;
   const problem = japaneseSizeProblem(weaveOf(p), findRingSize(p.ringSizes[0]), findRingSize(smallId));
   warn.hidden = !problem;
@@ -580,9 +592,16 @@ function initUnits(): void {
   show();
 }
 
-function openCustomRing(): void {
+/** Which ring the custom-size boxes are for: the sheet's (large) rings, or a Japanese sheet's small rings. */
+let customFor: "large" | "small" = "large";
+
+function openCustomRing(target: "large" | "small"): void {
+  customFor = target;
   const box = $("custom-ring");
-  const s = findRingSize(current().ringSizes[0]);
+  const p = current();
+  const s = findRingSize(target === "small" ? smallSizeId(p) : p.ringSizes[0]);
+  const intro = document.getElementById("custom-ring-intro");
+  if (intro) intro.textContent = `Enter your ${isJapanese(p) ? `${target} rings'` : "rings'"} measurements in mm. Calipers work best: measure a few rings and average them.`;
   $<HTMLInputElement>("custom-wire").value = String(s.wireMm);
   $<HTMLSelectElement>("custom-dia-kind").value = "id";
   $<HTMLInputElement>("custom-dia").value = String(s.idMm);
@@ -613,7 +632,17 @@ function checkCustomRing(): void {
   note.classList.toggle("is-error", !!problem);
   if (problem) { note.textContent = problem; return; }
   const s = customRingSize(wireMm, idMm);
-  note.textContent = `Inside ${s.idMm} mm, outside ${(s.idMm + 2 * s.wireMm).toFixed(2)} mm. AR ${aspectRatio(s).toFixed(2)}: ${e41FitLabel(s)} for European 4-in-1.`;
+  const sizes = `Inside ${s.idMm} mm, outside ${(s.idMm + 2 * s.wireMm).toFixed(2)} mm. AR ${aspectRatio(s).toFixed(2)}`;
+  const p = current();
+  if (isJapanese(p)) {
+    // check the pair against the weave, with the other ring size as it is on the sheet
+    const large = customFor === "large" ? s : findRingSize(p.ringSizes[0]);
+    const small = customFor === "small" ? s : findRingSize(smallSizeId(p));
+    const fit = japaneseSizeProblem(weaveOf(p), large, small);
+    note.textContent = `${sizes}. ${fit ?? `Works with your ${customFor === "large" ? "small" : "large"} rings for ${WEAVE_SHORT[weaveOf(p)]}.`}`;
+    return;
+  }
+  note.textContent = `${sizes}: ${e41FitLabel(s)} for European 4-in-1.`;
 }
 
 function initCustomRing(): void {
@@ -632,6 +661,7 @@ function initCustomRing(): void {
     const { wireMm, idMm, problem } = readCustomRing();
     if (problem) return checkCustomRing();
     closeCustomRing();
-    void apply({ ringSize: ringSizeId(customRingSize(wireMm, idMm)) });
+    const id = ringSizeId(customRingSize(wireMm, idMm));
+    void apply(customFor === "small" ? { smallRingSize: id } : { ringSize: id });
   };
 }

@@ -18,13 +18,27 @@ export const WEAVE_NAMES: Record<WeaveId, string> = {
 
 export const WEAVE_SHORT: Record<WeaveId, string> = { e41: "E4-1", "jpn12-2": "Japanese 12-2", "jpn6-1": "Japanese 6-1" };
 
-/** Ring size pairs that work for Japanese weaves: same wire, large ring about twice the small one. Checked against AR minimums below. */
+/**
+ * Ring size pairs that work for both Japanese weaves: same wire, large ring well over the small one, and both
+ * sizes sold in plenty of colors (20+ anodized aluminum colors each in the supplier catalog, except 14 SWG 1/2"
+ * at 15). A test checks they fit and are stocked.
+ */
 export const JAPANESE_SIZE_PAIRS: { large: string; small: string }[] = [
   { large: '18 SWG 5/16"', small: '18 SWG 5/32"' },
-  { large: '20 SWG 7/32"', small: '20 SWG 1/8"' },
+  { large: '18 SWG 9/32"', small: '18 SWG 5/32"' },
   { large: '16 SWG 3/8"', small: '16 SWG 7/32"' },
-  { large: '14 SWG 1/2"', small: '14 SWG 9/32"' },
+  { large: '14 SWG 1/2"', small: '14 SWG 5/16"' },
 ];
+
+/** Every ring size on the sheet: the large then the small size for Japanese weaves, the one size otherwise. */
+export function sheetRingSizes(p: Pattern): string[] {
+  return isJapanese(p) ? [p.ringSizes[0], smallSizeId(p)] : [p.ringSizes[0]];
+}
+
+/** "18 SWG 5/16\" and 18 SWG 5/32\"" for Japanese sheets, the one size otherwise. */
+export function sheetRingSizesText(p: Pattern): string {
+  return sheetRingSizes(p).join(" and ");
+}
 
 export function weaveOf(p: Pick<Pattern, "weave">): WeaveId {
   return p.weave ?? "e41";

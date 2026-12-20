@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildShoppingPlan } from "../src/core/catalog.ts";
+import { buildShoppingPlan, knownColorsFor, knownColorsForSizes, nearestStockedColor, stockedRingColors } from "../src/core/catalog.ts";
 import { countRings, countSmallRings, patternStats, rowJoins, sizeGroups } from "../src/core/counts.ts";
 import { expandSheet, floodFillSmall, linkedNeighbors, mirror, mirrorRefs, replaceColor, rotatePattern, trimSheet } from "../src/core/edit.ts";
 import { DEFAULT_IMAGE_SETTINGS, imageToPattern, type Pixels } from "../src/core/image-to-pattern.ts";
@@ -156,6 +156,10 @@ describe("Japanese weave sheets", () => {
     for (const pair of JAPANESE_SIZE_PAIRS) {
       expect(japaneseSizeProblem("jpn12-2", findRingSize(pair.large), findRingSize(pair.small))).toBeNull();
       expect(japaneseSizeProblem("jpn6-1", findRingSize(pair.large), findRingSize(pair.small))).toBeNull();
+      // and you can actually buy them in colors
+      for (const size of [pair.large, pair.small]) {
+        expect(knownColorsFor(size, "anodized-aluminum").filter((e) => e.suppliersInSize.length).length).toBeGreaterThanOrEqual(15);
+      }
     }
     expect(japaneseSizeProblem("jpn12-2", findRingSize('18 SWG 7/32"'), findRingSize(SMALL))).toMatch(/Large rings|can't make/);
     expect(japaneseSizeProblem("jpn12-2", findRingSize(SMALL), findRingSize(LARGE))).toMatch(/bigger/);
@@ -195,5 +199,26 @@ describe("Japanese weave sheets", () => {
     expect(getRingRef(p, { row: 4, col: 8 })).toBe(0);
     expect(joinColor(p, [4, 1], [4, 2])).toBe(1);
     expect(joinColor(p, [4, 7], [4, 8])).toBe(0);
+  });
+
+  it("color availability covers both ring sizes", () => {
+    const sizes = ['14 SWG 1/2"', '18 SWG 5/32"'];
+    const inLarge = new Set(stockedRingColors(sizes[0]).map((c) => c.name));
+    const inSmall = new Set(stockedRingColors(sizes[1]).map((c) => c.name));
+    const both = stockedRingColors(sizes).map((c) => c.name);
+    expect(both.length).toBeGreaterThan(0);
+    expect(both.every((n) => inLarge.has(n) && inSmall.has(n))).toBe(true);
+    expect(both.length).toBe([...inLarge].filter((n) => inSmall.has(n)).length);
+
+    const entries = knownColorsForSizes(sizes, "anodized-aluminum");
+    const firstPartial = entries.findIndex((e) => e.soldIn.length < 2);
+    expect(entries.slice(0, firstPartial).every((e) => e.soldIn.length === 2)).toBe(true); // sold in both come first
+    expect(entries.slice(firstPartial).every((e) => e.soldIn.length < 2)).toBe(true);
+    const onlySmall = entries.find((e) => e.soldIn.length === 1 && e.soldIn[0] === sizes[1]);
+    if (onlySmall) expect(inLarge.has(onlySmall.name)).toBe(false);
+
+    // a custom shade snaps to a ring sold in both sizes
+    const ring = nearestStockedColor("#c0162c", sizes)!;
+    expect(both).toContain(ring.name);
   });
 });

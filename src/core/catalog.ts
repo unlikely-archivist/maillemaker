@@ -170,21 +170,54 @@ export function knownColorsFor(ringSize: string, metalFilter?: MetalId | "all"):
   });
 }
 
+export interface SizedColorEntry extends KnownColorEntry {
+  /** Which of the requested ring sizes sell this color, in the order asked. */
+  soldIn: string[];
+  /** Suppliers selling it in every requested size. */
+  suppliersInAll: string[];
+}
+
+/**
+ * Known colors with availability across several ring sizes, e.g. the large and small rings of a Japanese sheet.
+ * Colors sold in every size come first. Supplier lists are for the first size.
+ */
+export function knownColorsForSizes(sizes: string[], metalFilter?: MetalId | "all"): SizedColorEntry[] {
+  const [first, ...rest] = sizes;
+  const others = rest.map((size) => new Map(knownColorsFor(size, metalFilter).map((e) => [`${e.metal}|${e.name}`, e])));
+  return knownColorsFor(first, metalFilter)
+    .map((e) => {
+      const key = `${e.metal}|${e.name}`;
+      const soldIn = e.suppliersInSize.length ? [first] : [];
+      let suppliersInAll = e.suppliersInSize;
+      others.forEach((m, i) => {
+        const o = m.get(key);
+        if (o?.suppliersInSize.length) soldIn.push(rest[i]);
+        suppliersInAll = suppliersInAll.filter((id) => o?.suppliersInSize.includes(id));
+      });
+      return { ...e, soldIn, suppliersInAll };
+    })
+    .map((e, i) => ({ e, i }))
+    .sort((a, b) => b.e.soldIn.length - a.e.soldIn.length || a.i - b.i)
+    .map(({ e }) => e);
+}
+
 /**
  * The ring color sold in `ringSize` and `metal` that looks most like `hex`, as a palette entry whose name and
  * catalog color are the real ring's, so the shopping list buys it. Null when nothing is sold there.
  */
-export function nearestStockedColor(hex: string, ringSize: string, metal: MetalId = "anodized-aluminum"): PaletteColor | null {
+export function nearestStockedColor(hex: string, ringSize: string | string[], metal: MetalId = "anodized-aluminum"): PaletteColor | null {
   const stocked = stockedRingColors(ringSize, metal);
   if (!stocked.length) return null;
   const lab = rgbToLab(hexToRgb(hex));
   return stocked.reduce((best, c) => (labDist2(lab, rgbToLab(hexToRgb(c.hex))) < labDist2(lab, rgbToLab(hexToRgb(best.hex))) ? c : best));
 }
 
-/** Catalog colors that can be bought in `ringSize` and `metal`, as palette entries. */
-export function stockedRingColors(ringSize: string, metal: MetalId = "anodized-aluminum"): PaletteColor[] {
-  return knownColorsFor(ringSize, metal)
-    .filter((e) => e.suppliersInSize.length > 0)
+/** Catalog colors that can be bought in `ringSize` and `metal`, as palette entries. Given several sizes, only colors sold in all of them. */
+export function stockedRingColors(ringSize: string | string[], metal: MetalId = "anodized-aluminum"): PaletteColor[] {
+  const [first, ...rest] = Array.isArray(ringSize) ? ringSize : [ringSize];
+  const alsoIn = rest.map((size) => new Set(knownColorsFor(size, metal).filter((e) => e.suppliersInSize.length > 0).map((e) => e.name)));
+  return knownColorsFor(first, metal)
+    .filter((e) => e.suppliersInSize.length > 0 && alsoIn.every((names) => names.has(e.name)))
     .map((e) => ({ name: e.name, hex: e.hex, metal: e.metal, catalogColor: e.name }));
 }
 
