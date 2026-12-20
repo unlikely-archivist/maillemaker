@@ -3,6 +3,7 @@
 
 import paletteData from "../../data/palette.json";
 import type { MetalId } from "./metals.ts";
+import { carrySmallRings, isJapanese, joinOnSheet, newSmallRings, smallIndex, smallsPerSlot } from "./japanese.ts";
 
 export const EMPTY = -1;
 
@@ -21,6 +22,9 @@ export function colorKey(c: PaletteColor): string {
 
 export type RowMode = "equal" | "alternating";
 
+/** European 4-in-1 (the default), or a Japanese weave with small rings joining large ones. */
+export type WeaveId = "e41" | "jpn12-2" | "jpn6-1";
+
 export interface Pattern {
   referenceImage?: string; // Embedded thumbnail used for design review.
   cols: number;
@@ -36,6 +40,17 @@ export interface Pattern {
   stretchX?: number;
   stretchY?: number;
   defaultMetal?: MetalId;
+  /** Weave; missing means European 4-in-1. */
+  weave?: WeaveId;
+  /** Japanese weaves: palette index per small ring (see japanese.ts for the layout); EMPTY leaves a ring out. ringSizes[1] is their size. */
+  smallRings?: number[];
+}
+
+/** A ring on the sheet: a large (or E4-1) ring at (row, col), or with `small` set, small ring `small` of that slot's joins. */
+export interface RingRef {
+  row: number;
+  col: number;
+  small?: number;
 }
 
 export const DEFAULT_PALETTE: PaletteColor[] = paletteData.colors;
@@ -56,6 +71,9 @@ export function newPattern(opts: {
   palette?: PaletteColor[];
   background?: number;
   relax?: number;
+  weave?: WeaveId;
+  smallRingSize?: string;
+  smallBackground?: number;
 }): Pattern {
   const rowMode = opts.rowMode ?? "equal";
   const { cols, rows } = opts;
@@ -65,7 +83,7 @@ export function newPattern(opts: {
       rings[r * cols + c] = c < rowLength({ cols, rowMode }, r) ? (opts.background ?? 0) : EMPTY;
     }
   }
-  return {
+  const p: Pattern = {
     cols,
     rows,
     rowMode,
@@ -75,6 +93,30 @@ export function newPattern(opts: {
     sizeIndex: new Array(cols * rows).fill(0),
     relax: opts.relax ?? 0.5,
   };
+  if (opts.weave && opts.weave !== "e41") {
+    p.weave = opts.weave;
+    p.ringSizes.push(opts.smallRingSize ?? opts.ringSize);
+    p.smallRings = newSmallRings(p, opts.smallBackground ?? opts.background ?? 0);
+  }
+  return p;
+}
+
+/** Weave, small ring size and other settings that carry over when a sheet is rebuilt at a new size. */
+function sheetOpts(p: Pattern): { weave?: WeaveId; smallRingSize?: string } {
+  return isJapanese(p) ? { weave: p.weave, smallRingSize: p.ringSizes[1] } : {};
+}
+
+/** Apply `fn` to every ring color, large and small (for palette edits). */
+export function remapColors(p: Pattern, fn: (v: number) => number): Pattern {
+  return { ...p, rings: p.rings.map(fn), ...(p.smallRings ? { smallRings: p.smallRings.map(fn) } : {}) };
+}
+
+/** Every palette index used by a ring that's on the sheet, large or small. */
+export function usedColors(p: Pattern): Set<number> {
+  const used = new Set<number>();
+  for (const v of p.rings) if (v !== EMPTY) used.add(v);
+  if (isJapanese(p) && p.smallRings) for (const v of p.smallRings) if (v !== EMPTY) used.add(v);
+  return used;
 }
 
 export function getRing(p: Pattern, row: number, col: number): number {
@@ -82,19 +124,29 @@ export function getRing(p: Pattern, row: number, col: number): number {
 }
 
 /** Copy of the pattern with some rings recolored. */
-export function withRings(p: Pattern, changes: { row: number; col: number; color: number }[]): Pattern {
+export function withRings(p: Pattern, changes: { row: number; col: number; small?: number; color: number }[]): Pattern {
   const rings = p.rings.slice();
-  for (const { row, col, color } of changes) {
-    if (slotExists(p, row, col)) rings[row * p.cols + col] = color;
+  const small = p.smallRings?.slice();
+  for (const { row, col, small: k, color } of changes) {
+    if (k !== undefined) {
+      if (small && isJapanese(p) && k >= 0 && k < smallsPerSlot(p) && joinOnSheet(p, row, col, k)) small[smallIndex(p, row, col, k)] = color;
+    } else if (slotExists(p, row, col)) rings[row * p.cols + col] = color;
   }
-  return { ...p, rings };
+  return small ? { ...p, rings, smallRings: small } : { ...p, rings };
+}
+
+/** Color of a large or small ring. */
+export function getRingRef(p: Pattern, at: RingRef): number {
+  if (at.small === undefined) return getRing(p, at.row, at.col);
+  if (!isJapanese(p) || !joinOnSheet(p, at.row, at.col, at.small)) return EMPTY;
+  return p.smallRings?.[smallIndex(p, at.row, at.col, at.small)] ?? 0;
 }
 
 export type ResizeAnchor = "tl" | "tr" | "center" | "bl" | "br";
 
 /** Resize keeping existing rings positioned by `anchor`; new slots get `fill`. */
 export function resized(p: Pattern, cols: number, rows: number, fill = 0, rowMode = p.rowMode, anchor: ResizeAnchor = "tl"): Pattern {
-  const next = newPattern({ cols, rows, rowMode, ringSize: p.ringSizes[0], palette: p.palette, background: fill, relax: p.relax });
+  const next = newPattern({ cols, rows, rowMode, ringSize: p.ringSizes[0], palette: p.palette, background: fill, relax: p.relax, ...sheetOpts(p) });
   const offC =
     anchor === "tl" || anchor === "bl" ? 0 :
     anchor === "tr" || anchor === "br" ? cols - p.cols :
@@ -112,12 +164,18 @@ export function resized(p: Pattern, cols: number, rows: number, fill = 0, rowMod
       else if (slotExists(p, srcR, srcC)) next.rings[r * cols + c] = EMPTY;
     }
   }
-  return { ...next, referenceImage: p.referenceImage, stretchX: p.stretchX, stretchY: p.stretchY, defaultMetal: p.defaultMetal };
+  const carried = carrySmallRings(p, next, (r, c) => (slotExists(p, r - offR, c - offC) ? [r - offR, c - offC] : null), fill);
+  return { ...carried, referenceImage: p.referenceImage, stretchX: p.stretchX, stretchY: p.stretchY, defaultMetal: p.defaultMetal };
 }
 
 /** Resize the grid AND nearest-neighbor scale the existing artwork to fill the new dimensions. */
 export function scaledPattern(p: Pattern, cols: number, rows: number, rowMode = p.rowMode): Pattern {
-  const next = newPattern({ cols, rows, rowMode, ringSize: p.ringSizes[0], palette: p.palette, background: 0, relax: p.relax });
+  const next = newPattern({ cols, rows, rowMode, ringSize: p.ringSizes[0], palette: p.palette, background: 0, relax: p.relax, ...sheetOpts(p) });
+  const srcOf = (r: number, c: number): [number, number] => {
+    const srcR = Math.min(p.rows - 1, Math.floor(((r + 0.5) / rows) * p.rows));
+    const srcLen = rowLength(p, srcR);
+    return [srcR, Math.min(srcLen - 1, Math.floor(((c + 0.5) / rowLength(next, r)) * srcLen))];
+  };
   for (let r = 0; r < rows; r++) {
     const srcR = Math.min(p.rows - 1, Math.floor(((r + 0.5) / rows) * p.rows));
     const srcLen = rowLength(p, srcR);
@@ -126,6 +184,18 @@ export function scaledPattern(p: Pattern, cols: number, rows: number, rowMode = 
       const srcC = Math.min(srcLen - 1, Math.floor(((c + 0.5) / dstLen) * srcLen));
       next.rings[r * cols + c] = p.rings[srcR * p.cols + srcC];
     }
+  }
+  if (isJapanese(p)) {
+    // each scaled join copies the matching join of the old ring it was scaled from
+    const K = smallsPerSlot(p);
+    const carried = { ...next, smallRings: next.smallRings!.slice() };
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < rowLength(next, r); c++) {
+        const [sr, sc] = srcOf(r, c);
+        for (let k = 0; k < K; k++) carried.smallRings[(r * cols + c) * K + k] = p.smallRings?.[(sr * p.cols + sc) * K + k] ?? 0;
+      }
+    }
+    return { ...carried, referenceImage: p.referenceImage, stretchX: p.stretchX, stretchY: p.stretchY, defaultMetal: p.defaultMetal };
   }
   return { ...next, referenceImage: p.referenceImage, stretchX: p.stretchX, stretchY: p.stretchY, defaultMetal: p.defaultMetal };
 }
@@ -159,7 +229,7 @@ export function mergeDuplicateColors(p: Pattern): Pattern {
   if (first.every((f, i) => f === i)) return p;
   const kept = p.palette.map((_, i) => i).filter((i) => first[i] === i);
   const newIndex = first.map((f) => kept.indexOf(f));
-  return { ...p, palette: kept.map((i) => p.palette[i]), rings: p.rings.map((v) => (v === EMPTY ? EMPTY : newIndex[v])) };
+  return { ...remapColors(p, (v) => (v === EMPTY ? EMPTY : newIndex[v])), palette: kept.map((i) => p.palette[i]) };
 }
 
 /**

@@ -1,11 +1,14 @@
+import { countSetRings, planSets } from "../core/sets.ts";
 import { aspectRatio, e41FitLabel, findRingSize, isCustomRingSize, RING_SIZES, ringSizeId, ringSizeLabel, tryFindRingSize } from "../core/ring-sizes.ts";
 import { getUnits, lengthUnits } from "./units.ts";
 // New / open / save project files, immediate autosave, interactive spotlight tour, and fabrication exports.
-import { fabricationReportText, patternStats, sizeRangeText } from "../core/counts.ts";
+import { fabricationReportText, patternStats, sizeGroups, sizeRangeText } from "../core/counts.ts";
+import { isJapanese, JAPANESE_SIZE_PAIRS, japaneseLayouts, japaneseSizeProblem, WEAVE_NAMES, WEAVE_SHORT, weaveOf } from "../core/japanese.ts";
 import type { E41Layout } from "../core/e41-solver.ts";
-import { newPattern, type Pattern } from "../core/pattern.ts";
+import { newPattern, type Pattern, type WeaveId } from "../core/pattern.ts";
 import { parseProjectFile, toProjectFile, type ProjectFile } from "../core/project-file.ts";
 import { trackEvent } from "./analytics.ts";
+import { betaUrl, channelKey, IS_BETA } from "./channel.ts";
 import { drawChart } from "./chart-image.ts";
 import { getLayouts } from "./layouts.ts";
 import type { Preview } from "./preview.ts";
@@ -52,16 +55,30 @@ export function projectJson(draft: DraftName = state.view): string {
 export function chartPng(draft: DraftName = state.view): string {
   const p = current(draft), l = layout()!;
   const s = patternStats(p, l);
-  const title = `${state.projectName || "Maillemaker"} · ${p.ringSizes[0]} E4-1 (${p.rowMode}) · ${p.cols} × ${p.rows} · ${s.total.toLocaleString()} rings`;
+  const sizes = weaveOf(p) === "e41" ? p.ringSizes[0] : `${p.ringSizes[0]} + ${p.ringSizes[1]}`;
+  const title = `${state.projectName || "Maillemaker"} · ${sizes} ${WEAVE_SHORT[weaveOf(p)]}${isJapanese(p) ? " (beta)" : ""} (${p.rowMode}) · ${p.cols} × ${p.rows} · ${s.total.toLocaleString()} rings`;
   const [lenMain, lenSub] = lengthUnits();
   const sub = `Est. ${sizeRangeText(p, state.layouts!, lenMain)} (${sizeRangeText(p, state.layouts!, lenSub)}), depending on stretch\nRow 1 at top, left → right · Dashed ○ = gap`;
-  return drawChart(p, title, sub).toDataURL("image/png");
+  return drawChart(p, title, sub, undefined, isJapanese(p) ? 2 : 1).toDataURL("image/png"); // small-ring numbers need the extra resolution
+}
+
+/** The build chart drawn as 4-in-1 sets: numbered set centers, the rings through them, and joining rings. */
+export function setsChartPng(draft: DraftName = state.view): string {
+  const p = current(draft);
+  const plan = planSets(p);
+  const k = countSetRings(plan);
+  const title = `${state.projectName || "Maillemaker"} · 4-in-1 sets · ${p.ringSizes[0]} · ${p.cols} × ${p.rows} · ${k.sets.toLocaleString()} sets + ${k.joining.toLocaleString()} joining rings`;
+  const sub = "Row 1 at top, left → right · Shaded diamond = one set\nBold numbered ring = set center · Small dots between sets = joining rings";
+  return drawChart(p, title, sub, plan, 2).toDataURL("image/png"); // double resolution, for printing
 }
 
 /** Open a project. Everything that can fail runs first, so a bad file leaves the current design and autosave alone. */
 export async function loadProject(json: string, imageOptional = false): Promise<void> {
   const f = parseProjectFile(json);
-  findRingSize(f.pattern.ringSizes[0]);
+  if (!IS_BETA && f.pattern.weave && f.pattern.weave !== "e41") {
+    throw new Error(`this design uses ${WEAVE_NAMES[f.pattern.weave]}, which is still in beta. Open it on the beta page: ${betaUrl()}`);
+  }
+  for (const id of f.pattern.ringSizes) findRingSize(id);
   let placeImage: (() => void) | undefined;
   if (f.image) {
     try {
@@ -70,7 +87,7 @@ export async function loadProject(json: string, imageOptional = false): Promise<
       if (!imageOptional) throw err;
     }
   }
-  await ensureLayouts(f.pattern.ringSizes[0]);
+  await ensureLayouts(f.pattern as Pattern);
   state.ringsPerHour = typeof f.ringsPerHour === "number" && f.ringsPerHour > 0 ? f.ringsPerHour : undefined;
   const rphInput = document.getElementById("rph") as HTMLInputElement | null;
   if (rphInput) rphInput.value = state.ringsPerHour ? String(state.ringsPerHour) : "";
@@ -82,8 +99,8 @@ export async function loadProject(json: string, imageOptional = false): Promise<
   placeImage?.();
 }
 
-const AUTOSAVE_KEY = "maillemaker:autosave:v1";
-const UNSAVED_KEY = "maillemaker:unsaved:v1"; // set while the autosave holds work that was never downloaded
+const AUTOSAVE_KEY = channelKey("maillemaker:autosave:v1");
+const UNSAVED_KEY = channelKey("maillemaker:unsaved:v1"); // set while the autosave holds work that was never downloaded
 const TUTORIAL_KEY = "maillemaker:tour:seen:v2";
 let autosaveTimer = 0;
 
@@ -378,37 +395,87 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
   const newCols = $<HTMLInputElement>("new-cols");
   const newRows = $<HTMLInputElement>("new-rows");
   const newRingSize = $<HTMLSelectElement>("new-ring-size");
+  const newWeave = $<HTMLSelectElement>("new-weave");
+  const newSmallSize = $<HTMLSelectElement>("new-small-size");
+  const weaveChoice = () => newWeave.value as WeaveId;
   const newNameInput = $<HTMLInputElement>("new-project-name");
   const dirtyWarn = $("new-dirty-warn");
 
   /** The ring sizes on offer, named in the chosen units, plus the sheet's own size if it's a custom one. */
   const fillNewRingSizes = () => {
-    const keep = newRingSize.value;
-    const own = current("mine").ringSizes[0];
-    const sizes = isCustomRingSize(own) ? [...RING_SIZES, findRingSize(own)] : RING_SIZES;
-    newRingSize.replaceChildren(...sizes.map((s) => {
-      const o = document.createElement("option");
-      o.value = ringSizeId(s);
-      o.textContent = `${ringSizeLabel(s, getUnits())} (AR ${aspectRatio(s).toFixed(1)} · ${e41FitLabel(s)})`;
-      return o;
-    }));
-    if (keep && sizes.some((s) => ringSizeId(s) === keep)) newRingSize.value = keep;
+    const jp = weaveChoice() !== "e41";
+    const own = current("mine").ringSizes;
+    const sizes = [...RING_SIZES, ...own.filter(isCustomRingSize).map(findRingSize)];
+    const fill = (sel: HTMLSelectElement) => {
+      const keep = sel.value;
+      sel.replaceChildren(...sizes.map((s) => {
+        const o = document.createElement("option");
+        o.value = ringSizeId(s);
+        o.textContent = `${ringSizeLabel(s, getUnits())} (AR ${aspectRatio(s).toFixed(1)}${jp ? "" : ` · ${e41FitLabel(s)}`})`;
+        return o;
+      }));
+      if (keep && sizes.some((s) => ringSizeId(s) === keep)) sel.value = keep;
+    };
+    fill(newRingSize);
+    fill(newSmallSize);
+    $("new-ring-size-label").textContent = jp ? "Large rings" : "Ring size (all verified workable for E4-1)";
+    $("new-small-size-wrap").hidden = !jp;
   };
   fillNewRingSizes();
 
-  const sizeText = (cols: number, rows: number, layouts: E41Layout[]) =>
-    sizeRangeText({ cols, rows, rowMode: current("mine").rowMode, ringSizes: [newRingSize.value] } as Pattern, layouts, lengthUnits()[0]);
+  /** Switching weave picks ring sizes that suit it: a tried pair for Japanese weaves, the usual E4-1 size otherwise. */
+  newWeave.onchange = () => {
+    fillNewRingSizes();
+    if (weaveChoice() !== "e41") {
+      const ok = (id: string) => [...newRingSize.options].some((o) => o.value === id);
+      const fits = japaneseSizeProblem(weaveChoice(), findRingSize(newRingSize.value), findRingSize(newSmallSize.value)) === null;
+      if (!fits) {
+        const pair = JAPANESE_SIZE_PAIRS.find((x) => ok(x.large) && ok(x.small)) ?? JAPANESE_SIZE_PAIRS[0];
+        newRingSize.value = pair.large;
+        newSmallSize.value = pair.small;
+      }
+    } else if (aspectRatio(findRingSize(newRingSize.value)) > 6) {
+      newRingSize.value = '16 SWG 1/4"';
+    }
+    void showNewSizes();
+  };
+  newSmallSize.onchange = () => void showNewSizes();
+
+  const newSheetLike = (cols: number, rows: number): Pattern => ({
+    cols, rows, rowMode: current("mine").rowMode,
+    ringSizes: weaveChoice() === "e41" ? [newRingSize.value] : [newRingSize.value, newSmallSize.value],
+    weave: weaveChoice(),
+  } as Pattern);
+  const sizeText = (cols: number, rows: number, layouts: E41Layout[]) => sizeRangeText(newSheetLike(cols, rows), layouts, lengthUnits()[0]);
   const showNewSizes = async () => {
-    const ringSize = newRingSize.value;
-    const layouts = await getLayouts(findRingSize(ringSize));
+    const ringSize = newRingSize.value, weave = weaveChoice();
+    $("new-weave-beta-note").hidden = weave === "e41";
+    const warn = $("new-weave-warn");
+    const problem = weave === "e41" ? null : japaneseSizeProblem(weave, findRingSize(ringSize), findRingSize(newSmallSize.value));
+    warn.hidden = !problem;
+    warn.textContent = problem ?? "";
+    const layouts = weave === "e41"
+      ? await getLayouts(findRingSize(ringSize))
+      : japaneseLayouts(weave, findRingSize(ringSize), findRingSize(newSmallSize.value));
     if (newRingSize.value !== ringSize) return; // picked another size while this one was solving
+    // Japanese sheets are counted in large rings; the small rings come on top
+    const unit = weave === "e41" ? "rings" : "large rings";
+    $("new-size-label").textContent = `Sheet size, in ${unit}`;
+    $("new-cols-label").textContent = `Columns (${unit} across)`;
+    $("new-rows-label").textContent = `Rows (${unit} down)`;
     modalNew.querySelectorAll<HTMLButtonElement>("[data-tpl-cols]").forEach((btn) => {
+      btn.querySelector("strong")!.textContent = `${btn.dataset.tplCols} × ${btn.dataset.tplRows} ${unit}`;
       btn.querySelector("[data-tpl-size]")!.textContent = sizeText(Number(btn.dataset.tplCols), Number(btn.dataset.tplRows), layouts);
     });
     const cols = Number(newCols.value), rows = Number(newRows.value);
     $("new-size-note").textContent = cols >= 2 && rows >= 2
-      ? `Finished size: ${sizeText(cols, rows, layouts)}, from squeezed tight to fully stretched. ${(cols * rows).toLocaleString()} rings.`
+      ? `Finished size: ${sizeText(cols, rows, layouts)}, from squeezed tight to fully stretched. ${ringCountText(cols, rows)}.`
       : "";
+  };
+  const ringCountText = (cols: number, rows: number) => {
+    if (weaveChoice() === "e41") return `${(cols * rows).toLocaleString()} rings`;
+    const g = sizeGroups(newPattern({ cols, rows, rowMode: current("mine").rowMode, ringSize: newRingSize.value, weave: weaveChoice(), smallRingSize: newSmallSize.value }));
+    return `${g[0].total.toLocaleString()} large + ${g[1].total.toLocaleString()} small rings`;
   };
   newRingSize.onchange = showNewSizes;
   newCols.oninput = showNewSizes;
@@ -426,8 +493,11 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
     newCols.value = String(p.cols);
     newRows.value = String(p.rows);
     newNameInput.value = "Untitled Inlay";
+    $("new-weave-wrap").hidden = !IS_BETA; // Japanese weaves are only on the beta page for now
+    newWeave.value = IS_BETA ? p.weave ?? "e41" : "e41";
     fillNewRingSizes();
     newRingSize.value = tryFindRingSize(p.ringSizes[0]) ? p.ringSizes[0] : '16 SWG 1/4"';
+    newSmallSize.value = p.ringSizes[1] && tryFindRingSize(p.ringSizes[1]) ? p.ringSizes[1] : JAPANESE_SIZE_PAIRS[0].small;
     dirtyWarn.hidden = !isDirty();
     if (!modalNew.open) modalNew.showModal();
     void showNewSizes();
@@ -465,12 +535,16 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
         ringSize,
         palette: STARTER_PALETTE,
         relax: 0.5,
+        weave: weaveChoice(),
+        smallRingSize: newSmallSize.value,
       }),
       name,
       [],
     );
     modalNew.close();
-    setStatus(`Created ${cols}×${rows} ${ringSize} sheet`);
+    setStatus(weaveChoice() === "e41"
+      ? `Created ${cols}×${rows} ${ringSize} sheet`
+      : `Created ${cols}×${rows} ${WEAVE_SHORT[weaveChoice()]} sheet: ${ringSize} large, ${newSmallSize.value} small rings`);
   };
 
   // Save & Open (with unsaved-changes guard on Open)
@@ -532,6 +606,11 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
     trackEvent("export/chart-png", "Export Printable Build Chart");
     setStatus(`Exported ${fileSlug()}-chart.png`);
   };
+  const exportSets = () => {
+    download(`${fileSlug()}-sets-chart.png`, setsChartPng());
+    trackEvent("export/sets-chart-png", "Export 4-in-1 Sets Chart");
+    setStatus(`Exported ${fileSlug()}-sets-chart.png`);
+  };
   const exportRows = () => {
     const l = layout();
     if (!l) return;
@@ -548,12 +627,14 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
   $("btn-export-png").onclick = exportPng;
   $("btn-export-chart").onclick = exportChart;
   $("btn-export-rows").onclick = exportRows;
+  $("btn-sets-chart").onclick = exportSets;
 
   const modalExport = $<HTMLDialogElement>("modal-export");
   $("btn-open-export").onclick = () => modalExport.showModal();
   $("modal-btn-png").onclick = () => { exportPng(); modalExport.close(); };
   $("modal-btn-chart").onclick = () => { exportChart(); modalExport.close(); };
   $("modal-btn-rows").onclick = () => { exportRows(); modalExport.close(); };
+  $("modal-btn-sets").onclick = () => { exportSets(); modalExport.close(); };
   $("modal-btn-json").onclick = () => { saveProjectFile(); modalExport.close(); };
   document.getElementById("link-kofi-footer")?.addEventListener("click", () => trackEvent("support/kofi-footer", "Ko-fi Footer"));
   document.getElementById("link-kofi-export")?.addEventListener("click", () => trackEvent("support/kofi-export", "Ko-fi Export"));

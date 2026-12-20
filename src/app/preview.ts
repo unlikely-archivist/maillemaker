@@ -2,14 +2,16 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { e41Ring, type E41Layout } from "../core/e41-solver.ts";
-import { EMPTY, rowLength, type Pattern } from "../core/pattern.ts";
-import type { RingSize } from "../core/ring-sizes.ts";
+import { forEachJoin, isJapanese, joinEndsPresent, joinTarget, smallColor, smallRingPlacement, smallSizeId, smallsPerSlot } from "../core/japanese.ts";
+import { EMPTY, rowLength, type Pattern, type RingRef } from "../core/pattern.ts";
+import { findRingSize, type RingSize } from "../core/ring-sizes.ts";
 import type { BackdropMode, ViewMode } from "./state.ts";
 
-export interface RingHit {
-  row: number;
-  col: number;
-}
+/** A ring under the pointer: a large/E4-1 ring, or with `small` set a Japanese small ring. */
+export type RingHit = RingRef;
+
+/** Which rings a click can land on in a Japanese weave. */
+export type PickTarget = "any" | "large" | "small";
 
 const BACKDROPS: Record<BackdropMode, string> = {
   dark: "#000000",
@@ -22,6 +24,10 @@ export class Preview {
   private scene = new THREE.Scene();
   private camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 100);
   private mesh?: THREE.InstancedMesh;
+  private smallMesh?: THREE.InstancedMesh;
+  private smallOfInstance: { r: number; c: number; k: number }[] = [];
+  private smallPlaceOfInstance: { pos: THREE.Vector3; q: THREE.Quaternion; center: THREE.Vector2 }[] = [];
+  private smallSize?: RingSize;
   private slotOfInstance: number[] = [];
   private placeOfInstance: { pos: THREE.Vector3; q: THREE.Quaternion }[] = [];
   private instanceOfSlot = new Map<number, number>();
@@ -111,7 +117,8 @@ export class Preview {
   setPattern(p: Pattern, layout: E41Layout, size: RingSize, fit = false): void {
     const shapeChanged =
       !this.pattern || !this.size || this.size !== size || this.layout !== layout ||
-      this.pattern.cols !== p.cols || this.pattern.rows !== p.rows || this.pattern.rowMode !== p.rowMode;
+      this.pattern.cols !== p.cols || this.pattern.rows !== p.rows || this.pattern.rowMode !== p.rowMode ||
+      (this.pattern.weave ?? "e41") !== (p.weave ?? "e41") || smallSizeId(this.pattern) !== smallSizeId(p);
     this.pattern = p;
     if (shapeChanged) {
       this.layout = layout;
@@ -133,8 +140,10 @@ export class Preview {
     }
     const bigR = (size.idMm + size.wireMm) / 2;
     const is2d = this.viewMode === "2d";
+    const jp = isJapanese(p);
+    // Japanese charts shrink the large-ring dots so the small rings between them show
     const geom = is2d
-      ? new THREE.CircleGeometry(Math.min(layout.sx, layout.sy) * 0.44, 24)
+      ? new THREE.CircleGeometry(Math.min(layout.sx, layout.sy) * (jp ? 0.32 : 0.44), 24)
       : new THREE.TorusGeometry(bigR, size.wireMm / 2, 10, 32);
 
     this.slotOfInstance = [];
@@ -165,7 +174,57 @@ export class Preview {
     mesh.instanceMatrix.needsUpdate = true;
     this.mesh = mesh;
     this.scene.add(mesh);
+    this.buildSmallRings();
     this.buildGuides();
+  }
+
+  /** Japanese weaves: one instance per small ring, standing across its join (3D) or a short bar across it (2D chart). */
+  private buildSmallRings(): void {
+    const p = this.pattern!, layout = this.layout!;
+    if (this.smallMesh) {
+      this.scene.remove(this.smallMesh);
+      this.smallMesh.geometry.dispose();
+      this.smallMesh.dispose();
+      this.smallMesh = undefined;
+    }
+    this.smallOfInstance = [];
+    this.smallPlaceOfInstance = [];
+    if (!isJapanese(p)) return;
+    const small = (this.smallSize = findRingSize(smallSizeId(p)));
+    const is2d = this.viewMode === "2d";
+    const doubled = smallsPerSlot(p) === 6;
+    const geom = is2d
+      ? new THREE.PlaneGeometry(layout.sx * 0.3, layout.sx * (doubled ? 0.085 : 0.13))
+      : new THREE.TorusGeometry((small.idMm + small.wireMm) / 2, small.wireMm / 2, 8, 24);
+    forEachJoin(p, (r, c, k) => this.smallOfInstance.push({ r, c, k }));
+    const mesh = new THREE.InstancedMesh(geom, is2d ? this.material2d : this.material3d, Math.max(1, this.smallOfInstance.length));
+    mesh.count = this.smallOfInstance.length;
+    const m = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), zAxis = new THREE.Vector3(0, 0, 1), xAxis = new THREE.Vector3(1, 0, 0);
+    this.smallOfInstance.forEach(({ r, c, k }, i) => {
+      const { center, normal, dir } = smallRingPlacement(p, r, c, k, layout, small);
+      const q = new THREE.Quaternion();
+      let pos: THREE.Vector3;
+      if (is2d) {
+        // a bar along the join, the pair side by side across it
+        // the pair sits close together across the join, so both bars fit in the gap between the large-ring dots
+        const side = doubled ? (k % 2 === 0 ? 1 : -1) : 0;
+        const px = -dir[1], py = dir[0];
+        const [tr, tc] = joinTarget(r, c, Math.floor(k / (doubled ? 2 : 1)));
+        const mx = (c + tc) * layout.sx / 2 + ((r % 2) + (tr % 2)) * layout.sx / 4 + px * side * layout.sx * 0.05;
+        const my = (r + tr) * layout.sy / 2 + py * side * layout.sx * 0.05;
+        pos = new THREE.Vector3(mx, -my, 1);
+        q.setFromUnitVectors(xAxis, new THREE.Vector3(dir[0], -dir[1], 0).normalize());
+      } else {
+        pos = new THREE.Vector3(center[0], -center[1], center[2]);
+        q.setFromUnitVectors(zAxis, new THREE.Vector3(normal[0], -normal[1], normal[2]).normalize());
+      }
+      this.smallPlaceOfInstance[i] = { pos, q, center: new THREE.Vector2(pos.x, pos.y) };
+      mesh.setMatrixAt(i, m.compose(pos, q, one));
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.renderOrder = 2;
+    this.smallMesh = mesh;
+    this.scene.add(mesh);
   }
 
   /** Show or hide the grid (every 5 rings), center lines and quarter lines. */
@@ -261,14 +320,51 @@ export class Preview {
     const mat = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85, depthTest: false, toneMapped: false });
     this.hoverGroup = new THREE.Group();
     for (const h of hits) {
-      const { center } = e41Ring(h.row, h.col, l);
       const loop = new THREE.LineLoop(geom, mat);
+      if (h.small !== undefined) {
+        const at = this.smallCenter(h);
+        if (!at) continue;
+        loop.scale.setScalar(0.34);
+        loop.position.set(at.x, at.y, 28);
+        loop.renderOrder = 25;
+        this.hoverGroup.add(loop);
+        continue;
+      }
+      const { center } = e41Ring(h.row, h.col, l);
       loop.position.set(center[0], -center[1], 28);
       loop.renderOrder = 25;
       this.hoverGroup.add(loop);
     }
     this.scene.add(this.hoverGroup);
     this.dirty = true;
+  }
+
+  /** Where a small ring shows on screen, in world mm (y up). */
+  private smallCenter(h: RingHit): THREE.Vector2 | null {
+    const i = this.smallOfInstance.findIndex((s) => s.r === h.row && s.c === h.col && s.k === h.small);
+    return i < 0 ? null : this.smallPlaceOfInstance[i].center;
+  }
+
+  private updateSmallColors(cache: THREE.Color[], dimColor: THREE.Color, hideGaps = false): void {
+    const p = this.pattern, mesh = this.smallMesh;
+    if (!p || !mesh) return;
+    const color = new THREE.Color();
+    const m = new THREE.Matrix4(), full = new THREE.Vector3(1, 1, 1), small = new THREE.Vector3(0.2, 0.2, 0.2), zero = new THREE.Vector3(0, 0, 0);
+    const hl = this.highlightedRow;
+    this.smallOfInstance.forEach(({ r, c, k }, i) => {
+      const at = this.smallPlaceOfInstance[i];
+      const ends = joinEndsPresent(p, r, c, k);
+      const idx = smallColor(p, r, c, k);
+      // a join whose large rings are gone isn't there at all; a small ring left out of a join shows as a pinpoint
+      const scale = !ends ? zero : idx === EMPTY ? (hideGaps ? zero : small) : full;
+      if (idx === EMPTY) color.set(this.backdrop === "light" ? "#aaaaaa" : "#262626");
+      else color.copy(cache[idx] ?? color.set("#f0f"));
+      if (hl !== null && r !== hl) color.lerp(dimColor, 0.62);
+      mesh.setColorAt(i, color);
+      mesh.setMatrixAt(i, m.compose(at.pos, at.q, scale));
+    });
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.instanceMatrix.needsUpdate = true;
   }
 
   updateColors(): void {
@@ -296,6 +392,7 @@ export class Preview {
     });
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.instanceMatrix.needsUpdate = true;
+    this.updateSmallColors(cache, dimColor);
     this.dirty = true;
   }
 
@@ -392,11 +489,28 @@ export class Preview {
     return { x: ((v.x + 1) / 2) * width, y: ((1 - v.y) / 2) * height };
   }
 
-  /** Nearest existing ring to the screen point, if the point is over a ring. */
-  pick(clientX: number, clientY: number): RingHit | null {
+  /**
+   * Nearest existing ring to the screen point, if the point is over a ring. In Japanese weaves a point near a join
+   * picks its small ring (the nearer of a doubled pair), unless `target` limits picking to one kind of ring.
+   */
+  pick(clientX: number, clientY: number, target: PickTarget = "any"): RingHit | null {
     const p = this.pattern, l = this.layout, s = this.size;
     if (!p || !l || !s) return null;
     const w = this.toWorld(clientX, clientY);
+    if (isJapanese(p) && target !== "large" && this.smallOfInstance.length) {
+      let best = -1, bestD = Infinity;
+      this.smallOfInstance.forEach((_, i) => {
+        const d = this.smallPlaceOfInstance[i].center.distanceTo(w);
+        if (d < bestD) { bestD = d; best = i; }
+      });
+      // a join is "near" inside the gap between two large rings; elsewhere the large ring wins
+      const reach = target === "small" ? l.sx * 0.6 : l.sx * 0.17;
+      if (best >= 0 && bestD <= reach) {
+        const { r, c, k } = this.smallOfInstance[best];
+        return { row: r, col: c, small: k };
+      }
+      if (target === "small") return null;
+    }
     const x = w.x, y = -w.y;
     const r0 = Math.round(y / l.sy);
     let best: RingHit | null = null, bestD = Infinity;
@@ -440,6 +554,7 @@ export class Preview {
         }
       });
       mesh.instanceMatrix.needsUpdate = true;
+      this.updateSmallColors(p.palette.map((c) => new THREE.Color(c.hex)), new THREE.Color(BACKDROPS[this.backdrop]), true);
     }
     if (transparent) {
       this.scene.background = null;

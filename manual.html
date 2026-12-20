@@ -28,6 +28,7 @@
           <li><a href="#start">Quick start</a></li>
           <li><a href="#screen">The screen</a></li>
           <li><a href="#sheet">Set up your sheet</a></li>
+          <li><a href="#japanese">Japanese weaves (beta)</a></li>
           <li><a href="#colors">Pick your colors</a></li>
           <li><a href="#design">Design it</a></li>
           <li><a href="#shape">Cut a shape</a></li>
@@ -44,7 +45,7 @@
 
       <main class="man-body">
         <h1>How to use Maillemaker</h1>
-        <p class="man-lede">Maillemaker plans European 4-in-1 inlays: you design the sheet ring by ring, and it works out the size, the ring counts, the order and the weaving steps. It doesn't teach the weave itself, so learn to make a plain European 4-in-1 patch first.</p>
+        <p class="man-lede">Maillemaker plans European 4-in-1 inlays: you design the sheet ring by ring, and it works out the size, the ring counts, the order and the weaving steps. It doesn't teach the weave itself, so learn to make a plain European 4-in-1 patch first. Japanese 12-in-2 and 6-in-1 are in beta on a separate page: see <a href="#japanese">Japanese weaves (beta)</a>.</p>
 
         <section id="demo">
           <h2>Watch the demo</h2>
@@ -125,6 +126,38 @@
           <p>European 4-in-1 stretches, so a sheet has a range of sizes instead of one. The two sliders show how it looks pulled wide or narrow, and compact or hanging. They change the picture on screen, not the ring count. <b>Materials</b> always lists the full size range.</p>
         </section>
 
+        <section id="japanese">
+          <h2>Japanese weaves <span class="beta-tag">Beta</span></h2>
+          <p class="man-tip">Japanese 12-in-2 and 6-in-1 are still being checked, so they live on a separate page: open <a href="beta.html">the beta page</a>. It works like the main app, with a <b>Weave</b> choice added to the <b>New</b> window. It hasn't been checked against real weaving yet, so weave a small test patch with your rings before you order for a big piece. Designs you make there are saved separately from the main app, and Japanese design files only open there. If something looks wrong, please <a href="https://erynmontgomery.com/?about=maillemaker#contact">send feedback</a>.</p>
+          <figure>
+            <img src="/docs/japanese-12-2.png" width="1600" height="1000" loading="lazy" alt="A Japanese 12-in-2 sheet: flat large rings on a hexagonal grid joined by pairs of small rings, with a red rose painted on both large and small rings" />
+          </figure>
+          <p>In Japanese weaves, large rings lie flat and small rings join each large ring to its neighbors. The large rings sit on a hexagonal grid, so each one touches six others: one on each side, two above and two below.</p>
+          <dl class="man-defs">
+            <dt>Japanese 12-in-2</dt><dd>Two small rings join each pair of neighbors, so each large ring holds 12 small rings. Dense and sturdy.</dd>
+            <dt>Japanese 6-in-1</dt><dd>One small ring per join, 6 per large ring. Lighter and more open.</dd>
+          </dl>
+          <p>On the beta page, choose the weave in the <b>New</b> window, then pick <b>Large rings</b> and <b>Small rings</b>. If your current rings don't suit the weave, the app fills in a pair that does, using the same wire for both, with the large ring about twice as wide inside as the small one. If the rings are too tight, the app says so: with the same wire for both, the small rings need an aspect ratio of about 2.6 for 12-in-2 (2.0 for 6-in-1), and the large rings about 5.2 (2.9). The ring sizes can be changed later in the <b>Sheet</b> tab; the weave can't. To use your own rings, pick <b>Custom size (mm)…</b> in either list in the Sheet tab and enter the wire and diameter. The app checks the pair works for the weave before you use it.</p>
+          <p>A Japanese sheet's size is counted in large rings, so a 20 × 20 sheet has 400 large rings and the small rings on top.</p>
+
+          <h3>Colors for two ring sizes</h3>
+          <p>With <b>Only colors sold in both ring sizes</b> ticked, <b>Known ring colors</b> shows colors you can buy in your large and your small size. Untick it to see the rest: a swatch marked <b>large only</b> or <b>small only</b> is sold in just one of your sizes. <b>Swap</b>, a custom shade and <b>Only use ring colors sold in my ring size</b> in picture import all go by both sizes too.</p>
+
+          <h3>Paint large and small rings</h3>
+          <p>Every ring can be its own color, the small rings included. Click inside a large ring to paint it, or click the gap between two large rings to paint the small ring there. In 12-in-2, the two small rings of a join sit side by side: click the side you want. The <b>Paint</b> menu above the sheet limits what the brush touches:</p>
+          <dl class="man-defs">
+            <dt>Ring under brush</dt><dd>Whatever ring you click, large or small.</dd>
+            <dt>Large rings only</dt><dd>Skips the small rings, so you can paint large rings without hitting the joins.</dd>
+            <dt>Small rings only</dt><dd>Only small rings, picking the nearest one to your pointer.</dd>
+            <dt>Large + their small rings</dt><dd>Each large ring you paint takes all the small rings hanging on it, which is quickest for solid areas.</dd>
+          </dl>
+          <p>On a small ring, brush <b>Size</b> 2 paints both rings of a doubled join and size 3 adds every small ring touching the same large rings. <b>Fill</b> on a small ring fills the connected small rings of that color. <b>Gap</b> on a small ring leaves just that ring out; on a large ring it takes the small rings hanging from it too, and painting the large ring back brings them back with their colors.</p>
+          <p>The 2D view draws large rings as dots and small rings as short bars across each join. The printable chart does the same, with the color number on every ring, small ones included. A hexagonal grid can't be turned by 90°, so <b>Rot</b> is off for Japanese sheets. Use <b>Flip</b> instead.</p>
+
+          <h3>Counts, shopping and weaving</h3>
+          <p><b>Materials</b> lists large and small rings separately, since they're separate purchases, and the weight covers both. <b>Shopping</b> lists each color once per ring size, marked <b>large</b> or <b>small</b>, and you can pick a different shop for each. In the <b>Weave</b> tab, each row lists its large rings, then the small rings that join them across, then the small rings to hang on for the next row. <a href="#sets">4-in-1 sets</a> and the inlay generator are for European 4-in-1 only, so they're hidden on Japanese sheets.</p>
+        </section>
+
         <section id="colors">
           <h2>Pick your colors</h2>
           <figure class="man-side">
@@ -172,7 +205,7 @@
           <dl class="man-defs">
             <dt>Mirror menu</dt><dd>Repeats what you paint on the other side as you go. <b>Quadrants</b> paints all four corners at once. It doesn't change rings you've already painted.</dd>
             <dt>Flip</dt><dd>Turns the whole design over, left to right or top to bottom.</dd>
-            <dt>Rot</dt><dd>Turns the artwork 90° while the weave stays horizontal. The proportions will look different, because rings aren't spaced the same across and down.</dd>
+            <dt>Rot</dt><dd>Turns the artwork 90° while the weave stays horizontal. The proportions will look different, because rings aren't spaced the same across and down. Not available for Japanese weaves.</dd>
           </dl>
 
           <h3>Change the view</h3>
@@ -252,6 +285,18 @@
             <dt>Est. cost</dt><dd>Whole packs from the shops chosen in Shopping, before shipping and tax.</dd>
           </dl>
           <p><b>Spare</b> adds 5% or 10% to every color, to cover rings you drop, scratch or bend. It carries through to the shopping list and the build list.</p>
+
+          <h3 id="sets" style="clear: both;">4-in-1 sets</h3>
+          <p>A set is one center ring with 4 rings through it. Making sets first, then joining them, can make prep and weaving easier. <b>4-in-1 sets</b>, under the ring breakdown, splits your design into sets for you:</p>
+          <dl class="man-defs">
+            <dt>Sets</dt><dd>Grouped by color and numbered, the most common first. "Black center + 3 Silver, 1 Red" means a black ring with 3 silver rings and 1 red ring through it. The order of the 4 doesn't matter: the chart shows where each one goes.</dd>
+            <dt>Edge sets</dt><dd>Along the edges and cut-outs, some sets have only 2 or 3 rings through the center.</dd>
+            <dt>Joining rings</dt><dd>Single rings that tie the sets together. Lay out the sets, then close each joining ring through the 4 rings around it. Those 4 come from 2 or 4 neighboring sets.</dd>
+          </dl>
+          <p>Sets can't overlap, because each ring can only belong to one set. That's why more than a third of the rings are joining rings. Click <b>Sets chart</b> for a printable chart. Each set is a shaded diamond with its number on the center ring, and the joining rings are small dots between them. The build list includes the sets too.</p>
+          <figure>
+            <img src="/docs/sets-chart.png" width="1080" height="1660" loading="lazy" alt="A sets chart: each set is a shaded diamond around a bold numbered center ring, with small joining-ring dots between the sets and a numbered list of sets by color below" />
+          </figure>
         </section>
 
         <section id="shopping">
@@ -306,7 +351,8 @@
               <tbody>
                 <tr><th>3D ring preview</th><td>Showing people the design. It captures your current view, so click <b>Fit</b> first. The background can be transparent.</td></tr>
                 <tr><th>Printable chart</th><td>Weaving from paper. Every ring has its color number, gaps are dashed circles, and a legend gives the counts.</td></tr>
-                <tr><th>Build list</th><td>A text file with materials and every row written out.</td></tr>
+                <tr><th>Sets chart</th><td>Making 4-in-1 sets ahead of time. Each set's number is on its center ring, with a list of every set by color. See <a href="#sets">4-in-1 sets</a>.</td></tr>
+                <tr><th>Build list</th><td>A text file with materials, the 4-in-1 sets and every row written out.</td></tr>
                 <tr><th>Project file</th><td>Opening the design again. This is the same file as Save.</td></tr>
               </tbody>
             </table>
@@ -379,6 +425,8 @@
           <h2>Words to know</h2>
           <dl class="man-defs">
             <dt>European 4-in-1</dt><dd>A weave where each ring passes through four others, two in the row above and two in the row below.</dd>
+            <dt>Japanese 12-in-2 and 6-in-1</dt><dd>Weaves where flat large rings are joined by small rings, two per join (12-in-2) or one (6-in-1).</dd>
+            <dt>Join</dt><dd>In a Japanese weave, the small ring or pair of small rings linking two neighboring large rings.</dd>
             <dt>Inlay</dt><dd>A picture or pattern made by using different colored rings within one sheet.</dd>
             <dt>Gauge</dt><dd>Wire thickness. A higher number means thinner wire.</dd>
             <dt>SWG and AWG</dt><dd>Two gauge systems, British and American. The same number is not the same wire.</dd>

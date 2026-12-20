@@ -119,7 +119,7 @@
             </label>
             <label class="checkbox-field" style="margin-bottom:6px;">
               <input type="checkbox" id="catalog-only-stocked" checked />
-              <span>Only colors sold in this ring size</span>
+              <span id="catalog-only-stocked-label">Only colors sold in this ring size</span>
             </label>
             <p class="hint" id="catalog-metal-note" style="margin:0 0 6px;"></p>
           </div>
@@ -133,6 +133,7 @@
           <div id="image-section"></div>
           <details class="card-details" id="inlay-details">
             <summary>Auto-generate inlay (local solver)</summary>
+            <p class="hint" id="inlay-japanese-note" hidden>The generator only makes European 4-in-1 designs. For a Japanese sheet, open your picture above and use <b>Crop, Pixelate &amp; Convert</b>: it colors the large and small rings.</p>
             <form id="inlay-form" class="stack-sm">
               <label class="field">Artwork <input type="file" id="inlay-image" accept="image/png,image/jpeg,image/webp" required /></label>
               <label class="field">Rings
@@ -164,11 +165,16 @@
             <button type="button" class="seg" data-units="imperial">Inches</button>
             <button type="button" class="seg" data-units="metric">Metric</button>
           </div>
-          <label class="field spaced-sm">Ring size (workable E4-1 sizes)
+          <p class="weave-badge spaced-sm" id="weave-name" hidden></p>
+          <label class="field spaced-sm"><span id="ring-size-label">Ring size (workable E4-1 sizes)</span>
             <select id="ring-size"></select>
           </label>
+          <label class="field spaced-sm" id="small-size-wrap" hidden>Small rings
+            <select id="small-ring-size"></select>
+          </label>
+          <p class="hint warn-text" id="small-size-warn" hidden></p>
           <div id="custom-ring" class="custom-ring" hidden>
-            <p class="hint" style="margin:0 0 6px;">Enter your rings' measurements in mm. Calipers work best: measure a few rings and average them.</p>
+            <p class="hint" id="custom-ring-intro" style="margin:0 0 6px;">Enter your rings' measurements in mm. Calipers work best: measure a few rings and average them.</p>
             <label class="field">Wire thickness (mm)
               <input id="custom-wire" type="number" min="0.4" max="4" step="0.01" inputmode="decimal" />
             </label>
@@ -191,6 +197,7 @@
           </div>
           <div class="ring-spec-chips" id="ring-info"></div>
           <div id="ring-color-avail" class="avail-note" hidden></div>
+          <div id="small-color-avail" class="avail-note" hidden></div>
           <label class="field spaced-sm">Default sheet metal (for weight &amp; estimates)
             <select id="default-metal"></select>
           </label>
@@ -369,6 +376,15 @@
 
             <span class="sep hide-phone"></span>
 
+            <label class="mirror-select" id="paint-target-wrap" title="Which rings the brush paints in a Japanese weave" hidden>
+              <select id="paint-target" aria-label="Rings to paint">
+                <option value="any">Paint: Ring under brush</option>
+                <option value="large">Large rings only</option>
+                <option value="small">Small rings only</option>
+                <option value="both">Large + their small rings</option>
+              </select>
+            </label>
+
             <label class="mirror-select" title="Mirror strokes symmetrically">
               <select id="mirror-mode" aria-label="Mirror mode">
                 <option value="off">Mirror: Off</option>
@@ -472,6 +488,15 @@
           </div>
           <table class="counts" id="counts"></table>
 
+          <div id="sets-section">
+          <div class="section-head spaced">
+            <h3>4-in-1 sets</h3>
+            <button type="button" id="btn-sets-chart" class="subtle-btn small" title="Download the sets chart">Sets chart</button>
+          </div>
+          <p class="hint" id="sets-summary"></p>
+          <table class="counts sets-table" id="sets-table"></table>
+          </div>
+
           <label class="field spaced">Weaving speed (rings / hour)
             <input id="rph" type="number" min="1" placeholder="e.g. 250" />
           </label>
@@ -535,11 +560,25 @@
           <input id="new-project-name" type="text" value="Untitled Inlay" maxlength="80" />
         </label>
 
-        <label class="field">Ring size (all verified workable for E4-1)
+        <label class="field" id="new-weave-wrap" hidden>Weave <span class="beta-tag">Beta</span>
+          <select id="new-weave">
+            <option value="e41">European 4-in-1</option>
+            <option value="jpn12-2">Japanese 12-in-2 (large + doubled small rings)</option>
+            <option value="jpn6-1">Japanese 6-in-1 (large + small rings)</option>
+          </select>
+        </label>
+
+        <label class="field"><span id="new-ring-size-label">Ring size (all verified workable for E4-1)</span>
           <select id="new-ring-size"></select>
         </label>
 
-        <div class="micro-label spaced-sm">Sheet size, in rings</div>
+        <label class="field" id="new-small-size-wrap" hidden>Small rings
+          <select id="new-small-size"></select>
+        </label>
+        <p class="hint" id="new-weave-beta-note" hidden>Japanese weaves are in beta. Ring fit, counts and sizes haven't been checked against real weaving yet, so weave a small test patch with your rings before you order for a big piece.</p>
+        <p class="hint warn-text" id="new-weave-warn" hidden></p>
+
+        <div class="micro-label spaced-sm" id="new-size-label">Sheet size, in rings</div>
         <div class="template-grid">
           <button type="button" class="template-card" data-tpl-cols="20" data-tpl-rows="20"><strong>20 × 20 rings</strong><span data-tpl-size></span></button>
           <button type="button" class="template-card" data-tpl-cols="32" data-tpl-rows="32"><strong>32 × 32 rings</strong><span data-tpl-size></span></button>
@@ -548,8 +587,8 @@
         </div>
 
         <div class="row2 spaced-sm">
-          <label class="field">Columns (rings across)<input id="new-cols" type="number" min="2" max="200" value="20" required /></label>
-          <label class="field">Rows (rings down)<input id="new-rows" type="number" min="2" max="200" value="20" required /></label>
+          <label class="field"><span id="new-cols-label">Columns (rings across)</span><input id="new-cols" type="number" min="2" max="200" value="20" required /></label>
+          <label class="field"><span id="new-rows-label">Rows (rings down)</span><input id="new-rows" type="number" min="2" max="200" value="20" required /></label>
         </div>
 
         <p class="hint" id="new-size-note"></p>
@@ -753,6 +792,10 @@
           <button type="button" id="modal-btn-chart" class="export-card">
             <strong>Printable Build Chart (.png)</strong>
             <span>Numbered colorblind-friendly grid, gap symbols &amp; legend</span>
+          </button>
+          <button type="button" id="modal-btn-sets" class="export-card" data-e41-only>
+            <strong>4-in-1 Sets Chart (.png)</strong>
+            <span>Numbered sets (a center ring + 4) to make ahead, and the joining rings between them</span>
           </button>
           <button type="button" id="modal-btn-rows" class="export-card">
             <strong>Fabrication Build List (.txt)</strong>

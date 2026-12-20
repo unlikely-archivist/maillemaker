@@ -1,5 +1,6 @@
 // Weave tab: the row checklist, and the bar that steps through one row at a time.
-import { rowChart } from "../core/counts.ts";
+import { rowChart, rowJoins, type RowRun } from "../core/counts.ts";
+import { isJapanese } from "../core/japanese.ts";
 import { EMPTY } from "../core/pattern.ts";
 import { $, el } from "./dom.ts";
 import type { Preview } from "./preview.ts";
@@ -37,12 +38,30 @@ function renderBuildModeBar(p: ReturnType<typeof current>, rows: ReturnType<type
 
   const runsEl = $("build-bar-runs");
   runsEl.replaceChildren();
-  for (const run of rows[r]) {
-    const dot = el("span", { className: "dot" + (run.color === EMPTY ? " is-gap" : "") });
-    if (run.color !== EMPTY) dot.style.background = p.palette[run.color]?.hex ?? "#f0f";
-    const label = run.color === EMPTY ? "gap" : p.palette[run.color]?.name ?? String(run.color);
-    runsEl.append(el("span", { className: "build-run-pill" }, dot, `${run.length} ${label}`));
+  runsEl.append(...runChips(p, rows[r], "build-run-pill"));
+  if (isJapanese(p)) {
+    for (const line of joinLines(p, r, "build-run-pill")) runsEl.append(line);
   }
+}
+
+/** Color chips for runs of rings; small rings get a bar-shaped dot. */
+function runChips(p: ReturnType<typeof current>, runs: RowRun[], className: string, small = false): HTMLElement[] {
+  return runs.map((run) => {
+    const dot = el("span", { className: "dot" + (run.color === EMPTY ? " is-gap" : "") + (small ? " small-dot" : "") });
+    if (run.color !== EMPTY) dot.style.background = p.palette[run.color]?.hex ?? "#f0f";
+    const label = run.color === EMPTY ? (small ? "left out" : "gap") : p.palette[run.color]?.name ?? String(run.color);
+    return el("span", { className }, dot, `${run.length} ${label}`);
+  });
+}
+
+/** Japanese weaves: the small rings that go with row r, as labeled lines of chips. */
+function joinLines(p: ReturnType<typeof current>, r: number, className: string): HTMLElement[] {
+  if (!isJapanese(p)) return [];
+  const { side, down } = rowJoins(p, r);
+  const out: HTMLElement[] = [];
+  if (side.length) out.push(el("div", { className: "join-line" }, el("span", { className: "join-label", textContent: "small, across:" }), ...runChips(p, side, className, true)));
+  if (down.length) out.push(el("div", { className: "join-line" }, el("span", { className: "join-label", textContent: `small, for row ${r + 2}:` }), ...runChips(p, down, className, true)));
+  return out;
 }
 
 export function renderWeaveGuide(p: ReturnType<typeof current>): void {
@@ -77,13 +96,7 @@ export function renderWeaveGuide(p: ReturnType<typeof current>): void {
       renderWeaveGuide(current());
     };
     const num = el("span", { className: "weave-row-num", textContent: `R${r + 1}` });
-    const runsBox = el("div", { className: "weave-runs" });
-    for (const run of runs) {
-      const dot = el("span", { className: "dot" + (run.color === EMPTY ? " is-gap" : "") });
-      if (run.color !== EMPTY) dot.style.background = p.palette[run.color]?.hex ?? "#f0f";
-      const label = run.color === EMPTY ? "gap" : p.palette[run.color]?.name ?? String(run.color);
-      runsBox.append(el("span", { className: "run-chip" }, dot, `${run.length} ${label}`));
-    }
+    const runsBox = el("div", { className: "weave-runs" }, ...runChips(p, runs, "run-chip"), ...joinLines(p, r, "run-chip"));
     item.onclick = () => {
       const next = state.highlightedRow === r ? null : r;
       setActiveBuildRow(next);

@@ -11,7 +11,7 @@ export interface E41Layout {
 
 const SAMPLES = 96;
 
-function circlePoints(center: Vec3, normal: Vec3, radius: number): Float64Array {
+export function circlePoints(center: Vec3, normal: Vec3, radius: number): Float64Array {
   const [nx, ny, nz] = normalize(normal);
   const helper: Vec3 = Math.abs(nx) < 0.9 ? [1, 0, 0] : [0, 1, 0];
   const u = normalize(cross([nx, ny, nz], helper));
@@ -26,7 +26,7 @@ function circlePoints(center: Vec3, normal: Vec3, radius: number): Float64Array 
 }
 
 /** True if any sampled point pair is closer than `clearance`. */
-function tooClose(a: Float64Array, b: Float64Array, clearance: number): boolean {
+export function tooClose(a: Float64Array, b: Float64Array, clearance: number): boolean {
   const c2 = clearance * clearance;
   for (let i = 0; i < SAMPLES; i++) {
     const ax = a[i * 3], ay = a[i * 3 + 1], az = a[i * 3 + 2];
@@ -39,7 +39,7 @@ function tooClose(a: Float64Array, b: Float64Array, clearance: number): boolean 
 }
 
 /** True if circle A passes through circle B's disk an odd number of times. */
-function isLinked(a: Float64Array, bCenter: Vec3, bNormal: Vec3, bRadius: number): boolean {
+export function isLinked(a: Float64Array, bCenter: Vec3, bNormal: Vec3, bRadius: number): boolean {
   const n = normalize(bNormal);
   const side = new Float64Array(SAMPLES);
   for (let i = 0; i < SAMPLES; i++) {

@@ -26,6 +26,10 @@ A free, open source design tool for planning European 4-in-1 chainmaille inlays.
 
 ![A red, black and gold diamond panel being painted with a mirrored brush](docs/design-by-hand.png)
 
+**Japanese weaves (beta).** On the [beta page](https://erynmontgomery.com/maillemaker/beta.html), you can try Japanese 12-in-2 and 6-in-1. In these weaves, flat large rings are joined by small rings, and every ring, small ones included, can be its own color. Counts, weight, the shopping list, picture import, weave steps and the printed chart cover both ring sizes. It's still being checked, so weave a small test patch before you order rings for a big piece.
+
+![A Japanese 12-in-2 sheet with a red rose on black, framed in silver](docs/japanese-12-2.png)
+
 **Have a picture to work from?** This part is optional. Convert it to rings, or lay it over the sheet and trace it. Each ring takes the color its visible front shows in the weave, and you can swap any of the picture's colors for a different ring color.
 
 ![The import window, with the original picture on the left, a ring preview in the middle, and color and size options](docs/import-picture.png)
@@ -45,6 +49,10 @@ A free, open source design tool for planning European 4-in-1 chainmaille inlays.
 **6. Weave it.** Follow along one row at a time and check off rows as you go.
 
 ![Weave mode, showing the colors to pick up for the current row and a checklist of finished rows](docs/weave.png)
+
+Like to prep ahead? **4-in-1 sets** splits the design into sets of a center ring with 4 rings through it, numbered and counted by color, plus the joining rings that tie them together. The sets chart shows where each set goes.
+
+![A sets chart: each set is a shaded diamond around a numbered center ring, with a list of sets by color](docs/sets-chart.png)
 
 Or download a 3D image, a numbered chart to print, or row-by-row text.
 

@@ -2,6 +2,7 @@ import compact from "../../tools/e41-inlay/profiles/compact.json";
 import { parseProjectFile, type ProjectFile } from "../core/project-file.ts";
 import { findRingSize } from "../core/ring-sizes.ts";
 import { sheetSizeMm } from "../core/counts.ts";
+import { isJapanese } from "../core/japanese.ts";
 import { current, layout, onRefresh, setPattern, setStatus, state } from "./state.ts";
 
 const get = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -40,6 +41,7 @@ export function initInlayPanel() {
   form.onsubmit=async event=>{
     event.preventDefault();
     const f=file.files?.[0]; if(!f) return;
+    if(isJapanese(current())) return;
     if(get<HTMLSelectElement>("inlay-stock").value!=="compact" && current().palette.length<2){
       feedback.textContent="Your sheet has one color. Add at least one more in Colors, then generate.";
       return;
@@ -67,6 +69,10 @@ export function initInlayPanel() {
   };
   onRefresh(()=>{
     const p=current(), ref=get<HTMLImageElement>("inlay-reference");
+    // The solver only makes European 4-in-1 sheets; Japanese sheets convert pictures in the Image tab instead
+    const jp=isJapanese(p);
+    form.hidden=jp;
+    get("inlay-japanese-note").hidden=!jp;
     ref.hidden=!p.referenceImage;
     if(p.referenceImage && ref.getAttribute("src")!==p.referenceImage) ref.src=p.referenceImage;
     if(!p.referenceImage) ref.removeAttribute("src");

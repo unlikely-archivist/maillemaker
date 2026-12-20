@@ -75,10 +75,10 @@ const handlers: Record<string, (p: Params) => unknown> = {
   async setSheet(o) {
     await onClaude();
     let p = current("claude");
-    if (typeof o.ringSize === "string") p = { ...p, ringSizes: [ringSizeId(findRingSize(o.ringSize))] };
+    if (typeof o.ringSize === "string") p = { ...p, ringSizes: [ringSizeId(findRingSize(o.ringSize)), ...p.ringSizes.slice(1)] };
     if (typeof o.relax === "number") p = { ...p, relax: o.relax };
     if (o.rowMode === "equal" || o.rowMode === "alternating") p = resized(p, p.cols, p.rows, 0, o.rowMode as RowMode);
-    const l = pickLayout(await ensureLayouts(p.ringSizes[0]), p.relax);
+    const l = pickLayout(await ensureLayouts(p), p.relax);
     if (typeof o.widthIn === "number" && typeof o.heightIn === "number") {
       const g = gridForSize(o.widthIn * 25.4, o.heightIn * 25.4, p, l);
       p = resized(p, g.cols, g.rows);

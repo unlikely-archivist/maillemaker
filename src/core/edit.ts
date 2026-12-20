@@ -1,5 +1,6 @@
 // Pattern edits. All return a new Pattern.
-import { EMPTY, getRing, newPattern, rowLength, slotExists, type Pattern } from "./pattern.ts";
+import { carrySmallRings, forEachJoin, isJapanese, joinBetween, joinTarget, perJoin, smallColor, smallIndex, smallsPerSlot } from "./japanese.ts";
+import { EMPTY, getRing, newPattern, rowLength, slotExists, type Pattern, type RingRef } from "./pattern.ts";
 
 /** Rings that touch (r, c) in E4-1: same-row neighbors plus the 4 linked rings above and below. */
 export function neighbors(p: Pattern, r: number, c: number): [number, number][] {
@@ -25,7 +26,55 @@ export function floodFill(p: Pattern, row: number, col: number, color: number): 
 }
 
 export function replaceColor(p: Pattern, from: number, to: number): Pattern {
-  return { ...p, rings: p.rings.map((c, i) => (c === from && slotExists(p, Math.floor(i / p.cols), i % p.cols) ? to : c)) };
+  const rings = p.rings.map((c, i) => (c === from && slotExists(p, Math.floor(i / p.cols), i % p.cols) ? to : c));
+  if (!isJapanese(p) || !p.smallRings) return { ...p, rings };
+  const small = p.smallRings.slice();
+  forEachJoin(p, (r, c, k) => {
+    const i = smallIndex(p, r, c, k);
+    if (small[i] === from) small[i] = to;
+  });
+  return { ...p, rings, smallRings: small };
+}
+
+/** Small rings that share a large ring with small ring k of (r, c) (Japanese weaves), as refs. */
+export function smallNeighbors(p: Pattern, at: RingRef): RingRef[] {
+  const per = perJoin(p), K = smallsPerSlot(p);
+  if (!per || at.small === undefined) return [];
+  const ends = [[at.row, at.col], joinTarget(at.row, at.col, Math.floor(at.small / per))];
+  const out: RingRef[] = [];
+  for (const [er, ec] of ends) {
+    // joins owned by this large ring, and the joins owned by its upper and left neighbors that end on it
+    const owners: [number, number][] = [[er, ec], [er, ec - 1]];
+    const off = er % 2 === 0 ? -1 : 0; // row above links like the row below
+    owners.push([er - 1, ec + off], [er - 1, ec + off + 1]);
+    for (const [or, oc] of owners) {
+      if (!slotExists(p, or, oc)) continue;
+      for (let k = 0; k < K; k++) {
+        const [tr, tc] = joinTarget(or, oc, Math.floor(k / per));
+        if (!slotExists(p, tr, tc)) continue;
+        const touches = (or === er && oc === ec) || (tr === er && tc === ec);
+        if (touches && !(or === at.row && oc === at.col && k === at.small)) out.push({ row: or, col: oc, small: k });
+      }
+    }
+  }
+  return out;
+}
+
+/** Flood-fill a small ring and the same-colored small rings connected to it through shared large rings. */
+export function floodFillSmall(p: Pattern, at: RingRef, color: number): Pattern {
+  if (at.small === undefined || !isJapanese(p) || !p.smallRings) return p;
+  const target = smallColor(p, at.row, at.col, at.small);
+  if (target === color) return p;
+  const small = p.smallRings.slice();
+  const stack: RingRef[] = [at];
+  while (stack.length) {
+    const cur = stack.pop()!;
+    const i = smallIndex(p, cur.row, cur.col, cur.small!);
+    if (small[i] !== target) continue;
+    small[i] = color;
+    for (const n of smallNeighbors(p, cur)) if (small[smallIndex(p, n.row, n.col, n.small!)] === target) stack.push(n);
+  }
+  return { ...p, smallRings: small };
 }
 
 /** Flip left↔right (axis "x") or top↔bottom (axis "y"). Exact in alternating row mode; equal mode flips per row. */
@@ -37,6 +86,13 @@ export function mirror(p: Pattern, axis: "x" | "y"): Pattern {
       if (slotExists(p, sr, sc)) rings[r * p.cols + c] = p.rings[sr * p.cols + sc];
     }
   }
+  if (isJapanese(p)) {
+    const from = (r: number, c: number): [number, number] | null => {
+      const [sr, sc] = axis === "x" ? [r, rowLength(p, r) - 1 - c] : [p.rows - 1 - r, c];
+      return slotExists(p, sr, sc) ? [sr, sc] : null;
+    };
+    return carrySmallRings(p, { ...p, rings }, from);
+  }
   return { ...p, rings };
 }
 
@@ -46,6 +102,7 @@ export function mirror(p: Pattern, axis: "x" | "y"): Pattern {
  * Alternating rows become equal rows: the short rows turn into short columns, which only an equal grid can hold without losing rings.
  */
 export function rotatePattern(p: Pattern, dir: "cw" | "ccw"): Pattern {
+  if (isJapanese(p)) return p; // a hexagonal grid doesn't turn by 90°
   const newCols = p.rows;
   const newRows = p.cols;
   const next = newPattern({
@@ -110,7 +167,8 @@ export function trimSheet(p: Pattern, side: SheetSide, amount = 4): { pattern: P
       }
     }
   }
-  return { pattern: next, removed: filledCount(p) - filledCount(next) };
+  const out = isJapanese(p) ? carrySmallRings(p, next, (r, c) => (slotExists(p, r + offR, c + offC) ? [r + offR, c + offC] : null)) : next;
+  return { pattern: out, removed: filledCount(p) - filledCount(next) };
 }
 
 /** Trim away every edge row and column that has no rings in it, e.g. after cutting a shape. */
@@ -149,6 +207,7 @@ export function expandSheet(
     palette: p.palette,
     background: fill,
     relax: p.relax,
+    ...(isJapanese(p) ? { weave: p.weave, smallRingSize: p.ringSizes[1] } : {}),
   });
   for (let r = 0; r < p.rows; r++) {
     for (let c = 0; c < rowLength(p, r); c++) {
@@ -159,8 +218,9 @@ export function expandSheet(
       }
     }
   }
+  const carried = isJapanese(p) ? carrySmallRings(p, next, (r, c) => (slotExists(p, r - offR, c - offC) ? [r - offR, c - offC] : null), fill) : next;
   return {
-    ...next,
+    ...carried,
     referenceImage: p.referenceImage,
     stretchX: p.stretchX,
     stretchY: p.stretchY,
@@ -180,6 +240,31 @@ export function mirrorPoints(p: Pattern, at: { row: number; col: number }, mode:
   if (mode === "x" || mode === "xy") pts = [...pts, ...pts.map(flipX)];
   const seen = new Set<string>();
   return pts.filter((q) => slotExists(p, q.row, q.col) && !seen.has(`${q.row},${q.col}`) && seen.add(`${q.row},${q.col}`));
+}
+
+/** A large or small ring and its mirror twins. Small rings mirror with their join; twins that don't land on a join are skipped. */
+export function mirrorRefs(p: Pattern, at: RingRef, mode: MirrorMode): RingRef[] {
+  if (at.small === undefined || !isJapanese(p)) return mirrorPoints(p, at, mode);
+  const per = perJoin(p), j = Math.floor(at.small / per), q = at.small % per;
+  type Pt = { row: number; col: number };
+  const flipX = (x: Pt) => ({ row: x.row, col: rowLength(p, x.row) - 1 - x.col });
+  const flipY = (x: Pt) => ({ row: p.rows - 1 - x.row, col: x.col });
+  const [br, bc] = joinTarget(at.row, at.col, j);
+  let pairs: [Pt, Pt][] = [[{ row: at.row, col: at.col }, { row: br, col: bc }]];
+  if (mode === "y" || mode === "xy") pairs = [...pairs, ...pairs.map(([u, v]) => [flipY(u), flipY(v)] as [Pt, Pt])];
+  if (mode === "x" || mode === "xy") pairs = [...pairs, ...pairs.map(([u, v]) => [flipX(u), flipX(v)] as [Pt, Pt])];
+  const out: RingRef[] = [];
+  const seen = new Set<string>();
+  for (const [u, v] of pairs) {
+    // equal-length rows don't mirror exactly on a hexagonal grid: a slanted join's twin ends one ring over
+    const jb = joinBetween(p, [u.row, u.col], [v.row, v.col]) ??
+      (u.row !== v.row ? joinBetween(p, [u.row, u.col], [v.row, v.col - 1]) ?? joinBetween(p, [u.row, u.col], [v.row, v.col + 1]) : null);
+    if (!jb) continue;
+    const ref = { row: jb.r, col: jb.c, small: jb.j * per + q };
+    const key = `${ref.row},${ref.col},${ref.small}`;
+    if (!seen.has(key)) { seen.add(key); out.push(ref); }
+  }
+  return out;
 }
 
 /** Draw a straight run of rings between two hits (so fast brush drags don't leave gaps). */
@@ -231,12 +316,26 @@ export function fillSheet(p: Pattern, color: number, includeEmpty = false): Patt
       if (includeEmpty || rings[i] !== -1) rings[i] = color;
     }
   }
+  if (isJapanese(p) && p.smallRings) {
+    const small = p.smallRings.slice();
+    forEachJoin(p, (r, c, k) => {
+      const i = smallIndex(p, r, c, k);
+      if (includeEmpty || small[i] !== EMPTY) small[i] = color;
+    });
+    return { ...p, rings, smallRings: small };
+  }
   return { ...p, rings };
 }
 
-/** True physical E4-1 links: only the 4 interlocked rings in rows above and below (same-row rings do NOT interlock). */
+/**
+ * True physical links: in E4-1 only the 4 interlocked rings in rows above and below (same-row rings do NOT interlock).
+ * In Japanese weaves all 6 neighbors, joined through at least one small ring.
+ */
 export function linkedNeighbors(p: Pattern, r: number, c: number): [number, number][] {
   const off = r % 2 === 0 ? -1 : 0;
+  if (isJapanese(p)) {
+    return neighbors(p, r, c).filter(([rr, cc]) => p.rings[rr * p.cols + cc] !== -1 && joinHasRing(p, [r, c], [rr, cc]));
+  }
   const candidates: [number, number][] = [
     [r - 1, c + off],
     [r - 1, c + off + 1],
@@ -273,7 +372,8 @@ export function analyzeTopology(p: Pattern): TopologyReport {
       else if (links.length === 1) {
         // Only flag as dangling if an adjacent E4-1 link slot was explicitly cut out (EMPTY), not normal equal-row sheet corners
         const off = r % 2 === 0 ? -1 : 0;
-        const missingGap = [[r - 1, c + off], [r - 1, c + off + 1], [r + 1, c + off], [r + 1, c + off + 1]]
+        const around = isJapanese(p) ? neighbors(p, r, c) : [[r - 1, c + off], [r - 1, c + off + 1], [r + 1, c + off], [r + 1, c + off + 1]];
+        const missingGap = around
           .some(([rr, cc]) => slotExists(p, rr, cc) && p.rings[rr * p.cols + cc] === -1);
         if (missingGap) danglingRings++;
       }
@@ -296,4 +396,18 @@ export function analyzeTopology(p: Pattern): TopologyReport {
     }
   }
   return { hasGaps, pieces, floatingRings, danglingRings };
+}
+
+/** At least one small ring of the join between two neighboring large rings is there. */
+function joinHasRing(p: Pattern, a: [number, number], b: [number, number]): boolean {
+  const per = perJoin(p);
+  for (const [from, to] of [[a, b], [b, a]] as const) {
+    for (let j = 0; j < 3; j++) {
+      const [tr, tc] = joinTarget(from[0], from[1], j);
+      if (tr !== to[0] || tc !== to[1]) continue;
+      for (let q = 0; q < per; q++) if (smallColor(p, from[0], from[1], j * per + q) !== EMPTY) return true;
+      return false;
+    }
+  }
+  return false;
 }

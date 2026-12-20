@@ -1346,3 +1346,39 @@ button.imp-swatch-chip:hover { border-color: #777; }
 .custom-ring { margin-top: 8px; padding: 10px; border: 1px solid var(--border-strong); background: #080808; }
 .custom-ring .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 #custom-ring-note.is-error { color: #f0909c; }
+
+/* Japanese weaves: small rings in counts, weave steps and the toolbar */
+.counts-size-row td { font: 600 11px/1.4 var(--font-mono); color: var(--text-dim); padding-top: 8px; text-transform: none; }
+.join-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: 100%; }
+.join-label { font: 10.5px/1.3 var(--font-mono); color: var(--text-dim); }
+.dot.small-dot { border-radius: 2px; width: 10px !important; height: 5px !important; }
+.size-tag { text-transform: lowercase; }
+.weave-badge { margin: 0 0 4px; font: 12px/1.4 var(--font-sans); color: var(--text-bright); }
+
+.beta-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #b4542a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+a.beta-link { text-decoration: none; margin-left: 8px; align-self: center; }
+/* 4-in-1 sets table (Materials tab) */
+.sets-table td:nth-child(2), .sets-table th:nth-child(2) { text-align: left; line-height: 1.5; }
+.sets-table td:first-child { width: 34px; }
+.set-num {
+  display: inline-block; min-width: 22px; padding: 1px 4px; border: 2px solid currentColor; border-radius: 999px;
+  text-align: center; font-weight: 700; font-size: 11px;
+}
+.dot.set-center { width: 13px; height: 13px; outline: 2px solid var(--text, #eee); outline-offset: 1px; }
+.dot.set-outer { width: 9px; height: 9px; margin-right: 2px; }
+.set-plus { margin: 0 4px 0 2px; opacity: 0.6; }
+.set-desc { display: block; font: 11px/1.35 var(--font-sans); color: var(--text-muted); }
+.sets-extra td { opacity: 0.85; }
+.sets-extra td:nth-child(2) { font-family: var(--font-sans); }
+.sets-extra .dot { margin-right: 6px; vertical-align: -1px; }

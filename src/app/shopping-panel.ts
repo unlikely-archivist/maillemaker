@@ -2,7 +2,6 @@
 import { buildShoppingPlan, formatMoney, getSupplier, offerKey, SUPPLIER_CATALOG, type ShoppingPlan } from "../core/catalog.ts";
 import { patternStats } from "../core/counts.ts";
 import { getMetal } from "../core/metals.ts";
-import { colorKey } from "../core/pattern.ts";
 import { trackEvent } from "./analytics.ts";
 import { el } from "./dom.ts";
 import { current, layout, setStatus, state } from "./state.ts";
@@ -19,7 +18,7 @@ function formatPackLabel(packType: "rings" | "oz" | "ozt", packQty: number, ring
 function shoppingListText(plan: ShoppingPlan): string {
   const lines: string[] = [
     `${state.projectName || "Untitled Inlay"} — Maillemaker Shopping List`,
-    `Ring size: ${plan.ringSize}${state.sparePct > 0 ? ` (+${state.sparePct}% spare included)` : ""}`,
+    `Ring size${plan.ringSizes.length > 1 ? "s" : ""}: ${plan.ringSizes.join(" + ")}${state.sparePct > 0 ? ` (+${state.sparePct}% spare included)` : ""}`,
     `Est. total: ~${formatMoney(plan.estimatedTotalUsd, "USD")} USD${plan.hasUnpricedItems ? " (plus unpriced/custom items)" : ""} · ${plan.totalPacks} packs across ${plan.supplierCount} supplier${plan.supplierCount === 1 ? "" : "s"}`,
     `Catalog snapshot: ${SUPPLIER_CATALOG.scrapedAt} (prices & stock are estimates; verify on supplier site)`,
     "",
@@ -31,7 +30,7 @@ function shoppingListText(plan: ShoppingPlan): string {
       const packStr = formatPackLabel(o.packType, o.packQty, o.ringsPerPack, o.ringsPerPackEstimated);
       const costStr = item.estimatedNativeCost !== null ? formatMoney(item.estimatedNativeCost, item.currency) : "check site";
       const matchTag = o.match === "exact" ? "" : ` [${o.supplierSize}]`;
-      lines.push(`  - ${item.name} (${getMetal(item.metal).label}): need ${item.ringsToBuy.toLocaleString()}r -> ${item.packsNeeded} × ${packStr} = ${costStr}${matchTag}`);
+      lines.push(`  - ${item.name} (${getMetal(item.metal).label})${sizeTag(item)}: need ${item.ringsToBuy.toLocaleString()}r -> ${item.packsNeeded} × ${packStr} = ${costStr}${matchTag}`);
       lines.push(`    ${o.url}`);
     }
     lines.push("");
@@ -39,14 +38,21 @@ function shoppingListText(plan: ShoppingPlan): string {
   if (plan.unmatched.length) {
     lines.push("=== Custom / Source Separately ===");
     for (const item of plan.unmatched) {
-      lines.push(`  - ${item.name} (${getMetal(item.metal).label}): need ${item.ringsToBuy.toLocaleString()} rings in ${plan.ringSize}`);
+      lines.push(`  - ${item.name} (${getMetal(item.metal).label}): need ${item.ringsToBuy.toLocaleString()} rings in ${item.ringSize}`);
     }
     lines.push("");
   }
   return lines.join("\n");
 }
 
-export function renderShopping(p: ReturnType<typeof current>, colorCounts: ReturnType<typeof patternStats>["colors"]): void {
+/** " · small rings 18 SWG 5/32"" for Japanese weaves, nothing with one ring size. */
+function sizeTag(item: { sizeLabel: string; ringSize: string }): string {
+  return item.sizeLabel ? ` · ${item.sizeLabel.toLowerCase()} ${item.ringSize}` : "";
+}
+
+const rerender = () => renderShopping(current(), patternStats(current(), layout()!, state.ringsPerHour).groups);
+
+export function renderShopping(p: ReturnType<typeof current>, colorCounts: ReturnType<typeof patternStats>["groups"] | ReturnType<typeof patternStats>["colors"]): void {
   const sumCards = document.getElementById("shop-summary-cards");
   const metaEl = document.getElementById("shop-meta");
   const colorListEl = document.getElementById("shop-color-list");
@@ -107,7 +113,8 @@ export function renderShopping(p: ReturnType<typeof current>, colorCounts: Retur
     const dot = el("span", { className: "dot" });
     dot.style.background = item.hex;
     const head = el("div", { className: "shop-item-head" },
-      el("div", { className: "shop-item-title" }, dot, el("strong", { textContent: item.name }), el("span", { className: "metal-tag", textContent: getMetal(item.metal).shortLabel })),
+      el("div", { className: "shop-item-title" }, dot, el("strong", { textContent: item.name }), el("span", { className: "metal-tag", textContent: getMetal(item.metal).shortLabel }),
+        ...(item.sizeLabel ? [el("span", { className: "metal-tag size-tag", textContent: item.sizeLabel === "Small rings" ? "small" : "large", title: `${item.sizeLabel}: ${item.ringSize}` })] : [])),
       el("span", {
         className: "mono-val",
         textContent: `Buy ${item.ringsToBuy.toLocaleString()}r`,
@@ -119,14 +126,14 @@ export function renderShopping(p: ReturnType<typeof current>, colorCounts: Retur
       row.append(
         el("div", {
           className: "shop-item-sub warn-text",
-          textContent: `Not found in catalog for ${plan.ringSize}. You can still design with it or check nearby sizes in the Sheet tab.`,
+          textContent: `Not found in catalog for ${item.ringSize}. You can still design with it or check nearby sizes in the Sheet tab.`,
         }),
       );
       colorListEl.append(row);
       continue;
     }
 
-    const key = colorKey(p.palette[item.colorIndex]);
+    const key = item.prefKey;
     const controls = el("div", { className: "shop-item-controls" });
     const sel = el("select", { title: `Supplier for ${item.name}` });
     sel.setAttribute("aria-label", `Supplier for ${item.name}`);
@@ -145,7 +152,7 @@ export function renderShopping(p: ReturnType<typeof current>, colorCounts: Retur
     }
     sel.onchange = () => {
       state.preferredOffers[key] = sel.value;
-      renderShopping(current(), patternStats(current(), layout()!, state.ringsPerHour).colors);
+      rerender();
     };
 
     const customPrice = el("input", {
@@ -162,7 +169,7 @@ export function renderShopping(p: ReturnType<typeof current>, colorCounts: Retur
       const raw = customPrice.value.trim();
       if (raw === "") delete state.priceOverrides[key];
       else state.priceOverrides[key] = Math.max(0, Number(raw));
-      renderShopping(current(), patternStats(current(), layout()!, state.ringsPerHour).colors);
+      rerender();
     };
     controls.append(sel, customPrice);
     row.append(controls);
@@ -220,7 +227,7 @@ export function renderShopping(p: ReturnType<typeof current>, colorCounts: Retur
         });
         orderLink.addEventListener("click", () => trackEvent(`order/${g.supplierId}`, `Order click: ${g.supplierName}`));
         const lineEl = el("div", { className: "supplier-order-line" },
-          el("span", { className: "sol-name" }, dot, `${item.name} × ${item.packsNeeded}`),
+          el("span", { className: "sol-name" }, dot, `${item.name}${item.sizeLabel ? ` (${item.sizeLabel === "Small rings" ? "small" : "large"})` : ""} × ${item.packsNeeded}`),
           orderLink,
         );
         card.append(lineEl);
@@ -233,7 +240,7 @@ export function renderShopping(p: ReturnType<typeof current>, colorCounts: Retur
   extraEl.replaceChildren();
   if (plan.unmatched.length > 0) {
     const box = el("div", { className: "avail-note spaced-sm" });
-    box.textContent = `Custom / separate sourcing (${plan.ringSize}): ${plan.unmatched.map((u) => `${u.name} (${u.ringsToBuy.toLocaleString()}r)`).join(", ")}.`;
+    box.textContent = `Custom / separate sourcing: ${plan.unmatched.map((u) => `${u.name}${sizeTag(u)} (${u.ringsToBuy.toLocaleString()}r)`).join(", ")}.`;
     extraEl.append(box);
   }
 }
