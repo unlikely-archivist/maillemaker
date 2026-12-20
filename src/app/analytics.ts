@@ -15,3 +15,17 @@ export function trackEvent(path: string, title?: string): void {
     // ignore
   }
 }
+
+const sentThisVisit = new Set<string>();
+
+/** Count something at most once per page load, e.g. "started a design" rather than every brush stroke. */
+export function trackEventOnce(path: string, title?: string): void {
+  if (sentThisVisit.has(path)) return;
+  sentThisVisit.add(path);
+  trackEvent(path, title);
+}
+
+/** The first ring painted (brush, fill, replace or keyboard) in this visit. */
+export function trackStartedDesign(): void {
+  trackEventOnce("design/started", "Started a design (first ring painted)");
+}
