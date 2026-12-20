@@ -5,8 +5,10 @@ import { resolve } from "node:path";
 import type { Plugin } from "vite";
 
 export function betaHtml(indexHtml: string): string {
+  // The beta stays out of search results, so nobody lands on unfinished weaves from a search
   return indexHtml
-    .replace("<head>", '<head>\n    <meta name="maillemaker-channel" content="beta" />')
+    .replace("<head>", '<head>\n    <meta name="maillemaker-channel" content="beta" />\n    <meta name="robots" content="noindex" />')
+    .replace(/\s*<link rel="canonical"[^>]*>/, "")
     .replace(/<title>([^<]*)<\/title>/, "<title>$1 (Beta)</title>");
 }
 

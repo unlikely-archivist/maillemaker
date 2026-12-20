@@ -1382,3 +1382,11 @@ a.beta-link { text-decoration: none; margin-left: 8px; align-self: center; }
 .sets-extra td { opacity: 0.85; }
 .sets-extra td:nth-child(2) { font-family: var(--font-sans); }
 .sets-extra .dot { margin-right: 6px; vertical-align: -1px; }
+
+/* Shown only with JavaScript off: what the app is, for people and search engines */
+.noscript-about {
+  position: fixed; inset: 48px 0 0 0; z-index: 50; overflow: auto; background: #0b0b0c;
+  padding: 48px max(20px, calc(50% - 320px)); color: #e8e8e8; font: 16px/1.6 var(--font-sans, sans-serif);
+}
+.noscript-about h1 { font-size: 24px; margin-bottom: 12px; }
+.noscript-about a { color: #ff8a9a; }

@@ -1,6 +1,6 @@
 # ![Maillemaker](docs/logo.png)
 
-A free, open source design tool for planning European 4-in-1 chainmaille inlays. It runs in your browser.
+A free, open source design tool for planning European 4-in-1 chainmaille (chainmail) inlays. It runs in your browser, with no account or install.
 
 **[Open Maillemaker](https://erynmontgomery.com/maillemaker/)**
 
