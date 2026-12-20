@@ -1,3 +1,4 @@
+import { trackEvent } from "./analytics.ts";
 import { checkPatternAvailability } from "../core/catalog.ts";
 // Sheet controls: ring size, default metal, color availability notes, grid size (rings / in / cm), expand edges, explicit resize strategy modal, row mode, and 2D drape.
 import { gridForSize, patternStats, sizeRangeText } from "../core/counts.ts";
@@ -484,6 +485,7 @@ function initShapeControls(): void {
     const removed = countRings(cur) - countRings(next);
     if (next === cur || removed <= 0) return setStatus("Nothing to cut: that edge already has this shape", true);
     setPattern(next);
+    trackEvent(`shape/${kind.value}`, `Shape tool: ${kind.selectedOptions[0]?.textContent ?? kind.value}`);
     setStatus(`${what} (${removed} rings removed). Undo puts them back.`, false, true);
   };
   reset();

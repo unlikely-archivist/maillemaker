@@ -1,4 +1,5 @@
 // Mouse, keyboard & iPad touch input on the viewport: painting, eraser, brush sizes, corner-handle & pinch image resize, multi-finger undo/redo.
+import { trackStartedDesign } from "./analytics.ts";
 import { brushDisk, floodFill, lineBetween, lockToStraightLine, mirror, mirrorPoints, replaceColor, rotatePattern, type MirrorMode } from "../core/edit.ts";
 import { EMPTY, getRing, withRings, type Pattern } from "../core/pattern.ts";
 import { findRingSize } from "../core/ring-sizes.ts";
@@ -210,11 +211,13 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
       return;
     }
     if (state.tool === "fill") {
+      trackStartedDesign();
       return void setPattern(mirrorPoints(p, hit, state.mirror).reduce((q, h) => floodFill(q, h.row, h.col, state.color), p));
     }
     if (state.tool === "replace") {
       const fromColor = getRing(p, hit.row, hit.col);
       setPattern(replaceColor(p, fromColor, state.color));
+      trackStartedDesign();
       const fromName = fromColor === EMPTY ? "gaps" : p.palette[fromColor]?.name ?? "color";
       const toName = state.color === EMPTY ? "gaps" : p.palette[state.color]?.name ?? "color";
       setStatus(`Replaced all ${fromName} with ${toName}`, false, true);
@@ -297,7 +300,10 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
   vp.addEventListener("pointerup", (e) => {
     endTouch(e);
     if (drag?.mode === "pan") vp.style.cursor = state.tool === "pan" ? "grab" : "crosshair";
-    if (drag?.mode === "brush" && drag.working) setPattern(drag.working);
+    if (drag?.mode === "brush" && drag.working) {
+      setPattern(drag.working);
+      trackStartedDesign();
+    }
     if (drag?.mode === "image") commitImageMove();
     drag = null;
   });
@@ -417,6 +423,7 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
     else if (e.key === "Enter") {
       e.preventDefault();
       setPattern(paint(p, [kbCursor]));
+      trackStartedDesign();
       return;
     }
     if (moved) {

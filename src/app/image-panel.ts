@@ -1,5 +1,6 @@
 // Image Studio: visual drag-to-crop + live ring-grid pixelation modal, smart detail size recommendations,
 // main-color extraction, and iPad-friendly tracing overlay move/resize controls.
+import { trackEvent } from "./analytics.ts";
 import { sizeRangeText } from "../core/counts.ts";
 import { lengthUnits } from "./units.ts";
 import {
@@ -337,6 +338,7 @@ function initImportStudioModal(): void {
     converted = true;
     overlay.show = true;
     await setPattern(result);
+    trackEvent("image/import", "Imported a picture");
     dlg.close();
     render();
     updateOverlay();
