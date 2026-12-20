@@ -1,6 +1,7 @@
 // Image Studio: visual drag-to-crop + live ring-grid pixelation modal, smart detail size recommendations,
 // main-color extraction, and iPad-friendly tracing overlay move/resize controls.
 import { sizeRangeText } from "../core/counts.ts";
+import { lengthUnits } from "./units.ts";
 import {
   cropBox,
   DEFAULT_IMAGE_SETTINGS,
@@ -556,7 +557,7 @@ function refreshImportRecommendations(): void {
   box.replaceChildren();
   for (const r of recs) {
     const tmp = { cols: r.cols, rows: r.rows, rowMode: cur.rowMode, ringSizes: cur.ringSizes } as Pattern;
-    const inches = sizeRangeText(tmp, state.layouts!, "in");
+    const inches = sizeRangeText(tmp, state.layouts!, lengthUnits()[0]);
     const title = el("strong", {}, `${r.cols} × ${r.rows} rings`);
     if (r.recommended) title.append(el("span", { className: "rec-badge", textContent: "Best" }));
     const btn = el(

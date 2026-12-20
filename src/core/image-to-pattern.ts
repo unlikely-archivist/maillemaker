@@ -4,7 +4,7 @@ import { labelPixels, readAlpha, readRgb, removeThin, type KnockoutMode, type La
 import type { E41Layout } from "./e41-solver.ts";
 import { EMPTY, rowLength, type PaletteColor, type Pattern } from "./pattern.ts";
 import { cleanupLone, cleanupSmallRegions, fillColumnGaps, growOutlines, widenThinColumns } from "./pattern-cleanup.ts";
-import { RING_SIZES, ringSizeId } from "./ring-sizes.ts";
+import { tryFindRingSize } from "./ring-sizes.ts";
 import { visibleFootprint } from "./ring-visibility.ts";
 
 export interface Pixels {
@@ -541,7 +541,7 @@ export function imageToPattern(img: Pixels, base: Pattern, l: E41Layout, s: Imag
   } else {
     // Physical E4-1 weave mapping: sample only where each ring's metal shows in the finished sheet.
     // Rings lean, so a ring on a color edge takes the color under its visible front, not under its center.
-    const size = RING_SIZES.find((r) => ringSizeId(r) === base.ringSizes[0]);
+    const size = tryFindRingSize(base.ringSizes[0]);
     // Rings are taller than the row spacing, so their visible metal reaches into the rows above and below. The
     // complaint is about the sideways lean, so keep the footprint's sideways shape and squeeze it into its own row:
     // one-row stripes and bars come out exactly as before.

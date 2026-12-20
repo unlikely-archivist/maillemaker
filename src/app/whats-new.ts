@@ -1,6 +1,6 @@
 // "What's new": the date of the newest entry on whats-new.html, and a dot on the app's link until it's been read.
 // When you add an entry to whats-new.html, set LATEST_UPDATE to its date (a test checks they match).
-export const LATEST_UPDATE = "2026-12-19";
+export const LATEST_UPDATE = "2026-12-20";
 
 const KEY = "maillemaker.whatsNewSeen";
 

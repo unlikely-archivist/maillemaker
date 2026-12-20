@@ -159,9 +159,36 @@
       <div class="tab-pane" data-pane="sheet">
         <div class="pane-scroll">
           <div class="section-head"><h3>Ring specification</h3></div>
-          <label class="field">Ring size (workable E4-1 sizes)
+          <div class="micro-label">Measurements</div>
+          <div class="segmented full" id="units-seg" role="group" aria-label="Measurements">
+            <button type="button" class="seg" data-units="imperial">Inches</button>
+            <button type="button" class="seg" data-units="metric">Metric</button>
+          </div>
+          <label class="field spaced-sm">Ring size (workable E4-1 sizes)
             <select id="ring-size"></select>
           </label>
+          <div id="custom-ring" class="custom-ring" hidden>
+            <p class="hint" style="margin:0 0 6px;">Enter your rings' measurements in mm. Calipers work best: measure a few rings and average them.</p>
+            <label class="field">Wire thickness (mm)
+              <input id="custom-wire" type="number" min="0.4" max="4" step="0.01" inputmode="decimal" />
+            </label>
+            <div class="row2 spaced-sm">
+              <label class="field">Diameter
+                <select id="custom-dia-kind">
+                  <option value="id">Inside (ID)</option>
+                  <option value="od">Outside (OD)</option>
+                </select>
+              </label>
+              <label class="field">mm
+                <input id="custom-dia" type="number" min="1" max="35" step="0.01" inputmode="decimal" />
+              </label>
+            </div>
+            <p class="hint" id="custom-ring-note" role="status" style="margin:6px 0;"></p>
+            <div class="btns">
+              <button type="button" class="primary-btn small" id="custom-ring-apply">Use these rings</button>
+              <button type="button" class="subtle-btn small" id="custom-ring-cancel">Cancel</button>
+            </div>
+          </div>
           <div class="ring-spec-chips" id="ring-info"></div>
           <div id="ring-color-avail" class="avail-note" hidden></div>
           <label class="field spaced-sm">Default sheet metal (for weight &amp; estimates)

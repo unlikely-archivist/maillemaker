@@ -6,8 +6,9 @@ import { expandSheet, trimEmptyEdges, trimSheet, type SheetSide } from "../core/
 import { naturalDepth, notchEdge, pointEdge, roundCorners, type Corner, type Edge } from "../core/shapes.ts";
 import { METALS, type MetalId } from "../core/metals.ts";
 import { countTrimmedRings, EMPTY, resized, scaledPattern, type Pattern, type ResizeAnchor, type RowMode } from "../core/pattern.ts";
-import { aspectRatio, e41FitLabel, findRingSize, RING_SIZES, ringSizeId } from "../core/ring-sizes.ts";
-import { current, ensureLayouts, layout, onRefresh, resolveLayout, setPattern, setStatus, state } from "./state.ts";
+import { aspectRatio, customRingSize, customRingSizeProblem, e41FitLabel, findRingSize, isCustomRingSize, RING_SIZES, ringSizeId, ringSizeLabel } from "../core/ring-sizes.ts";
+import { getUnits, lengthUnits, onUnitsChange, setUnits, weightTexts } from "./units.ts";
+import { current, ensureLayouts, layout, onRefresh, refresh, resolveLayout, setPattern, setStatus, state } from "./state.ts";
 
 import { readSizeMode, writeSizeMode, type SizeMode } from "./sheet-size-preference.ts";
 
@@ -55,14 +56,17 @@ function render(): void {
   const p = current(), l = layout();
   if (!l) return;
   const s = findRingSize(p.ringSizes[0]);
-  $<HTMLSelectElement>("ring-size").value = p.ringSizes[0];
+  fillRingSizes(p.ringSizes[0]);
 
   const metalSel = document.getElementById("default-metal") as HTMLSelectElement | null;
   if (metalSel) metalSel.value = p.defaultMetal ?? "anodized-aluminum";
 
   const info = $("ring-info");
   info.replaceChildren();
-  for (const txt of [`Wire ${s.wireMm} mm`, `ID ${s.idMm} mm`, `AR ${aspectRatio(s).toFixed(2)} · ${e41FitLabel(s)}`]) {
+  const inch = (mm: number) => `${(mm / 25.4).toFixed(3)} in`;
+  const wire = getUnits() === "metric" ? `Wire ${s.wireMm} mm` : `Wire ${s.wireMm} mm (${inch(s.wireMm)})`;
+  const id = getUnits() === "metric" ? `ID ${s.idMm} mm` : `ID ${s.idInch ? `${s.idInch}"` : inch(s.idMm)} (${s.idMm} mm)`;
+  for (const txt of [wire, id, `AR ${aspectRatio(s).toFixed(2)} · ${e41FitLabel(s)}`]) {
     const chip = document.createElement("span");
     chip.className = "spec-chip";
     chip.textContent = txt;
@@ -147,11 +151,11 @@ function openResizeDialog(req: PendingResize): void {
       h.textContent = heading;
       box.append(
         h,
-        `${p.ringSizes[0]}\n`,
+        `${ringSizeLabel(findRingSize(p.ringSizes[0]), getUnits())}\n`,
         document.createElement("br"),
         `${p.cols} × ${p.rows} (${st.total.toLocaleString()} rings)`,
         document.createElement("br"),
-        `Est. ${sizeRangeText(p, layouts, "in")} · ${Math.round(st.weightGrams)} g`,
+        `Est. ${sizeRangeText(p, layouts, lengthUnits()[0])} · ${weightTexts(st.weightGrams)[0]}`,
       );
       return box;
     };
@@ -279,13 +283,17 @@ async function apply(change: {
 export function initSheetPanel(): void {
   sizeMode = readSizeMode();
   const sel = $<HTMLSelectElement>("ring-size");
-  for (const s of RING_SIZES) {
-    const o = document.createElement("option");
-    o.value = ringSizeId(s);
-    o.textContent = `${ringSizeId(s)} (AR ${aspectRatio(s).toFixed(1)} · ${e41FitLabel(s)})`;
-    sel.append(o);
-  }
-  sel.onchange = () => apply({ ringSize: sel.value });
+  sel.onchange = () => {
+    if (sel.value === CUSTOM_OPTION) {
+      sel.value = current().ringSizes[0];
+      openCustomRing();
+      return;
+    }
+    closeCustomRing();
+    void apply({ ringSize: sel.value });
+  };
+  initCustomRing();
+  initUnits();
 
   const metalSel = document.getElementById("default-metal") as HTMLSelectElement | null;
   if (metalSel) {
@@ -485,4 +493,107 @@ function countRings(p: Pattern): number {
   let n = 0;
   for (const v of p.rings) if (v !== EMPTY) n++;
   return n;
+}
+
+const CUSTOM_OPTION = "__custom__";
+let ringOptionsFor = "";
+
+/** The ring size list, named in the chosen units, with the sheet's own custom size and a way to enter one. */
+function fillRingSizes(selected: string): void {
+  const sel = $<HTMLSelectElement>("ring-size");
+  const key = `${getUnits()}|${selected}`;
+  if (ringOptionsFor !== key) {
+    ringOptionsFor = key;
+    const sizes = isCustomRingSize(selected) ? [findRingSize(selected), ...RING_SIZES] : RING_SIZES;
+    const opts = sizes.map((s) => {
+      const o = document.createElement("option");
+      o.value = ringSizeId(s);
+      o.textContent = `${ringSizeLabel(s, getUnits())} (AR ${aspectRatio(s).toFixed(1)} · ${e41FitLabel(s)})`;
+      return o;
+    });
+    const custom = document.createElement("option");
+    custom.value = CUSTOM_OPTION;
+    custom.textContent = "Custom size (mm)…";
+    sel.replaceChildren(...opts, custom);
+  }
+  sel.value = selected;
+}
+
+function initUnits(): void {
+  const seg = document.getElementById("units-seg");
+  if (!seg) return;
+  const show = () => seg.querySelectorAll<HTMLButtonElement>("[data-units]").forEach((b) => {
+    const on = b.dataset.units === getUnits();
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", String(on));
+  });
+  seg.querySelectorAll<HTMLButtonElement>("[data-units]").forEach((b) => {
+    b.onclick = () => setUnits(b.dataset.units === "metric" ? "metric" : "imperial");
+  });
+  onUnitsChange(() => {
+    show();
+    // Canvas size typed in a length follows along; in rings stays in rings.
+    if (sizeMode !== "rings") {
+      sizeMode = lengthUnits()[0];
+      writeSizeMode(sizeMode);
+    }
+    void refresh();
+  });
+  show();
+}
+
+function openCustomRing(): void {
+  const box = $("custom-ring");
+  const s = findRingSize(current().ringSizes[0]);
+  $<HTMLInputElement>("custom-wire").value = String(s.wireMm);
+  $<HTMLSelectElement>("custom-dia-kind").value = "id";
+  $<HTMLInputElement>("custom-dia").value = String(s.idMm);
+  box.hidden = false;
+  checkCustomRing();
+  $<HTMLInputElement>("custom-wire").focus();
+}
+
+function closeCustomRing(): void {
+  const box = document.getElementById("custom-ring");
+  if (box) box.hidden = true;
+}
+
+/** Inside diameter and wire from the boxes, and what's wrong with them, if anything. */
+function readCustomRing(): { wireMm: number; idMm: number; problem: string | null } {
+  const wireMm = Number($<HTMLInputElement>("custom-wire").value);
+  const dia = Number($<HTMLInputElement>("custom-dia").value);
+  const idMm = $<HTMLSelectElement>("custom-dia-kind").value === "od" ? dia - 2 * wireMm : dia;
+  const problem = customRingSizeProblem(wireMm, idMm);
+  return { wireMm, idMm, problem };
+}
+
+function checkCustomRing(): void {
+  const { wireMm, idMm, problem } = readCustomRing();
+  const note = $("custom-ring-note");
+  const btn = $<HTMLButtonElement>("custom-ring-apply");
+  btn.disabled = !!problem;
+  note.classList.toggle("is-error", !!problem);
+  if (problem) { note.textContent = problem; return; }
+  const s = customRingSize(wireMm, idMm);
+  note.textContent = `Inside ${s.idMm} mm, outside ${(s.idMm + 2 * s.wireMm).toFixed(2)} mm. AR ${aspectRatio(s).toFixed(2)}: ${e41FitLabel(s)} for European 4-in-1.`;
+}
+
+function initCustomRing(): void {
+  if (!document.getElementById("custom-ring")) return;
+  for (const id of ["custom-wire", "custom-dia"]) $<HTMLInputElement>(id).oninput = checkCustomRing;
+  $<HTMLSelectElement>("custom-dia-kind").onchange = () => {
+    // Keep the same ring when switching which diameter is typed in.
+    const wire = Number($<HTMLInputElement>("custom-wire").value) || 0;
+    const dia = $<HTMLInputElement>("custom-dia");
+    const v = Number(dia.value);
+    if (v) dia.value = String(+(($<HTMLSelectElement>("custom-dia-kind").value === "od" ? v + 2 * wire : v - 2 * wire)).toFixed(2));
+    checkCustomRing();
+  };
+  $("custom-ring-cancel").onclick = closeCustomRing;
+  $("custom-ring-apply").onclick = () => {
+    const { wireMm, idMm, problem } = readCustomRing();
+    if (problem) return checkCustomRing();
+    closeCustomRing();
+    void apply({ ringSize: ringSizeId(customRingSize(wireMm, idMm)) });
+  };
 }
