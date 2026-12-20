@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { e41Ring, type E41Layout } from "../core/e41-solver.ts";
-import { forEachJoin, isJapanese, joinEndsPresent, smallColor, smallRingPlacement, smallSizeId, smallsPerSlot } from "../core/japanese.ts";
+import { forEachJoin, isJapanese, joinEndsPresent, joinTarget, smallColor, smallRingPlacement, smallSizeId, smallsPerSlot } from "../core/japanese.ts";
 import { EMPTY, rowLength, type Pattern, type RingRef } from "../core/pattern.ts";
 import { findRingSize, type RingSize } from "../core/ring-sizes.ts";
 import type { BackdropMode, ViewMode } from "./state.ts";
@@ -209,9 +209,9 @@ export class Preview {
         // the pair sits close together across the join, so both bars fit in the gap between the large-ring dots
         const side = doubled ? (k % 2 === 0 ? 1 : -1) : 0;
         const px = -dir[1], py = dir[0];
-        const shift = doubled ? ((small.idMm + small.wireMm) / 2) * 0.42 : 0;
-        const mx = center[0] - px * side * shift + px * side * layout.sx * 0.05;
-        const my = center[1] - py * side * shift + py * side * layout.sx * 0.05;
+        const [tr, tc] = joinTarget(r, c, Math.floor(k / (doubled ? 2 : 1)));
+        const mx = (c + tc) * layout.sx / 2 + ((r % 2) + (tr % 2)) * layout.sx / 4 + px * side * layout.sx * 0.05;
+        const my = (r + tr) * layout.sy / 2 + py * side * layout.sx * 0.05;
         pos = new THREE.Vector3(mx, -my, 1);
         q.setFromUnitVectors(xAxis, new THREE.Vector3(dir[0], -dir[1], 0).normalize());
       } else {

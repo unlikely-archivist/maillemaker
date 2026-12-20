@@ -5,8 +5,11 @@ import { expandSheet, floodFillSmall, linkedNeighbors, mirror, mirrorRefs, repla
 import { DEFAULT_IMAGE_SETTINGS, imageToPattern, type Pixels } from "../src/core/image-to-pattern.ts";
 import {
   JAPANESE_SIZE_PAIRS,
+  japaneseFits,
   japaneseLayouts,
   japaneseSizeProblem,
+  japaneseSolution,
+  japaneseSpacing,
   joinBetween,
   joinTarget,
   smallColor,
@@ -20,7 +23,7 @@ import { findRingSize } from "../src/core/ring-sizes.ts";
 const LARGE = '18 SWG 5/16"', SMALL = '18 SWG 5/32"';
 const sheet = (weave: "jpn12-2" | "jpn6-1", cols = 10, rows = 8, rowMode: "equal" | "alternating" = "equal") =>
   newPattern({ cols, rows, rowMode, ringSize: LARGE, weave, smallRingSize: SMALL });
-const layout = japaneseLayouts(findRingSize(LARGE), findRingSize(SMALL))[16];
+const layout = japaneseLayouts("jpn12-2", findRingSize(LARGE), findRingSize(SMALL))[4];
 
 /** Paint one join's small rings (all copies) a color. */
 function paintJoin(p: Pattern, a: [number, number], b: [number, number], color: number): Pattern {
@@ -122,12 +125,31 @@ describe("Japanese weave sheets", () => {
     expect(e41.weave).toBeUndefined();
   });
 
-  it("spaces large rings from touching up to as far as the small rings reach", () => {
+  it("only offers large-ring spacings where every small ring threads its two large rings without wires colliding", () => {
     const large = findRingSize(LARGE), small = findRingSize(SMALL);
-    const all = japaneseLayouts(large, small);
-    expect(all[0].sx).toBeCloseTo(large.idMm + 2 * large.wireMm, 5);
-    expect(all.at(-1)!.sx - (large.idMm + large.wireMm)).toBeCloseTo(small.idMm - large.wireMm, 5);
-    expect(all.every((l) => l.tilt === 0 && Math.abs(l.sy - (l.sx * Math.sqrt(3)) / 2) < 1e-9)).toBe(true);
+    const { min, max } = japaneseSpacing(large, small);
+    for (const weave of ["jpn12-2", "jpn6-1"] as const) {
+      const sol = japaneseSolution(weave, large, small);
+      expect(sol.fits).toBe(true);
+      expect(sol.layouts.length).toBeGreaterThan(3);
+      for (const l of sol.layouts) {
+        expect(japaneseFits(weave, large, small, l.sx, sol.pose)).toBe(true);
+        expect(l.sx).toBeGreaterThanOrEqual(min * 0.97);
+        expect(l.sx).toBeLessThanOrEqual(max * 1.03);
+        expect(l.tilt === 0 && Math.abs(l.sy - (l.sx * Math.sqrt(3)) / 2) < 1e-9).toBe(true);
+      }
+    }
+    // doubled small rings have to stand nearly upright; single ones can lie further over
+    expect(japaneseSolution("jpn12-2", large, small).pose.lean).toBeLessThanOrEqual((25 * Math.PI) / 180);
+    expect(japaneseSolution("jpn6-1", large, small).pose.lean).toBeGreaterThan(japaneseSolution("jpn12-2", large, small).pose.lean);
+    // too close: large rings overlap; too far: the small rings can't reach across
+    expect(japaneseFits("jpn6-1", large, small, min * 0.9)).toBe(false);
+    expect(japaneseFits("jpn6-1", large, small, max * 1.1)).toBe(false);
+  });
+
+  it("says when two ring sizes can't make the weave at all", () => {
+    const p = japaneseSizeProblem("jpn6-1", findRingSize('14 SWG 1/2"'), findRingSize('20 SWG 1/8"'));
+    expect(p).toMatch(/can't make/);
   });
 
   it("suggested ring size pairs pass the minimum aspect ratios; tight ones get a warning", () => {
@@ -135,7 +157,7 @@ describe("Japanese weave sheets", () => {
       expect(japaneseSizeProblem("jpn12-2", findRingSize(pair.large), findRingSize(pair.small))).toBeNull();
       expect(japaneseSizeProblem("jpn6-1", findRingSize(pair.large), findRingSize(pair.small))).toBeNull();
     }
-    expect(japaneseSizeProblem("jpn12-2", findRingSize('18 SWG 7/32"'), findRingSize(SMALL))).toMatch(/Large rings/);
+    expect(japaneseSizeProblem("jpn12-2", findRingSize('18 SWG 7/32"'), findRingSize(SMALL))).toMatch(/Large rings|can't make/);
     expect(japaneseSizeProblem("jpn12-2", findRingSize(SMALL), findRingSize(LARGE))).toMatch(/bigger/);
   });
 

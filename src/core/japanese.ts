@@ -6,9 +6,9 @@
 // lower-right neighbors; small ring k of slot (r, c) sits on join floor(k / perJoin), copy k % perJoin.
 // A small ring exists when both large rings it joins exist. Its color lives in `smallRings`; EMPTY leaves it out.
 
-import type { E41Layout, Vec3 } from "./e41-solver.ts";
+import { circlePoints, isLinked, tooClose, type E41Layout, type Vec3 } from "./e41-solver.ts";
 import { EMPTY, rowLength, slotExists, type Pattern, type WeaveId } from "./pattern.ts";
-import type { RingSize } from "./ring-sizes.ts";
+import { findRingSize, type RingSize } from "./ring-sizes.ts";
 
 export const WEAVE_NAMES: Record<WeaveId, string> = {
   e41: "European 4-in-1",
@@ -168,36 +168,130 @@ export function japaneseSpacing(large: RingSize, small: RingSize): { min: number
   return { min: od, max: Math.max(od, large.idMm + large.wireMm + reach) };
 }
 
-/** Large-ring layouts from tightest to loosest, in the same form as E4-1 layouts (flat rings on a hexagonal grid). */
-export function japaneseLayouts(large: RingSize, small: RingSize, steps = 33): E41Layout[] {
-  const { min, max } = japaneseSpacing(large, small);
-  return Array.from({ length: steps }, (_, i) => {
-    const d = min + ((max - min) * i) / (steps - 1);
-    return { sx: d, sy: (d * Math.sqrt(3)) / 2, tilt: 0 };
-  });
+/**
+ * How the small rings of a join sit: each stands across the join (its plane holds the line between the two large
+ * rings), leaned `lean` radians from upright so it shows from above. The two rings of a doubled join lie parallel,
+ * `spread` wire widths apart, center to center, the way doubled rings stack in a real sheet.
+ */
+export interface JoinPose { lean: number; spread: number }
+export const DEFAULT_POSE: JoinPose = { lean: (35 * Math.PI) / 180, spread: 1.12 };
+
+/** Center and normal of copy q of the small rings joining large rings at a and b (mm, y down). */
+export function joinRingPose(a: [number, number], b: [number, number], q: number, per: number, small: RingSize, pose: JoinPose = DEFAULT_POSE): { center: Vec3; normal: Vec3; dir: [number, number] } {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const dx = (b[0] - a[0]) / len, dy = (b[1] - a[1]) / len;
+  const px = -dy, py = dx; // across the join
+  const c = Math.cos(pose.lean), s = Math.sin(pose.lean);
+  const normal: Vec3 = [px * c, py * c, s];
+  const off = per === 2 ? (q === 0 ? 0.5 : -0.5) * pose.spread * small.wireMm : 0;
+  return {
+    center: [(a[0] + b[0]) / 2 + normal[0] * off, (a[1] + b[1]) / 2 + normal[1] * off, normal[2] * off],
+    normal,
+    dir: [dx, dy],
+  };
 }
 
-/** How far a doubled small ring sits from the join line, and how far each small ring leans from upright. */
-const LEAN = (52 * Math.PI) / 180;
+const largeCenter = (r: number, c: number, l: E41Layout): [number, number] => [c * l.sx + (r % 2) * (l.sx / 2), r * l.sy];
 
-/** Center and normal of small ring k of slot (r, c). Small rings stand across the join, leaning so they show from above. */
+/** Center and normal of small ring k of slot (r, c). */
 export function smallRingPlacement(p: Pattern, r: number, c: number, k: number, l: E41Layout, small: RingSize): { center: Vec3; normal: Vec3; dir: [number, number] } {
   const per = perJoin(p);
   const [tr, tc] = joinTarget(r, c, Math.floor(k / per));
-  const ax = c * l.sx + (r % 2) * (l.sx / 2), ay = r * l.sy;
-  const bx = tc * l.sx + (tr % 2) * (l.sx / 2), by = tr * l.sy;
-  const len = Math.hypot(bx - ax, by - ay) || 1;
-  const dx = (bx - ax) / len, dy = (by - ay) / len;
-  const px = -dy, py = dx; // across the join
-  const side = per === 2 ? (k % per === 0 ? 1 : -1) : 1;
-  const shift = per === 2 ? ((small.idMm + small.wireMm) / 2) * 0.42 : 0;
-  const lean = Math.cos(LEAN);
-  return {
-    center: [(ax + bx) / 2 + px * shift * side, (ay + by) / 2 + py * shift * side, 0],
-    // upright ring has normal (px, py, 0); lean it over toward its own side
-    normal: [px * side * lean, py * side * lean, Math.sin(LEAN)],
-    dir: [dx, dy],
-  };
+  const pose = p.weave && p.weave !== "e41" ? japaneseSolution(p.weave, findRingSize(p.ringSizes[0]), small).pose : DEFAULT_POSE;
+  return joinRingPose(largeCenter(r, c, l), largeCenter(tr, tc, l), k % per, per, small, pose);
+}
+
+/**
+ * Whether the weave holds together at large-ring spacing `d` (mm): on a patch around one large ring and its six
+ * neighbors, every small ring threads exactly the two large rings it joins, and no two wires pass through each other.
+ */
+export function japaneseFits(weave: Exclude<WeaveId, "e41">, large: RingSize, small: RingSize, d: number, pose: JoinPose = DEFAULT_POSE): boolean {
+  const per = weave === "jpn12-2" ? 2 : 1;
+  const l: E41Layout = { sx: d, sy: (d * Math.sqrt(3)) / 2, tilt: 0 };
+  const RL = (large.idMm + large.wireMm) / 2, RS = (small.idMm + small.wireMm) / 2;
+  type Ring = { center: Vec3; normal: Vec3; radius: number; wire: number; pts: Float64Array; ends?: [number, number] };
+  const larges: Ring[] = [];
+  const at = new Map<string, number>();
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+    const [x, y] = largeCenter(r, c, l);
+    const center: Vec3 = [x, y, 0], normal: Vec3 = [0, 0, 1];
+    at.set(`${r},${c}`, larges.length);
+    larges.push({ center, normal, radius: RL, wire: large.wireMm, pts: circlePoints(center, normal, RL) });
+  }
+  const smalls: Ring[] = [];
+  for (const [key, i] of at) {
+    const [r, c] = key.split(",").map(Number);
+    for (let j = 0; j < 3; j++) {
+      const [tr, tc] = joinTarget(r, c, j);
+      const t = at.get(`${tr},${tc}`);
+      if (t === undefined) continue;
+      for (let q = 0; q < per; q++) {
+        const { center, normal } = joinRingPose(largeCenter(r, c, l), largeCenter(tr, tc, l), q, per, small, pose);
+        smalls.push({ center, normal, radius: RS, wire: small.wireMm, pts: circlePoints(center, normal, RS), ends: [i, t] });
+      }
+    }
+  }
+  // threading: each small ring passes through its two large rings and no other
+  for (const s of smalls) {
+    for (let i = 0; i < larges.length; i++) {
+      const L = larges[i];
+      if (Math.hypot(s.center[0] - L.center[0], s.center[1] - L.center[1]) > RL + RS + large.wireMm) continue;
+      if (isLinked(s.pts, L.center, L.normal, RL) !== s.ends!.includes(i)) return false;
+    }
+  }
+  // no collisions, linked or not
+  const all = [...larges, ...smalls];
+  for (let i = 0; i < all.length; i++) {
+    for (let j = i + 1; j < all.length; j++) {
+      const a = all[i], b = all[j];
+      const gap = Math.hypot(a.center[0] - b.center[0], a.center[1] - b.center[1], a.center[2] - b.center[2]);
+      if (gap > a.radius + b.radius + Math.max(a.wire, b.wire)) continue;
+      if (tooClose(a.pts, b.pts, (a.wire + b.wire) / 2)) return false;
+    }
+  }
+  return true;
+}
+
+export interface JapaneseSolution {
+  pose: JoinPose;
+  layouts: E41Layout[]; // spacings that hold together, tightest first
+  fits: boolean; // false: no spacing works, layouts are a best guess
+}
+
+const solutions = new Map<string, JapaneseSolution>();
+
+/**
+ * Solve the weave for two ring sizes: lean the small rings as far as the weave still holds together over most of its
+ * range (doubled rings stand nearly upright; single ones can lie further over), then list every large-ring spacing
+ * that fits with that lean.
+ */
+export function japaneseSolution(weave: Exclude<WeaveId, "e41">, large: RingSize, small: RingSize): JapaneseSolution {
+  const key = `${weave}|${large.idMm}|${large.wireMm}|${small.idMm}|${small.wireMm}`;
+  const hit = solutions.get(key);
+  if (hit) return hit;
+  const { min, max } = japaneseSpacing(large, small);
+  const lo = min * 0.97, hi = max * 1.03, steps = 33;
+  const ds = Array.from({ length: steps }, (_, i) => lo + ((hi - lo) * i) / (steps - 1));
+  const fitting = (pose: JoinPose) => ds.filter((d) => japaneseFits(weave, large, small, d, pose));
+  const upright = { ...DEFAULT_POSE, lean: 0 };
+  const base = fitting(upright);
+  let best: { pose: JoinPose; ds: number[] } = { pose: upright, ds: base };
+  for (const deg of weave === "jpn12-2" ? [25, 20, 15, 10, 5] : [40, 35, 30, 25, 20, 15, 10]) {
+    const pose = { ...DEFAULT_POSE, lean: (deg * Math.PI) / 180 };
+    const got = fitting(pose);
+    if (got.length >= Math.max(3, Math.ceil(base.length * 0.6))) { best = { pose, ds: got }; break; }
+  }
+  const toLayout = (d: number): E41Layout => ({ sx: d, sy: (d * Math.sqrt(3)) / 2, tilt: 0 });
+  const solution: JapaneseSolution = best.ds.length
+    ? { pose: best.pose, layouts: best.ds.map(toLayout), fits: true }
+    : { pose: upright, layouts: Array.from({ length: steps }, (_, i) => toLayout(min + ((max - min) * i) / (steps - 1))), fits: false };
+  solutions.set(key, solution);
+  return solution;
+}
+
+/** Large-ring spacings from tightest to loosest, in the same form as E4-1 layouts (flat rings on a hexagonal grid). */
+export function japaneseLayouts(weave: Exclude<WeaveId, "e41">, large: RingSize, small: RingSize): E41Layout[] {
+  return japaneseSolution(weave, large, small).layouts;
 }
 
 /** Minimum aspect ratios (same wire for both sizes), from the Mail Artisans minimum-AR article. */
@@ -212,6 +306,7 @@ export function japaneseSizeProblem(weave: WeaveId, large: RingSize, small: Ring
   const min = MIN_AR[weave];
   const arL = large.idMm / large.wireMm, arS = small.idMm / small.wireMm;
   if (large.idMm <= small.idMm) return "The large rings need to be bigger than the small rings.";
+  if (!japaneseSolution(weave, large, small).fits) return `These rings can't make ${WEAVE_SHORT[weave]}: the small rings can't hold two large rings without the wires running into each other. Try bigger small rings or thinner wire.`;
   if (arS < min.small) return `Small rings at AR ${arS.toFixed(2)} are too tight for ${WEAVE_SHORT[weave]} (needs about ${min.small} or more).`;
   if (arL < min.large) return `Large rings at AR ${arL.toFixed(2)} are too tight for ${WEAVE_SHORT[weave]} (needs about ${min.large} or more).`;
   if (small.idMm < 2 * large.wireMm) return "The small rings are too small to hold two large-ring wires.";

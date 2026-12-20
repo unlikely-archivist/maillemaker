@@ -164,7 +164,7 @@
             <button type="button" class="seg" data-units="imperial">Inches</button>
             <button type="button" class="seg" data-units="metric">Metric</button>
           </div>
-          <p class="weave-badge spaced-sm" id="weave-name"></p>
+          <p class="weave-badge spaced-sm" id="weave-name" hidden></p>
           <label class="field spaced-sm"><span id="ring-size-label">Ring size (workable E4-1 sizes)</span>
             <select id="ring-size"></select>
           </label>
@@ -550,7 +550,7 @@
           <input id="new-project-name" type="text" value="Untitled Inlay" maxlength="80" />
         </label>
 
-        <label class="field">Weave
+        <label class="field" id="new-weave-wrap" hidden>Weave <span class="beta-tag">Beta</span>
           <select id="new-weave">
             <option value="e41">European 4-in-1</option>
             <option value="jpn12-2">Japanese 12-in-2 (large + doubled small rings)</option>

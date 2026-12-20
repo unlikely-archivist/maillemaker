@@ -9,6 +9,7 @@ import { METALS, type MetalId } from "../core/metals.ts";
 import { countTrimmedRings, EMPTY, resized, scaledPattern, type Pattern, type ResizeAnchor, type RowMode } from "../core/pattern.ts";
 import { aspectRatio, customRingSize, customRingSizeProblem, e41FitLabel, findRingSize, isCustomRingSize, RING_SIZES, ringSizeId, ringSizeLabel } from "../core/ring-sizes.ts";
 import { isJapanese, japaneseSizeProblem, smallSizeId, WEAVE_NAMES, weaveOf } from "../core/japanese.ts";
+import { IS_BETA } from "./channel.ts";
 import { getUnits, lengthUnits, onUnitsChange, setUnits, weightTexts } from "./units.ts";
 import { current, ensureLayouts, layout, onRefresh, refresh, resolveLayout, setPattern, setStatus, state } from "./state.ts";
 
@@ -513,6 +514,7 @@ let ringOptionsFor = "";
 /** Japanese weaves: the small ring size picker, its warning, and the weave name. */
 function renderWeaveSizes(p: Pattern): void {
   const jp = isJapanese(p);
+  $("weave-name").hidden = !IS_BETA;
   $("weave-name").textContent = `Weave: ${WEAVE_NAMES[weaveOf(p)]}${jp ? "" : " · start a New sheet to pick a Japanese weave"}`;
   $("ring-size-label").textContent = jp ? "Large rings" : "Ring size (workable E4-1 sizes)";
   $("small-size-wrap").hidden = !jp;

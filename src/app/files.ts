@@ -2,11 +2,12 @@ import { aspectRatio, e41FitLabel, findRingSize, isCustomRingSize, RING_SIZES, r
 import { getUnits, lengthUnits } from "./units.ts";
 // New / open / save project files, immediate autosave, interactive spotlight tour, and fabrication exports.
 import { fabricationReportText, patternStats, sizeGroups, sizeRangeText } from "../core/counts.ts";
-import { JAPANESE_SIZE_PAIRS, japaneseLayouts, japaneseSizeProblem, WEAVE_SHORT, weaveOf } from "../core/japanese.ts";
+import { JAPANESE_SIZE_PAIRS, japaneseLayouts, japaneseSizeProblem, WEAVE_NAMES, WEAVE_SHORT, weaveOf } from "../core/japanese.ts";
 import type { E41Layout } from "../core/e41-solver.ts";
 import { newPattern, type Pattern, type WeaveId } from "../core/pattern.ts";
 import { parseProjectFile, toProjectFile, type ProjectFile } from "../core/project-file.ts";
 import { trackEvent } from "./analytics.ts";
+import { betaUrl, channelKey, IS_BETA } from "./channel.ts";
 import { drawChart } from "./chart-image.ts";
 import { getLayouts } from "./layouts.ts";
 import type { Preview } from "./preview.ts";
@@ -63,6 +64,9 @@ export function chartPng(draft: DraftName = state.view): string {
 /** Open a project. Everything that can fail runs first, so a bad file leaves the current design and autosave alone. */
 export async function loadProject(json: string, imageOptional = false): Promise<void> {
   const f = parseProjectFile(json);
+  if (!IS_BETA && f.pattern.weave && f.pattern.weave !== "e41") {
+    throw new Error(`this design uses ${WEAVE_NAMES[f.pattern.weave]}, which is still in beta. Open it on the beta page: ${betaUrl()}`);
+  }
   for (const id of f.pattern.ringSizes) findRingSize(id);
   let placeImage: (() => void) | undefined;
   if (f.image) {
@@ -84,8 +88,8 @@ export async function loadProject(json: string, imageOptional = false): Promise<
   placeImage?.();
 }
 
-const AUTOSAVE_KEY = "maillemaker:autosave:v1";
-const UNSAVED_KEY = "maillemaker:unsaved:v1"; // set while the autosave holds work that was never downloaded
+const AUTOSAVE_KEY = channelKey("maillemaker:autosave:v1");
+const UNSAVED_KEY = channelKey("maillemaker:unsaved:v1"); // set while the autosave holds work that was never downloaded
 const TUTORIAL_KEY = "maillemaker:tour:seen:v2";
 let autosaveTimer = 0;
 
@@ -440,7 +444,7 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
     warn.textContent = problem ?? "";
     const layouts = weave === "e41"
       ? await getLayouts(findRingSize(ringSize))
-      : japaneseLayouts(findRingSize(ringSize), findRingSize(newSmallSize.value));
+      : japaneseLayouts(weave, findRingSize(ringSize), findRingSize(newSmallSize.value));
     if (newRingSize.value !== ringSize) return; // picked another size while this one was solving
     modalNew.querySelectorAll<HTMLButtonElement>("[data-tpl-cols]").forEach((btn) => {
       btn.querySelector("[data-tpl-size]")!.textContent = sizeText(Number(btn.dataset.tplCols), Number(btn.dataset.tplRows), layouts);
@@ -471,7 +475,8 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
     newCols.value = String(p.cols);
     newRows.value = String(p.rows);
     newNameInput.value = "Untitled Inlay";
-    newWeave.value = p.weave ?? "e41";
+    $("new-weave-wrap").hidden = !IS_BETA; // Japanese weaves are only on the beta page for now
+    newWeave.value = IS_BETA ? p.weave ?? "e41" : "e41";
     fillNewRingSizes();
     newRingSize.value = tryFindRingSize(p.ringSizes[0]) ? p.ringSizes[0] : '16 SWG 1/4"';
     newSmallSize.value = p.ringSizes[1] && tryFindRingSize(p.ringSizes[1]) ? p.ringSizes[1] : JAPANESE_SIZE_PAIRS[0].small;

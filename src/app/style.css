@@ -1354,3 +1354,17 @@ button.imp-swatch-chip:hover { border-color: #777; }
 .dot.small-dot { border-radius: 2px; width: 10px !important; height: 5px !important; }
 .size-tag { text-transform: lowercase; }
 .weave-badge { margin: 0 0 4px; font: 12px/1.4 var(--font-sans); color: var(--text-bright); }
+
+.beta-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #b4542a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+a.beta-link { text-decoration: none; margin-left: 8px; align-self: center; }

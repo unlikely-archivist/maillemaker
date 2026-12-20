@@ -7,7 +7,7 @@ describe("What's new", () => {
     const html = readFileSync(new URL("../whats-new.html", import.meta.url), "utf8");
     const dates = [...html.matchAll(/<time datetime="(\d{4}-\d{2}-\d{2})">/g)].map((m) => m[1]);
     expect(dates.length).toBeGreaterThan(0);
-    expect(LATEST_UPDATE.replace(/\.\d+$/, "")).toBe(dates[0]);
+    expect(dates[0]).toBe(LATEST_UPDATE);
     expect([...dates].sort().reverse()).toEqual(dates); // newest first
   });
 });

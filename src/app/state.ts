@@ -142,7 +142,7 @@ export async function ensureLayouts(target: string | Pattern): Promise<E41Layout
     if (state.layoutsFor !== key || !state.layouts) {
       ++layoutReqSeq;
       document.getElementById("busy")!.hidden = true;
-      state.layouts = japaneseLayouts(findRingSize(target.ringSizes[0]), findRingSize(smallSizeId(target)));
+      state.layouts = japaneseLayouts(target.weave as "jpn12-2", findRingSize(target.ringSizes[0]), findRingSize(smallSizeId(target)));
       state.layoutsFor = key;
     }
     return state.layouts;

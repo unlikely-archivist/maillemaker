@@ -1,3 +1,4 @@
+import { IS_BETA } from "./channel.ts";
 import { initInlayPanel } from "./inlay-panel.ts";
 import { findRingSize } from "../core/ring-sizes.ts";
 import { connectBridge } from "./bridge.ts";
@@ -126,3 +127,15 @@ initSpotlightTour({
 if (import.meta.env.DEV) connectBridge(preview);
 
 export { preview };
+
+// ---------- Beta page ----------
+// beta.html is index.html plus a channel meta tag; it unlocks the Japanese weaves.
+if (IS_BETA) {
+  const brand = document.querySelector(".brand");
+  const tag = document.createElement("a");
+  tag.className = "beta-tag beta-link";
+  tag.href = new URL("./", document.baseURI).href;
+  tag.textContent = "Beta";
+  tag.title = "Beta page: Japanese 12-in-2 and 6-in-1 are still being checked. Your designs here are saved separately from the main app. Click to go back to the main app.";
+  brand?.after(tag);
+}
