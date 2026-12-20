@@ -81,7 +81,7 @@ let lastShape = "";
 onRefresh(() => {
   const p = current(), l = layout();
   if (!l) return;
-  const shape = `${p.cols}x${p.rows}|${p.rowMode}|${p.ringSizes[0]}|${p.relax}|${p.stretchX ?? ""}|${p.stretchY ?? ""}`;
+  const shape = `${p.cols}x${p.rows}|${p.rowMode}|${p.weave ?? ""}|${p.ringSizes.join("+")}|${p.relax}|${p.stretchX ?? ""}|${p.stretchY ?? ""}`;
   preview.setPattern(p, l, findRingSize(p.ringSizes[0]), shape !== lastShape);
   lastShape = shape;
 });

@@ -233,9 +233,10 @@ export function checkPatternAvailability(
   p: Pattern,
   targetRingSize: string,
   defaultMetal: MetalId = "anodized-aluminum",
+  colors?: Iterable<number>, // palette indices to check; the large (or E4-1) rings' colors by default
 ): ColorAvailabilityIssue[] {
-  const used = new Set<number>();
-  for (const r of p.rings) if (r !== EMPTY) used.add(r);
+  const used = new Set<number>(colors);
+  if (!colors) for (const r of p.rings) if (r !== EMPTY) used.add(r);
   // Suggest the closest sizes first: nearest inside diameter and wire to the one asked for.
   const target = tryFindRingSize(targetRingSize);
   const closeness = (s: RingSize) => (target ? Math.abs(s.idMm - target.idMm) + 2 * Math.abs(s.wireMm - target.wireMm) : 0);
@@ -270,6 +271,9 @@ export function checkPatternAvailability(
 
 export interface ShoppingLineItem {
   colorIndex: number;
+  ringSize: string;
+  sizeLabel: string; // "" with one ring size, "Large rings" / "Small rings" for Japanese weaves
+  prefKey: string; // key into preferredOffers / priceOverrides
   name: string;
   hex: string;
   metal: MetalId;
@@ -296,7 +300,8 @@ export interface SupplierOrderGroup {
 }
 
 export interface ShoppingPlan {
-  ringSize: string;
+  ringSize: string; // main ring size
+  ringSizes: string[];
   lines: ShoppingLineItem[];
   bySupplier: SupplierOrderGroup[];
   unmatched: ShoppingLineItem[];
@@ -313,7 +318,7 @@ export interface ShoppingPlan {
  */
 export function buildShoppingPlan(
   p: Pattern,
-  colorCounts: ColorCount[],
+  colorCounts: ColorCount[] | { ringSize: string; label: string; colors: ColorCount[] }[],
   opts: {
     sparePct?: number;
     defaultMetal?: MetalId;
@@ -324,23 +329,29 @@ export function buildShoppingPlan(
   const ringSize = p.ringSizes[0];
   const spare = Math.max(0, opts.sparePct ?? 0);
   const defaultMetal = opts.defaultMetal ?? "anodized-aluminum";
+  const groups = colorCounts.length && "colors" in colorCounts[0]
+    ? (colorCounts as { ringSize: string; label: string; colors: ColorCount[] }[])
+    : [{ ringSize, label: "", colors: colorCounts as ColorCount[] }];
 
   const lines: ShoppingLineItem[] = [];
-  for (const cc of colorCounts) {
+  for (const [gi, group] of groups.entries()) for (const cc of group.colors) {
     const sw = p.palette[cc.index];
     if (!sw) continue;
+    const ringSize = group.ringSize;
+    // the main size keeps plain color keys, so choices saved before Japanese weaves still apply
+    const prefKey = gi === 0 ? colorKey(sw) : `${ringSize}|${colorKey(sw)}`;
     const metal = inferColorMetal(sw, defaultMetal);
     const ringsToBuy = spare > 0 ? Math.ceil(cc.count * (1 + spare / 100)) : cc.count;
     const offers = offersForColor(sw, ringSize, defaultMetal);
 
-    const preferred = opts.preferredOffers?.[colorKey(sw)];
+    const preferred = opts.preferredOffers?.[prefKey];
     const selectedOffer =
       (preferred ? offers.find((o) => offerKey(o) === preferred) : undefined) ??
       offers[0] ??
       null;
 
     const packsNeeded = selectedOffer ? Math.ceil(ringsToBuy / Math.max(1, selectedOffer.ringsPerPack)) : 0;
-    const override = opts.priceOverrides?.[colorKey(sw)];
+    const override = opts.priceOverrides?.[prefKey];
     const unitPrice = override !== undefined && override >= 0 ? override : selectedOffer?.price ?? null;
     const currency: Currency = override !== undefined ? "USD" : selectedOffer?.currency ?? "USD";
     const estimatedNativeCost = unitPrice !== null && packsNeeded > 0 ? unitPrice * packsNeeded : null;
@@ -348,6 +359,9 @@ export function buildShoppingPlan(
 
     lines.push({
       colorIndex: cc.index,
+      ringSize,
+      sizeLabel: group.label,
+      prefKey,
       name: sw.name,
       hex: sw.hex,
       metal,
@@ -413,6 +427,7 @@ export function buildShoppingPlan(
   const bySupplier = [...groupMap.values()].sort((a, b) => (b.usdSubtotal ?? 0) - (a.usdSubtotal ?? 0));
   return {
     ringSize,
+    ringSizes: groups.map((g) => g.ringSize),
     lines,
     bySupplier,
     unmatched,

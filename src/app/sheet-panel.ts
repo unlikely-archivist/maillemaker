@@ -1,13 +1,14 @@
 import { trackEvent } from "./analytics.ts";
 import { checkPatternAvailability } from "../core/catalog.ts";
 // Sheet controls: ring size, default metal, color availability notes, grid size (rings / in / cm), expand edges, explicit resize strategy modal, row mode, and 2D drape.
-import { gridForSize, patternStats, sizeRangeText } from "../core/counts.ts";
+import { countSmallRings, gridForSize, patternStats, sizeRangeText } from "../core/counts.ts";
 import { layoutStretch2D, type E41Layout } from "../core/e41-solver.ts";
 import { expandSheet, trimEmptyEdges, trimSheet, type SheetSide } from "../core/edit.ts";
 import { naturalDepth, notchEdge, pointEdge, roundCorners, type Corner, type Edge } from "../core/shapes.ts";
 import { METALS, type MetalId } from "../core/metals.ts";
 import { countTrimmedRings, EMPTY, resized, scaledPattern, type Pattern, type ResizeAnchor, type RowMode } from "../core/pattern.ts";
 import { aspectRatio, customRingSize, customRingSizeProblem, e41FitLabel, findRingSize, isCustomRingSize, RING_SIZES, ringSizeId, ringSizeLabel } from "../core/ring-sizes.ts";
+import { isJapanese, japaneseSizeProblem, smallSizeId, WEAVE_NAMES, weaveOf } from "../core/japanese.ts";
 import { getUnits, lengthUnits, onUnitsChange, setUnits, weightTexts } from "./units.ts";
 import { current, ensureLayouts, layout, onRefresh, refresh, resolveLayout, setPattern, setStatus, state } from "./state.ts";
 
@@ -21,7 +22,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 
 function hasPaintedArtwork(p: Pattern): boolean {
   let first: number | null = null;
-  for (const r of p.rings) {
+  for (const r of [...p.rings, ...(p.smallRings ?? [])]) {
     if (r === EMPTY) return true;
     if (first === null) first = r;
     else if (r !== first) return true;
@@ -29,9 +30,9 @@ function hasPaintedArtwork(p: Pattern): boolean {
   return false;
 }
 
-function renderAvailBox(el: HTMLElement | null, p: Pattern, targetSize: string): void {
+function renderAvailBox(el: HTMLElement | null, p: Pattern, targetSize: string, colors?: Iterable<number>, what = ""): void {
   if (!el) return;
-  const issues = checkPatternAvailability(p, targetSize, p.defaultMetal);
+  const issues = checkPatternAvailability(p, targetSize, p.defaultMetal, colors);
   if (!issues.length) {
     el.hidden = true;
     return;
@@ -41,7 +42,7 @@ function renderAvailBox(el: HTMLElement | null, p: Pattern, targetSize: string):
   if (missing.length === 0) {
     const allSups = [...new Set(issues.flatMap((i) => i.supplierShorts))].slice(0, 5);
     el.className = "avail-note ok";
-    el.textContent = `✓ All ${issues.length} painted color${issues.length === 1 ? "" : "s"} sold in ${targetSize} (${allSups.join(", ")}).`;
+    el.textContent = `✓ All ${issues.length} ${what}painted color${issues.length === 1 ? "" : "s"} sold in ${targetSize} (${allSups.join(", ")}).`;
   } else {
     el.className = "avail-note";
     const lines = missing.map((m) =>
@@ -49,7 +50,7 @@ function renderAvailBox(el: HTMLElement | null, p: Pattern, targetSize: string):
         ? `${m.name} (carried in ${m.alternativeSizes.slice(0, 3).join(", ")})`
         : `${m.name} (custom color)`,
     );
-    el.textContent = `Note: ${issues.length - missing.length} of ${issues.length} colors found in ${targetSize}. Not in catalog for this size: ${lines.join("; ")}.`;
+    el.textContent = `Note: ${issues.length - missing.length} of ${issues.length} ${what}colors found in ${targetSize}. Not in catalog for this size: ${lines.join("; ")}.`;
   }
 }
 
@@ -67,13 +68,18 @@ function render(): void {
   const inch = (mm: number) => `${(mm / 25.4).toFixed(3)} in`;
   const wire = getUnits() === "metric" ? `Wire ${s.wireMm} mm` : `Wire ${s.wireMm} mm (${inch(s.wireMm)})`;
   const id = getUnits() === "metric" ? `ID ${s.idMm} mm` : `ID ${s.idInch ? `${s.idInch}"` : inch(s.idMm)} (${s.idMm} mm)`;
-  for (const txt of [wire, id, `AR ${aspectRatio(s).toFixed(2)} · ${e41FitLabel(s)}`]) {
+  for (const txt of [wire, id, isJapanese(p) ? `AR ${aspectRatio(s).toFixed(2)}` : `AR ${aspectRatio(s).toFixed(2)} · ${e41FitLabel(s)}`]) {
     const chip = document.createElement("span");
     chip.className = "spec-chip";
     chip.textContent = txt;
     info.append(chip);
   }
-  renderAvailBox(document.getElementById("ring-color-avail"), p, p.ringSizes[0]);
+  const jp = isJapanese(p);
+  renderAvailBox(document.getElementById("ring-color-avail"), p, p.ringSizes[0], undefined, jp ? "large-ring " : "");
+  const smallAvail = document.getElementById("small-color-avail");
+  if (jp) renderAvailBox(smallAvail, p, smallSizeId(p), countSmallRings(p).keys(), "small-ring ");
+  else if (smallAvail) smallAvail.hidden = true;
+  renderWeaveSizes(p);
 
   $<HTMLSelectElement>("row-mode").value = p.rowMode;
 
@@ -195,6 +201,7 @@ function buildResizedPattern(req: PendingResize, strategy: string, anchor: Resiz
 
 async function apply(change: {
   ringSize?: string;
+  smallRingSize?: string;
   stretchX?: number;
   stretchY?: number;
   rowMode?: RowMode;
@@ -210,7 +217,8 @@ async function apply(change: {
   const prevStats = patternStats(before, prevL);
 
   let nextBase = before;
-  if (change.ringSize) nextBase = { ...nextBase, ringSizes: [change.ringSize] };
+  if (change.ringSize) nextBase = { ...nextBase, ringSizes: [change.ringSize, ...nextBase.ringSizes.slice(1)] };
+  if (change.smallRingSize && isJapanese(nextBase)) nextBase = { ...nextBase, ringSizes: [nextBase.ringSizes[0], change.smallRingSize] };
   if (change.stretchX !== undefined || change.stretchY !== undefined) {
     const curStretch = state.layouts ? layoutStretch2D(state.layouts, prevL) : { stretchX: 0.5, stretchY: 0.5 };
     nextBase = {
@@ -223,7 +231,7 @@ async function apply(change: {
 
   let layouts;
   try {
-    layouts = await ensureLayouts(nextBase.ringSizes[0]);
+    layouts = await ensureLayouts(nextBase);
   } catch (error) {
     if (seq !== applySeq) return;
     render();
@@ -275,7 +283,7 @@ async function apply(change: {
     await setPattern(finalPattern);
     setStatus("");
   } catch (error) {
-    await ensureLayouts(current().ringSizes[0]);
+    await ensureLayouts(current());
     render();
     setStatus(error instanceof Error ? error.message : String(error), true);
   }
@@ -295,6 +303,7 @@ export function initSheetPanel(): void {
   };
   initCustomRing();
   initUnits();
+  $<HTMLSelectElement>("small-ring-size").onchange = (e) => void apply({ smallRingSize: (e.target as HTMLSelectElement).value });
 
   const metalSel = document.getElementById("default-metal") as HTMLSelectElement | null;
   if (metalSel) {
@@ -395,7 +404,7 @@ export function initSheetPanel(): void {
   const cancelResize = async () => {
     pendingResize = null;
     resizeDlg.close();
-    await ensureLayouts(current().ringSizes[0]);
+    await ensureLayouts(current());
     render();
   };
   $("resize-cancel").onclick = cancelResize;
@@ -501,16 +510,41 @@ const CUSTOM_OPTION = "__custom__";
 let ringOptionsFor = "";
 
 /** The ring size list, named in the chosen units, with the sheet's own custom size and a way to enter one. */
+/** Japanese weaves: the small ring size picker, its warning, and the weave name. */
+function renderWeaveSizes(p: Pattern): void {
+  const jp = isJapanese(p);
+  $("weave-name").textContent = `Weave: ${WEAVE_NAMES[weaveOf(p)]}${jp ? "" : " · start a New sheet to pick a Japanese weave"}`;
+  $("ring-size-label").textContent = jp ? "Large rings" : "Ring size (workable E4-1 sizes)";
+  $("small-size-wrap").hidden = !jp;
+  const warn = $("small-size-warn");
+  warn.hidden = true;
+  if (!jp) return;
+  const small = $<HTMLSelectElement>("small-ring-size");
+  const smallId = smallSizeId(p);
+  const sizes = isCustomRingSize(smallId) ? [findRingSize(smallId), ...RING_SIZES] : RING_SIZES;
+  small.replaceChildren(...sizes.map((s) => {
+    const o = document.createElement("option");
+    o.value = ringSizeId(s);
+    o.textContent = `${ringSizeLabel(s, getUnits())} (AR ${aspectRatio(s).toFixed(1)})`;
+    return o;
+  }));
+  small.value = smallId;
+  const problem = japaneseSizeProblem(weaveOf(p), findRingSize(p.ringSizes[0]), findRingSize(smallId));
+  warn.hidden = !problem;
+  warn.textContent = problem ?? "";
+}
+
 function fillRingSizes(selected: string): void {
   const sel = $<HTMLSelectElement>("ring-size");
-  const key = `${getUnits()}|${selected}`;
+  const jp = isJapanese(current());
+  const key = `${getUnits()}|${selected}|${jp}`;
   if (ringOptionsFor !== key) {
     ringOptionsFor = key;
     const sizes = isCustomRingSize(selected) ? [findRingSize(selected), ...RING_SIZES] : RING_SIZES;
     const opts = sizes.map((s) => {
       const o = document.createElement("option");
       o.value = ringSizeId(s);
-      o.textContent = `${ringSizeLabel(s, getUnits())} (AR ${aspectRatio(s).toFixed(1)} · ${e41FitLabel(s)})`;
+      o.textContent = `${ringSizeLabel(s, getUnits())} (AR ${aspectRatio(s).toFixed(1)}${jp ? "" : ` · ${e41FitLabel(s)}`})`;
       return o;
     });
     const custom = document.createElement("option");

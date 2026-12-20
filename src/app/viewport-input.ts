@@ -1,7 +1,8 @@
 // Mouse, keyboard & iPad touch input on the viewport: painting, eraser, brush sizes, corner-handle & pinch image resize, multi-finger undo/redo.
 import { trackStartedDesign } from "./analytics.ts";
-import { brushDisk, floodFill, lineBetween, lockToStraightLine, mirror, mirrorPoints, replaceColor, rotatePattern, type MirrorMode } from "../core/edit.ts";
-import { EMPTY, getRing, withRings, type Pattern } from "../core/pattern.ts";
+import { brushDisk, floodFill, floodFillSmall, lineBetween, lockToStraightLine, mirror, mirrorRefs, replaceColor, rotatePattern, smallNeighbors, type MirrorMode } from "../core/edit.ts";
+import { isJapanese, smallsAround, smallsPerSlot, WEAVE_SHORT, weaveOf } from "../core/japanese.ts";
+import { EMPTY, getRingRef, withRings, type Pattern, type RingRef } from "../core/pattern.ts";
 import { findRingSize } from "../core/ring-sizes.ts";
 import type { Preview, RingHit } from "./preview.ts";
 import { selectColor } from "./palette-panel.ts";
@@ -37,24 +38,52 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
 
   const activePaintColor = () => (state.tool === "eraser" ? EMPTY : state.color);
 
-  const expandStrokeHits = (p: Pattern, hits: { row: number; col: number }[]) => {
-    const seen = new Set<number>();
-    const out: { row: number; col: number }[] = [];
+  /** The ring under the pointer that the current tool works on (Japanese weaves: limited by the paint setting for brush strokes). */
+  const pickFor = (x: number, y: number, painting = state.tool === "brush" || state.tool === "eraser") => {
+    if (!painting || !isJapanese(current())) return preview.pick(x, y);
+    const t = state.paintTarget;
+    return preview.pick(x, y, t === "both" ? "large" : t);
+  };
+
+  /** A small ring's brush footprint: itself, then its pair, then every small ring touching the same large rings. */
+  const smallDisk = (p: Pattern, h: RingRef): RingRef[] => {
+    if (state.brushSize <= 1) return [h];
+    const mate = smallsPerSlot(p) === 6 ? [{ ...h, small: h.small! ^ 1 }] : [];
+    if (state.brushSize === 2) return [h, ...mate];
+    return [h, ...mate, ...smallNeighbors(p, h)];
+  };
+
+  const expandStrokeHits = (p: Pattern, hits: RingRef[]) => {
+    const seen = new Set<string>();
+    const out: RingRef[] = [];
+    const add = (m: RingRef) => {
+      const key = `${m.row},${m.col},${m.small ?? ""}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(m);
+      }
+    };
     for (const h of hits) {
-      for (const diskPt of brushDisk(p, h, state.brushSize)) {
-        for (const m of mirrorPoints(p, diskPt, state.mirror)) {
-          const key = m.row * p.cols + m.col;
-          if (!seen.has(key)) {
-            seen.add(key);
-            out.push(m);
-          }
+      const disk = h.small !== undefined ? smallDisk(p, h) : brushDisk(p, h, state.brushSize);
+      for (const diskPt of disk) {
+        for (const m of mirrorRefs(p, diskPt, state.mirror)) {
+          add(m);
+          if (m.small === undefined && isJapanese(p) && state.paintTarget === "both") smallsAround(p, m.row, m.col).forEach(add);
         }
       }
     }
     return out;
   };
 
-  const paint = (p: Pattern, hits: { row: number; col: number }[]) => {
+  const sameRing = (a?: RingRef, b?: RingRef) => !!a && !!b && a.row === b.row && a.col === b.col && a.small === b.small;
+
+  const ringName = (p: Pattern, h: RingRef) => {
+    const v = getRingRef(p, h);
+    const colName = v === EMPTY ? (h.small !== undefined ? "left out" : "gap") : p.palette[v]?.name ?? "";
+    return h.small !== undefined ? `Small ring by Col ${h.col + 1} · Row ${h.row + 1} · ${colName}` : `Col ${h.col + 1} · Row ${h.row + 1} · ${colName}`;
+  };
+
+  const paint = (p: Pattern, hits: RingRef[]) => {
     const col = activePaintColor();
     return withRings(p, expandStrokeHits(p, hits).map((h) => ({ ...h, color: col })));
   };
@@ -82,7 +111,13 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
 
   const updateHudIdle = () => {
     const p = current();
-    hud.textContent = `${p.cols} × ${p.rows} rings · ${p.ringSizes[0]}`;
+    hud.textContent = isJapanese(p)
+      ? `${WEAVE_SHORT[weaveOf(p)]} · ${p.cols} × ${p.rows} large rings · ${p.ringSizes[0]} + ${p.ringSizes[1]}`
+      : `${p.cols} × ${p.rows} rings · ${p.ringSizes[0]}`;
+    const wrap = document.getElementById("paint-target-wrap");
+    if (wrap) wrap.hidden = !isJapanese(p);
+    document.getElementById("btn-rotate-cw")?.toggleAttribute("disabled", isJapanese(p));
+    document.getElementById("btn-rotate-ccw")?.toggleAttribute("disabled", isJapanese(p));
   };
   onRefresh(updateHudIdle);
 
@@ -200,11 +235,11 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
       if (hasImage()) drag = { mode: "image", x: e.clientX, y: e.clientY };
       return;
     }
-    const hit = preview.pick(e.clientX, e.clientY);
+    const hit = pickFor(e.clientX, e.clientY);
     if (!hit) return;
     const p = current();
     if (state.tool === "pick") {
-      const pickedColor = getRing(p, hit.row, hit.col);
+      const pickedColor = getRingRef(p, hit);
       selectColor(pickedColor, true);
       const name = pickedColor === EMPTY ? "No ring (gap)" : p.palette[pickedColor]?.name ?? "";
       setStatus(`Picked ${name}`);
@@ -212,10 +247,10 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
     }
     if (state.tool === "fill") {
       trackStartedDesign();
-      return void setPattern(mirrorPoints(p, hit, state.mirror).reduce((q, h) => floodFill(q, h.row, h.col, state.color), p));
+      return void setPattern(mirrorRefs(p, hit, state.mirror).reduce((q, h) => (h.small !== undefined ? floodFillSmall(q, h, state.color) : floodFill(q, h.row, h.col, state.color)), p));
     }
     if (state.tool === "replace") {
-      const fromColor = getRing(p, hit.row, hit.col);
+      const fromColor = getRingRef(p, hit);
       setPattern(replaceColor(p, fromColor, state.color));
       trackStartedDesign();
       const fromName = fromColor === EMPTY ? "gaps" : p.palette[fromColor]?.name ?? "color";
@@ -250,12 +285,10 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
 
     // Hover feedback (for mouse & Apple Pencil hover)
     if (!drag && e.pointerType !== "touch") {
-      const hoverHit = preview.pick(e.clientX, e.clientY);
+      const hoverHit = pickFor(e.clientX, e.clientY);
       if (hoverHit && state.tool !== "pan" && state.tool !== "image") {
         const p = current();
-        const ringColor = getRing(p, hoverHit.row, hoverHit.col);
-        const colName = ringColor === EMPTY ? "gap" : p.palette[ringColor]?.name ?? "";
-        hud.textContent = `Col ${hoverHit.col + 1} · Row ${hoverHit.row + 1} · ${colName}`;
+        hud.textContent = ringName(p, hoverHit);
         if (state.tool === "brush" || state.tool === "eraser") {
           preview.setHoverRings(expandStrokeHits(p, [hoverHit]));
         } else {
@@ -283,10 +316,12 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
       drag.y = e.clientY;
       return;
     }
-    const picked = preview.pick(e.clientX, e.clientY);
-    const hit = picked && e.shiftKey && drag.start ? lockToStraightLine(drag.start, picked) : picked;
-    if (!hit || !drag.working || (drag.last && hit.row === drag.last.row && hit.col === drag.last.col)) return;
-    const path = drag.last ? lineBetween(drag.last, hit) : [hit];
+    const picked = pickFor(e.clientX, e.clientY);
+    const straight = picked && e.shiftKey && drag.start && picked.small === undefined && drag.start.small === undefined;
+    const hit: RingRef | null = straight ? lockToStraightLine(drag.start!, picked) : picked;
+    if (!hit || !drag.working || sameRing(drag.last, hit)) return;
+    // small rings sit between large ones, so a stroke across them paints each one it passes rather than a grid line
+    const path = drag.last && hit.small === undefined && drag.last.small === undefined ? lineBetween(drag.last, hit) : [hit];
     drag.working = paint(drag.working, path);
     drag.last = hit;
     show(drag.working);
@@ -320,6 +355,7 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
 
   // ---------- Toolbar & Zoom Buttons ----------
   const rotate = async (dir: "cw" | "ccw", label: string) => {
+    if (isJapanese(current())) return setStatus("Japanese weaves sit on a hexagonal grid, so they can't turn by 90°. Use Flip instead.");
     const wasAlternating = current().rowMode === "alternating";
     await setPattern(rotatePattern(current(), dir));
     preview.fit();
@@ -361,6 +397,10 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
     preview.setBackdrop(next);
     setStatus(`Backdrop: ${next}`);
   };
+
+  const paintTarget = document.getElementById("paint-target") as HTMLSelectElement;
+  paintTarget.value = state.paintTarget;
+  paintTarget.onchange = () => (state.paintTarget = paintTarget.value as typeof state.paintTarget);
 
   const mirrorMode = document.getElementById("mirror-mode") as HTMLSelectElement;
   mirrorMode.value = state.mirror;
@@ -428,9 +468,7 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
     }
     if (moved) {
       e.preventDefault();
-      const ringColor = getRing(p, kbCursor.row, kbCursor.col);
-      const colName = ringColor === EMPTY ? "gap" : p.palette[ringColor]?.name ?? "";
-      hud.textContent = `Col ${kbCursor.col + 1} · Row ${kbCursor.row + 1} · ${colName}`;
+      hud.textContent = ringName(p, kbCursor);
       preview.setHoverRings(expandStrokeHits(p, [kbCursor]));
     }
   });

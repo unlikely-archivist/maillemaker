@@ -1,4 +1,5 @@
 // Image → E4-1 inlay. Supports both weave-accurate physical mapping (sx/sy spacing) and exact 1:1 pixel-grid mapping.
+import { forEachJoin, isJapanese, newSmallRings, smallIndex, smallRingPlacement, smallSizeId } from "./japanese.ts";
 import { adjustRgb, hexToRgb, labDist2, nearest, rgbToHex, rgbToLab, type Adjust, type Lab, type RGB } from "./color.ts";
 import { labelPixels, readAlpha, readRgb, removeThin, type KnockoutMode, type LabelInput, type TransparentMode } from "./image-labels.ts";
 import type { E41Layout } from "./e41-solver.ts";
@@ -538,6 +539,19 @@ export function imageToPattern(img: Pixels, base: Pattern, l: E41Layout, s: Imag
       }
       return out;
     };
+  } else if (isJapanese(base)) {
+    // Japanese weaves: large rings lie flat, so a large ring shows the color across its own face
+    const n = Math.min(8, Math.max(2, Math.ceil(l.sx / kx)));
+    const disk: [number, number][] = [];
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const dx = ((i + 0.5) / n - 0.5) * l.sx, dy = ((j + 0.5) / n - 0.5) * l.sx;
+      if (Math.hypot(dx, dy) <= l.sx * 0.45) disk.push([dx, dy]);
+    }
+    cellSamples = (r: number, col: number) => {
+      const cx = col * l.sx + (r % 2) * (l.sx / 2) + l.sx / 2, cy = r * l.sy + l.sy / 2;
+      const clampX = (x: number) => Math.min(sheetW - 1e-6, Math.max(0, x)), clampY = (y: number) => Math.min(sheetH - 1e-6, Math.max(0, y));
+      return disk.map(([dx, dy]) => [(clampX(cx + dx) - ox) / kx, (clampY(cy + dy) - oy) / ky] as [number, number]);
+    };
   } else {
     // Physical E4-1 weave mapping: sample only where each ring's metal shows in the finished sheet.
     // Rings lean, so a ring on a color edge takes the color under its visible front, not under its center.
@@ -622,7 +636,8 @@ export function imageToPattern(img: Pixels, base: Pattern, l: E41Layout, s: Imag
   // 4. cleanup and outlines on the ring grid
   let out: Pattern = { ...base, rings };
   // lines need two full visible columns to read in the weave; pixel-exact grid mapping is left as drawn
-  if (!isGrid) {
+  // (Japanese weaves have no columns of leaning rings, so this is E4-1 only)
+  if (!isGrid && !isJapanese(base)) {
     const coverage = (r: number, col: number, color: number) => {
       const pts = cellSamples(r, col);
       return pts.filter(([px, py]) => labelAtPx(px, py) === color).length / Math.max(1, pts.length);
@@ -664,8 +679,31 @@ export function imageToPattern(img: Pixels, base: Pattern, l: E41Layout, s: Imag
   if (s.minRegion > 1) out = cleanupSmallRegions(out, s.minRegion);
   if (s.outlines.length) out = growOutlines(out, s.outlineInto >= 0 ? [s.background, s.outlineInto] : [s.background], s.outlines);
   // Preserve manually cut-out gaps in base pattern only when not explicitly creating gaps from transparent image pixels
-  return {
+  const result = {
     ...out,
     rings: out.rings.map((v, i) => (base.rings[i] === EMPTY && transparent !== "empty" ? EMPTY : v)),
   };
+  if (!isJapanese(base)) return result;
+
+  // 5. Japanese small rings take the color under them, where the join sits between its two large rings
+  const size = tryFindRingSize(smallSizeId(base));
+  const small = (base.smallRings ?? newSmallRings(base, s.background)!).slice();
+  const toPx = (x: number, y: number): [number, number] => {
+    if (isGrid) return [(x / (base.cols * l.sx)) * map.w, (y / (base.rows * l.sy)) * map.h];
+    const cx = Math.min(sheetW - 1e-6, Math.max(0, x)), cy = Math.min(sheetH - 1e-6, Math.max(0, y));
+    return [(cx - ox) / kx, (cy - oy) / ky];
+  };
+  forEachJoin(base, (r, c, k) => {
+    const at = size ? smallRingPlacement(base, r, c, k, l, size).center : [0, 0, 0];
+    const x = at[0] + l.sx / 2, y = at[1] + l.sy / 2;
+    const score = new Map<number, number>();
+    const reach = l.sx * 0.12;
+    for (const [dx, dy] of [[0, 0], [reach, 0], [-reach, 0], [0, reach], [0, -reach]]) {
+      const v = labelAtPx(...toPx(x + dx, y + dy));
+      const label = v === -2 || v === EMPTY ? s.background : v;
+      score.set(label, (score.get(label) ?? 0) + (label === s.background ? 1 : s.detail || 1));
+    }
+    small[smallIndex(base, r, c, k)] = [...score.entries()].sort((a, b) => b[1] - a[1])[0][0];
+  });
+  return { ...result, smallRings: small };
 }

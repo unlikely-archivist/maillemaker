@@ -1,7 +1,8 @@
 // One-click sheet outlines: a point or a V-notch on any edge, and rounded corners.
 // Shapes are cut by each ring's real position in the weave (odd rows sit half a ring over), so slopes and curves are
 // true to the finished piece, then any ring the cut left loose (one link or none) is removed.
-import { linkedNeighbors } from "./edit.ts";
+import { linkedNeighbors, neighbors } from "./edit.ts";
+import { isJapanese } from "./japanese.ts";
 import type { E41Layout } from "./e41-solver.ts";
 import { EMPTY, rowLength, type Pattern } from "./pattern.ts";
 
@@ -47,6 +48,7 @@ export function removeFloating(p: Pattern): Pattern {
 
 /** The four rings a ring would link to in E4-1 (two above, two below), whether or not they exist. */
 function linkSlots(p: Pattern, r: number, c: number): [number, number][] {
+  if (isJapanese(p)) return neighbors(p, r, c); // Japanese rings join all 6 neighbors
   const off = r % 2 === 0 ? -1 : 0;
   return ([[r - 1, c + off], [r - 1, c + off + 1], [r + 1, c + off], [r + 1, c + off + 1]] as [number, number][])
     .filter(([rr, cc]) => rr >= 0 && rr < p.rows && cc >= 0 && cc < rowLength(p, rr));

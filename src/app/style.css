@@ -1346,3 +1346,11 @@ button.imp-swatch-chip:hover { border-color: #777; }
 .custom-ring { margin-top: 8px; padding: 10px; border: 1px solid var(--border-strong); background: #080808; }
 .custom-ring .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 #custom-ring-note.is-error { color: #f0909c; }
+
+/* Japanese weaves: small rings in counts, weave steps and the toolbar */
+.counts-size-row td { font: 600 11px/1.4 var(--font-mono); color: var(--text-dim); padding-top: 8px; text-transform: none; }
+.join-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; width: 100%; }
+.join-label { font: 10.5px/1.3 var(--font-mono); color: var(--text-dim); }
+.dot.small-dot { border-radius: 2px; width: 10px !important; height: 5px !important; }
+.size-tag { text-transform: lowercase; }
+.weave-badge { margin: 0 0 4px; font: 12px/1.4 var(--font-sans); color: var(--text-bright); }

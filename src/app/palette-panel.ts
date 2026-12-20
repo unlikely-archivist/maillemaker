@@ -2,7 +2,8 @@
 import { getSupplier, inferColorMetal, knownColorsFor, nearestStockedColor, SUPPLIER_CATALOG } from "../core/catalog.ts";
 import { fillSheet } from "../core/edit.ts";
 import { getMetal, METALS, type MetalId } from "../core/metals.ts";
-import { colorKey, EMPTY, swapPaletteColor, type PaletteColor } from "../core/pattern.ts";
+import { countAllRings } from "../core/counts.ts";
+import { colorKey, EMPTY, remapColors, swapPaletteColor, usedColors, type PaletteColor } from "../core/pattern.ts";
 import { findRingSize } from "../core/ring-sizes.ts";
 import { $, el } from "./dom.ts";
 import { openRingColorPicker } from "./ring-color-picker.ts";
@@ -305,7 +306,7 @@ function renderPalette(force = false): void {
           const now = current();
           const at = now.palette.findIndex((x) => colorKey(x) === colorKey(c));
           if (at < 0) return;
-          const used = now.rings.filter((r) => r === at).length;
+          const used = countAllRings(now).get(at) ?? 0;
           const merged = now.palette.some((x, j) => j !== at && colorKey(x) === colorKey(ring));
           lastPaletteSig = "";
           lastPaletteLen = 0;
@@ -329,14 +330,13 @@ function renderPalette(force = false): void {
       e.stopPropagation();
       const cur = current();
       if (cur.palette.length <= 1) return;
-      const usedCount = cur.rings.filter((r) => r === i).length;
+      const usedCount = countAllRings(cur).get(i) ?? 0;
       const palette = cur.palette.filter((_, j) => j !== i);
-      const rings = cur.rings.map((r) => (r === EMPTY ? r : r === i ? 0 : r > i ? r - 1 : r));
       if (state.color === i) state.color = 0;
       else if (state.color > i) state.color--;
       lastPaletteSig = "";
       lastPaletteLen = 0;
-      setPattern({ ...cur, palette, rings });
+      setPattern({ ...remapColors(cur, (r) => (r === EMPTY ? r : r === i ? 0 : r > i ? r - 1 : r)), palette });
       if (usedCount > 0) {
         setStatus(`Removed ${c.name} (${usedCount.toLocaleString()} rings reassigned)`, false, true);
       }
@@ -393,20 +393,21 @@ export function initPalettePanel(opts: PaletteHooks): void {
 
   $("btn-reset-palette").onclick = () => {
     const p = current();
-    const keep = p.palette.map((_, i) => i).filter((i) => p.rings.includes(i));
+    const used = usedColors(p);
+    const keep = p.palette.map((_, i) => i).filter((i) => used.has(i));
     if (!keep.length) keep.push(0);
     const removed = p.palette.length - keep.length;
     if (!removed) return void setStatus("Every palette color is in use");
     state.color = Math.max(0, keep.indexOf(state.color));
     lastPaletteSig = "";
     lastPaletteLen = 0;
-    setPattern({ ...p, palette: keep.map((i) => p.palette[i]), rings: p.rings.map((r) => (r === EMPTY ? EMPTY : keep.indexOf(r))) });
+    setPattern({ ...remapColors(p, (r) => (r === EMPTY ? EMPTY : keep.indexOf(r))), palette: keep.map((i) => p.palette[i]) });
     setStatus(`Removed ${removed} unused color${removed === 1 ? "" : "s"}`, false, true);
   };
 
   $("btn-fill-sheet").onclick = () => {
     const p = current();
-    const unique = new Set(p.rings);
+    const unique = new Set([...p.rings, ...(p.smallRings ?? [])]);
     const label = state.color === EMPTY ? "gaps" : p.palette[state.color]?.name ?? "active color";
     // Protect against accidental wipe of finished artwork
     if (unique.size > 1 && !window.confirm(`Fill the entire ${p.cols} × ${p.rows} sheet with ${label}? (You can Undo afterward.)`)) {

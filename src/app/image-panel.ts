@@ -1,5 +1,6 @@
 // Image Studio: visual drag-to-crop + live ring-grid pixelation modal, smart detail size recommendations,
 // main-color extraction, and iPad-friendly tracing overlay move/resize controls.
+import { forEachJoin, isJapanese, joinEndsPresent, joinTarget, perJoin, smallColor } from "../core/japanese.ts";
 import { trackEvent } from "./analytics.ts";
 import { sizeRangeText } from "../core/counts.ts";
 import { lengthUnits } from "./units.ts";
@@ -21,7 +22,7 @@ import {
 import { stockedRingColors } from "../core/catalog.ts";
 import { contentCrop } from "../core/image-labels.ts";
 import { getMetal } from "../core/metals.ts";
-import { colorKey, EMPTY, mergeDuplicateColors, newPattern, resized, rowLength, type PaletteColor, type Pattern } from "../core/pattern.ts";
+import { colorKey, EMPTY, mergeDuplicateColors, newPattern, remapColors, resized, rowLength, usedColors, type PaletteColor, type Pattern } from "../core/pattern.ts";
 import { el } from "./dom.ts";
 import { openRingColorPicker } from "./ring-color-picker.ts";
 import { imageHooks } from "./files.ts";
@@ -328,6 +329,8 @@ function initImportStudioModal(): void {
       palette: basePalette,
       background: 0,
       relax: cur.relax,
+      weave: cur.weave,
+      smallRingSize: cur.ringSizes[1],
     });
     targetPattern.stretchX = cur.stretchX;
     targetPattern.stretchY = cur.stretchY;
@@ -426,9 +429,10 @@ function withSwaps(p: Pattern): Pattern {
 /** Drop colors the picture asked for but no ring ended up using. */
 function withoutUnusedColors(p: Pattern): Pattern {
   if (imp.colorMode !== "extract") return p;
-  const keep = p.palette.map((_, i) => i).filter((i) => p.rings.includes(i));
+  const used = usedColors(p);
+  const keep = p.palette.map((_, i) => i).filter((i) => used.has(i));
   if (!keep.length) return p;
-  return { ...p, palette: keep.map((i) => p.palette[i]), rings: p.rings.map((v) => (v === EMPTY ? EMPTY : keep.indexOf(v))) };
+  return { ...remapColors(p, (v) => (v === EMPTY ? EMPTY : keep.indexOf(v))), palette: keep.map((i) => p.palette[i]) };
 }
 
 const BACKGROUND_HINTS = {
@@ -558,7 +562,7 @@ function refreshImportRecommendations(): void {
   if (chosen) setImportSize(chosen.cols, chosen.rows, chosen.id);
   box.replaceChildren();
   for (const r of recs) {
-    const tmp = { cols: r.cols, rows: r.rows, rowMode: cur.rowMode, ringSizes: cur.ringSizes } as Pattern;
+    const tmp = { cols: r.cols, rows: r.rows, rowMode: cur.rowMode, ringSizes: cur.ringSizes, weave: cur.weave } as Pattern;
     const inches = sizeRangeText(tmp, state.layouts!, lengthUnits()[0]);
     const title = el("strong", {}, `${r.cols} × ${r.rows} rings`);
     if (r.recommended) title.append(el("span", { className: "rec-badge", textContent: "Best" }));
@@ -627,6 +631,8 @@ function updateImportPixelPreview(): void {
     palette: pal,
     background: 0,
     relax: cur.relax,
+    weave: cur.weave,
+    smallRingSize: cur.ringSizes[1],
   });
   const s = buildImportSettings();
   const pat = withSwaps(imageToPattern(source.pixels, target, l, s));
@@ -642,13 +648,37 @@ function updateImportPixelPreview(): void {
   g.fillStyle = "#0b0a0e";
   g.fillRect(0, 0, canvas.width, canvas.height);
   g.lineWidth = wire;
+  const jp = isJapanese(pat);
+  const at = (r: number, c: number): [number, number] => [(c + 0.75 + (r % 2) / 2) * cellX, (r + 1) * cellY];
+  if (jp) {
+    // small rings as short bars across each join, under the large rings
+    const per = perJoin(pat);
+    g.lineWidth = Math.max(1.5, cellX * (per === 2 ? 0.1 : 0.16));
+    forEachJoin(pat, (r, c, k) => {
+      if (!joinEndsPresent(pat, r, c, k)) return;
+      const v = smallColor(pat, r, c, k);
+      if (v === EMPTY) return;
+      const [ax, ay] = at(r, c), [bx, by] = at(...joinTarget(r, c, Math.floor(k / per)));
+      const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len;
+      const side = per === 2 ? (k % 2 === 0 ? 1 : -1) * cellX * 0.08 : 0;
+      const mx = (ax + bx) / 2 - uy * side, my = (ay + by) / 2 + ux * side;
+      g.strokeStyle = pat.palette[v]?.hex ?? "#f0f";
+      g.beginPath();
+      g.moveTo(mx - ux * cellX * 0.17, my - uy * cellX * 0.17);
+      g.lineTo(mx + ux * cellX * 0.17, my + uy * cellX * 0.17);
+      g.stroke();
+    });
+    g.lineWidth = wire * 0.7;
+  }
   for (let r = 0; r < pat.rows; r++) {
     for (let c = 0; c < rowLength(pat, r); c++) {
       const v = pat.rings[r * pat.cols + c];
       if (v === EMPTY) continue;
       g.strokeStyle = pat.palette[v]?.hex ?? "#f0f";
       g.beginPath();
-      g.ellipse((c + 0.75 + (r % 2) / 2) * cellX, (r + 1) * cellY, rx, ry, 0, 0, Math.PI * 2);
+      const [x, y] = at(r, c);
+      if (jp) g.arc(x, y, cellX * 0.3, 0, Math.PI * 2);
+      else g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
       g.stroke();
     }
   }

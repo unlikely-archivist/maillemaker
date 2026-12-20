@@ -3,6 +3,7 @@ import { pickLayout, pickLayout2D, type E41Layout } from "../core/e41-solver.ts"
 import type { MirrorMode } from "../core/edit.ts";
 import { commit, createHistory, redo, undo, type History } from "../core/history.ts";
 import { newPattern, type PaletteColor, type Pattern } from "../core/pattern.ts";
+import { ensureSmallRings, isJapanese, japaneseLayouts, smallSizeId } from "../core/japanese.ts";
 import { findRingSize } from "../core/ring-sizes.ts";
 import { getLayouts } from "./layouts.ts";
 
@@ -39,6 +40,8 @@ export const state = {
   tool: "brush" as Tool,
   brushSize: 1,
   mirror: "off" as MirrorMode,
+  /** Japanese weaves: which rings the brush paints. "both" paints a large ring and every small ring joined to it. */
+  paintTarget: "any" as "any" | "large" | "small" | "both",
   color: 0,
   viewMode: "3d" as ViewMode,
   backdrop: "dark" as BackdropMode,
@@ -132,7 +135,19 @@ export function setStatus(text: string, isError = false, withUndo = false): void
 }
 
 let layoutReqSeq = 0;
-export async function ensureLayouts(sizeId: string): Promise<E41Layout[]> {
+/** Valid spacings for a sheet: E4-1 solved for its ring size, or a Japanese weave's large-ring grid for its two sizes. */
+export async function ensureLayouts(target: string | Pattern): Promise<E41Layout[]> {
+  if (typeof target !== "string" && isJapanese(target)) {
+    const key = `${target.weave}|${target.ringSizes[0]}|${smallSizeId(target)}`;
+    if (state.layoutsFor !== key || !state.layouts) {
+      ++layoutReqSeq;
+      document.getElementById("busy")!.hidden = true;
+      state.layouts = japaneseLayouts(findRingSize(target.ringSizes[0]), findRingSize(smallSizeId(target)));
+      state.layoutsFor = key;
+    }
+    return state.layouts;
+  }
+  const sizeId = typeof target === "string" ? target : target.ringSizes[0];
   if (state.layoutsFor !== sizeId || !state.layouts) {
     const seq = ++layoutReqSeq;
     const busy = document.getElementById("busy")!;
@@ -154,7 +169,7 @@ export async function ensureLayouts(sizeId: string): Promise<E41Layout[]> {
 
 export async function refresh(): Promise<void> {
   try {
-    await ensureLayouts(current().ringSizes[0]);
+    await ensureLayouts(current());
   } catch (e) {
     setStatus(e instanceof Error ? e.message : String(e), true);
     return;
@@ -165,6 +180,7 @@ export async function refresh(): Promise<void> {
 
 /** Replace a draft's pattern (one undo step) and redraw. Writing to Claude's draft switches the view to it. */
 export async function setPattern(next: Pattern, draft: DraftName = state.view): Promise<void> {
+  next = ensureSmallRings(next);
   state.docs[draft] = commit(state.docs[draft] ?? createHistory(next), next);
   if (draft === "claude") state.view = "claude";
   await refresh();

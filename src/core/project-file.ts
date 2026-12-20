@@ -51,7 +51,11 @@ export const patternSchema = z
       "niobium",
       "gold-filled",
     ]).optional(),
+    weave: z.enum(["e41", "jpn12-2", "jpn6-1"]).optional(),
+    smallRings: z.array(z.number().int().min(-1)).optional(),
   })
+  .refine((p) => !p.weave || p.weave === "e41" || (p.ringSizes.length >= 2 && p.smallRings?.length === p.cols * p.rows * (p.weave === "jpn12-2" ? 6 : 3)), "small ring list doesn't match the Japanese weave grid")
+  .refine((p) => (p.smallRings ?? []).every((c) => c < p.palette.length), "a small ring uses a color that isn't in the palette")
   .refine((p) => p.rings.length === p.cols * p.rows && p.sizeIndex.length === p.rings.length, "ring arrays don't match the grid size")
   .refine((p) => p.rings.every((c) => c < p.palette.length), "a ring uses a color that isn't in the palette");
 

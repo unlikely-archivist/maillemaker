@@ -25,10 +25,12 @@ function renderStats(): void {
     if (sub) card.append(el("span", { className: "m-sub", textContent: sub }));
     cards.append(card);
   };
-  const usedMetalIds = [...new Set(s.colors.map((c) => inferColorMetal(p.palette[c.index], p.defaultMetal)))];
+  const usedMetalIds = [...new Set(s.groups.flatMap((g) => g.colors).map((c) => inferColorMetal(p.palette[c.index], p.defaultMetal)))];
   const allPrecious = usedMetalIds.length > 0 && usedMetalIds.every((m) => isPreciousMetal(m));
   const [weightMain, weightSub] = weightTexts(s.weightGrams, allPrecious);
-  addCard("Total Rings", s.total.toLocaleString(), `${p.cols} × ${p.rows} grid`);
+  addCard("Total Rings", s.total.toLocaleString(), s.groups.length > 1
+    ? `${s.groups[0].total.toLocaleString()} large + ${s.groups[1].total.toLocaleString()} small`
+    : `${p.cols} × ${p.rows} grid`);
   const unbroken = (t: string) => t.replaceAll("–", "–\u2060").replace(/ (?=in|cm|×)/g, "\u00a0"); // wrap only after ×
   const [lenMain, lenSub] = lengthUnits();
   addCard("Est. Size", unbroken(sizeRangeText(p, state.layouts!, lenMain)), unbroken(sizeRangeText(p, state.layouts!, lenSub)));
@@ -71,22 +73,31 @@ function renderStats(): void {
   table.replaceChildren();
   const head = table.insertRow();
   for (const t of ["Color", spare > 0 ? `Need (+${spare}%)` : "Rings"]) head.append(el("th", { textContent: t }));
-  for (const c of s.colors) {
-    const tr = table.insertRow();
-    const dot = el("span", { className: "dot" });
-    dot.style.background = c.hex;
-    const finish = tr.insertCell();
-    finish.append(dot, c.name);
-    const material = p.palette[c.index]?.material;
-    if (material?.ringSize === p.ringSizes[0]) {
-      finish.append(el("a", { className: "sku", href: material.url, target: "_blank", rel: "noopener noreferrer", textContent: material.sku, title: material.supplier }));
+  for (const g of s.groups) {
+    if (g.label) {
+      const sub = table.insertRow();
+      sub.className = "counts-size-row";
+      const cell = sub.insertCell();
+      cell.colSpan = 2;
+      cell.textContent = `${g.label} · ${g.ringSize}`;
     }
-    const need = spare > 0 ? Math.ceil(c.count * (1 + spare / 100)) : c.count;
-    tr.insertCell().textContent = need.toLocaleString();
+    for (const c of g.colors) {
+      const tr = table.insertRow();
+      const dot = el("span", { className: "dot" });
+      dot.style.background = c.hex;
+      const finish = tr.insertCell();
+      finish.append(dot, c.name);
+      const material = p.palette[c.index]?.material;
+      if (material?.ringSize === g.ringSize) {
+        finish.append(el("a", { className: "sku", href: material.url, target: "_blank", rel: "noopener noreferrer", textContent: material.sku, title: material.supplier }));
+      }
+      const need = spare > 0 ? Math.ceil(c.count * (1 + spare / 100)) : c.count;
+      tr.insertCell().textContent = need.toLocaleString();
+    }
   }
 
   $("rows").textContent = rowChartText(p);
-  renderShopping(p, s.colors);
+  renderShopping(p, s.groups);
   renderWeaveGuide(p);
 }
 

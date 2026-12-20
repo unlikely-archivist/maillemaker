@@ -164,9 +164,14 @@
             <button type="button" class="seg" data-units="imperial">Inches</button>
             <button type="button" class="seg" data-units="metric">Metric</button>
           </div>
-          <label class="field spaced-sm">Ring size (workable E4-1 sizes)
+          <p class="weave-badge spaced-sm" id="weave-name"></p>
+          <label class="field spaced-sm"><span id="ring-size-label">Ring size (workable E4-1 sizes)</span>
             <select id="ring-size"></select>
           </label>
+          <label class="field spaced-sm" id="small-size-wrap" hidden>Small rings
+            <select id="small-ring-size"></select>
+          </label>
+          <p class="hint warn-text" id="small-size-warn" hidden></p>
           <div id="custom-ring" class="custom-ring" hidden>
             <p class="hint" style="margin:0 0 6px;">Enter your rings' measurements in mm. Calipers work best: measure a few rings and average them.</p>
             <label class="field">Wire thickness (mm)
@@ -191,6 +196,7 @@
           </div>
           <div class="ring-spec-chips" id="ring-info"></div>
           <div id="ring-color-avail" class="avail-note" hidden></div>
+          <div id="small-color-avail" class="avail-note" hidden></div>
           <label class="field spaced-sm">Default sheet metal (for weight &amp; estimates)
             <select id="default-metal"></select>
           </label>
@@ -369,6 +375,15 @@
 
             <span class="sep hide-phone"></span>
 
+            <label class="mirror-select" id="paint-target-wrap" title="Which rings the brush paints in a Japanese weave" hidden>
+              <select id="paint-target" aria-label="Rings to paint">
+                <option value="any">Paint: Ring under brush</option>
+                <option value="large">Large rings only</option>
+                <option value="small">Small rings only</option>
+                <option value="both">Large + their small rings</option>
+              </select>
+            </label>
+
             <label class="mirror-select" title="Mirror strokes symmetrically">
               <select id="mirror-mode" aria-label="Mirror mode">
                 <option value="off">Mirror: Off</option>
@@ -535,9 +550,22 @@
           <input id="new-project-name" type="text" value="Untitled Inlay" maxlength="80" />
         </label>
 
-        <label class="field">Ring size (all verified workable for E4-1)
+        <label class="field">Weave
+          <select id="new-weave">
+            <option value="e41">European 4-in-1</option>
+            <option value="jpn12-2">Japanese 12-in-2 (large + doubled small rings)</option>
+            <option value="jpn6-1">Japanese 6-in-1 (large + small rings)</option>
+          </select>
+        </label>
+
+        <label class="field"><span id="new-ring-size-label">Ring size (all verified workable for E4-1)</span>
           <select id="new-ring-size"></select>
         </label>
+
+        <label class="field" id="new-small-size-wrap" hidden>Small rings
+          <select id="new-small-size"></select>
+        </label>
+        <p class="hint warn-text" id="new-weave-warn" hidden></p>
 
         <div class="micro-label spaced-sm">Sheet size, in rings</div>
         <div class="template-grid">
