@@ -3,6 +3,7 @@ import { pickLayout, pickLayout2D, type E41Layout } from "../core/e41-solver.ts"
 import type { MirrorMode } from "../core/edit.ts";
 import { commit, createHistory, redo, undo, type History } from "../core/history.ts";
 import { newPattern, type PaletteColor, type Pattern } from "../core/pattern.ts";
+import type { ProjectFile } from "../core/project-file.ts";
 import { ensureSmallRings, isJapanese, japaneseLayouts, smallSizeId } from "../core/japanese.ts";
 import { findRingSize } from "../core/ring-sizes.ts";
 import { getLayouts } from "./layouts.ts";
@@ -53,9 +54,19 @@ export const state = {
   priceOverrides: {} as Record<string, number>,
 };
 
+export function projectMetadata() {
+  return {
+    projectName: state.projectName,
+    ringsPerHour: state.ringsPerHour ?? null,
+    completedRows: [...state.completedRows].sort((a, b) => a - b),
+    sparePct: state.sparePct,
+    preferredOffers: state.preferredOffers,
+    priceOverrides: state.priceOverrides,
+  };
+}
+
 // What the last downloaded or opened project file held. A null pattern means the design was never downloaded.
-const metaKey = () =>
-  JSON.stringify([state.projectName, state.imageRevision, state.ringsPerHour ?? null, [...state.completedRows].sort((a, b) => a - b)]);
+const metaKey = () => JSON.stringify([state.imageRevision, projectMetadata()]);
 let savedPattern: Pattern | null = state.docs.mine!.present;
 let savedMeta = metaKey();
 
@@ -216,13 +227,18 @@ export function undoRedo(isRedo: boolean): Promise<void> {
   return refresh();
 }
 
-export function resetDocs(p: Pattern, projectName?: string, completedRows: number[] = []): Promise<void> {
+export function resetDocs(
+  p: Pattern,
+  projectName?: string,
+  settings: Pick<ProjectFile, "completedRows" | "sparePct" | "preferredOffers" | "priceOverrides"> = {},
+): Promise<void> {
   state.docs = { mine: createHistory(p), claude: null };
   state.view = "mine";
   state.highlightedRow = null;
-  state.completedRows = new Set(completedRows);
-  state.preferredOffers = {};
-  state.priceOverrides = {};
+  state.completedRows = new Set(settings.completedRows);
+  state.sparePct = settings.sparePct ?? 0;
+  state.preferredOffers = settings.preferredOffers ?? {};
+  state.priceOverrides = settings.priceOverrides ?? {};
   if (projectName !== undefined) state.projectName = projectName;
   markSaved();
   notifyMetaChange();

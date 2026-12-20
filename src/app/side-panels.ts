@@ -72,6 +72,7 @@ function renderStats(): void {
   }
 
   const spare = state.sparePct;
+  ($("spare-pct") as HTMLSelectElement).value = String(spare);
   const table = $("counts") as HTMLTableElement;
   table.replaceChildren();
   const head = table.insertRow();
@@ -166,6 +167,7 @@ export function initSidePanels(opts: Parameters<typeof initPalettePanel>[0] & Pa
   // Spare % selector
   ($("spare-pct") as HTMLSelectElement).onchange = (e) => {
     state.sparePct = Number((e.target as HTMLSelectElement).value) || 0;
+    notifyMetaChange();
     renderStats();
   };
 

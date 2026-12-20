@@ -66,6 +66,9 @@ export const projectSchema = z.object({
   pattern: patternSchema,
   ringsPerHour: z.number().positive().nullable().optional(),
   completedRows: z.array(z.number().int().nonnegative()).optional(),
+  sparePct: z.number().refine((n) => [0, 5, 10].includes(n), "unknown spare ring percentage").optional(),
+  preferredOffers: z.record(z.string(), z.string()).optional(),
+  priceOverrides: z.record(z.string(), z.number().nonnegative()).optional(),
   image: z
     .object({
       dataUrl: z.string(),
