@@ -178,7 +178,7 @@
             <li>If you pick a shade with the square under <b>Pick</b>, the color is renamed after the closest ring sold in your size. That's the ring the shopping list buys.</li>
             <li>The <b>×</b> removes a color. Any rings using it switch to color 1.</li>
             <li><b>Clear unused</b> removes colors that aren't on the sheet.</li>
-            <li><b>Fill sheet</b> paints every ring with the active color, and fills gaps too.</li>
+            <li><b>Fill sheet</b> paints every ring with the active color, and fills gaps too if <b>Lock gaps</b> is off.</li>
           </ul>
         </section>
 
@@ -189,7 +189,7 @@
             <table class="man-table">
               <thead><tr><th>Tool</th><th>Key</th><th>What it does</th></tr></thead>
               <tbody>
-                <tr><th>Brush</th><td><kbd>B</kbd></td><td>Paints rings and puts rings back into gaps. Hold <kbd>Shift</kbd> while dragging for a straight line.</td></tr>
+                <tr><th>Brush</th><td><kbd>B</kbd></td><td>Paints rings. Hold <kbd>Shift</kbd> while dragging for a straight line: across, up and down, or along the weave's diagonal. You can run past the edge of the sheet without stopping the line.</td></tr>
                 <tr><th>Gap</th><td><kbd>E</kbd></td><td>Removes rings. See <a href="#shape">Cut a shape</a>.</td></tr>
                 <tr><th>Fill</th><td><kbd>F</kbd></td><td>Recolors one connected area of the same color.</td></tr>
                 <tr><th>Pick</th><td><kbd>I</kbd></td><td>Copies the color of the ring you click.</td></tr>
@@ -219,7 +219,7 @@
 
         <section id="shape">
           <h2>Cut a shape</h2>
-          <p>A sheet starts as a rectangle. Remove rings with <b>Gap</b> to make a pointed banner, a curved edge or a hole. To undo a cut, paint over it with the brush.</p>
+          <p>A sheet starts as a rectangle. Remove rings with <b>Gap</b> to make a pointed banner, a curved edge or a hole. <b>Lock gaps</b> in the toolbar keeps cut-outs empty while you paint. Turn it off to put rings back with the brush.</p>
           <div class="man-trio">
             <figure><img src="/docs/shape-cut.png" width="700" height="703" loading="lazy" alt="Silver sheet cut to a pointed banner shape around a wyvern" /><figcaption>Cut the outline</figcaption></figure>
             <figure><img src="/docs/shape-border.png" width="700" height="703" loading="lazy" alt="The same banner with a copper and red border" /><figcaption>Paint a border</figcaption></figure>
@@ -228,13 +228,14 @@
           <figure class="man-side">
             <img src="/docs/shape-edges.png" width="562" height="642" loading="lazy" alt="The Shape the edges panel in the Sheet tab, set to a point on the bottom edge, 10 rows deep, with a Cut shape button" />
           </figure>
-          <p>For the common outlines, open <b>Shape the edges</b> in the <b>Sheet</b> tab. Pick a shape, then click <b>Cut shape</b>:</p>
+          <p>For the common outlines, open <b>Shape the edges</b> in the <b>Sheet</b> tab. Pick a shape and adjust it while the canvas shows the result, then click <b>Cut shape</b>:</p>
           <ul>
             <li><b>Point</b> tapers one edge to a tip in its middle, like the end of a banner.</li>
             <li><b>V-notch</b> cuts a V into the middle of one edge, leaving two tails like a swallowtail.</li>
             <li><b>Round corners</b> curves all four corners, or just the top or bottom two.</li>
           </ul>
-          <p>The slider sets how deep the point or notch goes, or how round the corners are. It starts at a 45° slope, measured on the woven sheet rather than the grid. Cuts follow where each ring really sits, and any ring the cut would leave hanging loose is removed too. Each cut is one step, so <b>Undo</b> puts it back. You can stack them, for example a point on the bottom and rounded top corners.</p>
+          <p>The slider sets how deep the point or notch goes, or how round the corners are. Rows sit half a ring apart, so only some slopes step in evenly. The slider for points and notches stops only at those, and starts at the even one closest to 45° on the woven sheet. For a side point centered on one ring, use an odd number of rows. Cuts follow where each ring really sits, and any ring the cut would leave hanging loose is removed too. Each cut is one step, so <b>Undo</b> puts it back. You can stack them, for example a point on the bottom and rounded top corners.</p>
+          <p>To outline the piece, choose a color, open <b>Add a border</b> in the <b>Sheet</b> tab, pick a width and click <b>Add border</b>. It follows points, notches and any cut along the edge. Holes inside the piece are left alone.</p>
           <p>Once you have gaps, <b>Materials</b> checks that the piece will hold together:</p>
           <dl class="man-defs">
             <dt>1 solid piece</dt><dd>Everything is linked. You're ready to weave.</dd>
@@ -368,7 +369,7 @@
                 <tr><td><kbd>B</kbd> <kbd>E</kbd> <kbd>F</kbd> <kbd>I</kbd> <kbd>R</kbd> <kbd>H</kbd> <kbd>M</kbd></td><td>Brush, Gap, Fill, Pick, Replace, Hand, Image</td></tr>
                 <tr><td><kbd>1</kbd> to <kbd>9</kbd></td><td>Choose a palette color</td></tr>
                 <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Smaller or larger brush</td></tr>
-                <tr><td><kbd>Shift</kbd> + drag</td><td>Straight line</td></tr>
+                <tr><td><kbd>Shift</kbd> + drag</td><td>Straight line, diagonals included</td></tr>
                 <tr><td><kbd>Space</kbd> + drag</td><td>Slide the view</td></tr>
                 <tr><td><kbd>+</kbd> <kbd>-</kbd> <kbd>0</kbd></td><td>Zoom in, zoom out, fit the sheet</td></tr>
                 <tr><td><kbd>G</kbd> <kbd>V</kbd> <kbd>O</kbd></td><td>Guides, 3D or 2D, picture overlay</td></tr>
@@ -402,6 +403,8 @@
             <dd>Autosave belongs to one browser on one device, so check you're using the same one. If you've saved a project file, click <b>Open</b> and choose it.</dd>
             <dt>Dragging moves the sheet instead of painting</dt>
             <dd>The Hand tool is on. Press <kbd>B</kbd>.</dd>
+            <dt>The brush won't paint a gap</dt>
+            <dd>Gaps are locked. Click <b>Lock gaps</b> in the toolbar to turn it off.</dd>
             <dt>Painting removes rings</dt>
             <dd>The Gap color is selected. Click a numbered color.</dd>
             <dt>Paint appears in places I didn't click</dt>

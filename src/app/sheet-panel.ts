@@ -4,7 +4,7 @@ import { checkPatternAvailability } from "../core/catalog.ts";
 import { countSmallRings, gridForSize, patternStats, sizeRangeText } from "../core/counts.ts";
 import { layoutStretch2D, type E41Layout } from "../core/e41-solver.ts";
 import { expandSheet, trimEmptyEdges, trimSheet, type SheetSide } from "../core/edit.ts";
-import { naturalDepth, notchEdge, pointEdge, roundCorners, type Corner, type Edge } from "../core/shapes.ts";
+import { addBorder, cleanSlopes, naturalDepth, notchEdge, pointEdge, roundCorners, type Corner, type Edge, type Slope } from "../core/shapes.ts";
 import { METALS, type MetalId } from "../core/metals.ts";
 import { countTrimmedRings, EMPTY, resized, scaledPattern, type Pattern, type ResizeAnchor, type RowMode } from "../core/pattern.ts";
 import { aspectRatio, customRingSize, customRingSizeProblem, e41FitLabel, findRingSize, isCustomRingSize, RING_SIZES, ringSizeId, ringSizeLabel } from "../core/ring-sizes.ts";
@@ -13,6 +13,7 @@ import { IS_BETA } from "./channel.ts";
 import { getUnits, lengthUnits, onUnitsChange, setUnits, weightTexts } from "./units.ts";
 import { current, ensureLayouts, layout, onRefresh, refresh, resolveLayout, setPattern, setStatus, state } from "./state.ts";
 
+import type { Preview } from "./preview.ts";
 import { readSizeMode, writeSizeMode, type SizeMode } from "./sheet-size-preference.ts";
 
 const MM_PER = { in: 25.4, cm: 10, rings: 1 };
@@ -290,7 +291,7 @@ async function apply(change: {
   }
 }
 
-export function initSheetPanel(): void {
+export function initSheetPanel(preview: Preview): void {
   sizeMode = readSizeMode();
   const sel = $<HTMLSelectElement>("ring-size");
   sel.onchange = () => {
@@ -373,7 +374,9 @@ export function initSheetPanel(): void {
     setStatus(`Trimmed empty edges: ${cur.cols} × ${cur.rows} → ${next.cols} × ${next.rows}`, false, true);
   };
 
-  initShapeControls();
+  const propose = initProposals(preview);
+  initShapeControls(propose);
+  initBorderControls(propose);
 
   const sxInput = $<HTMLInputElement>("stretch-x");
   const syInput = $<HTMLInputElement>("stretch-y");
@@ -437,24 +440,51 @@ export function initSheetPanel(): void {
   onRefresh(render);
 }
 
-/** "Shape the edges": one-click points, V-notches and rounded corners, each undoable. */
-function initShapeControls(): void {
-  const kind = document.getElementById("shape-kind") as HTMLSelectElement | null;
-  if (!kind) return;
+/** Shows a change on the canvas before it's made. Any real change to the design replaces it. */
+let clearProposal = () => {};
+function initProposals(preview: Preview): (box: HTMLElement, note: HTMLElement, next: Pattern, text: string) => void {
+  let shown: { box: HTMLElement; note: HTMLElement } | null = null;
+  const draw = (p: Pattern) => {
+    const l = layout();
+    if (l) preview.setPattern(p, l, findRingSize(p.ringSizes[0]));
+  };
+  const forget = () => {
+    if (shown) shown.note.textContent = "";
+    shown = null;
+  };
+  clearProposal = () => {
+    if (!shown) return;
+    forget();
+    draw(current());
+  };
+  onRefresh(forget); // the refresh itself redraws the real design
+  // Moving on to anything but looking around drops the preview, so it can't be mistaken for the design or exported.
+  document.addEventListener("pointerdown", (e) => {
+    const at = e.target as HTMLElement;
+    if (shown && !shown.box.contains(at) && !at.closest("#viewport, #toolbar-swatches, #btn-zoom-in, #btn-zoom-out, #btn-fit, #btn-view-mode")) clearProposal();
+  }, true);
+  return (box, note, next, text) => {
+    if (shown && shown.note !== note) forget();
+    shown = { box, note };
+    note.textContent = text;
+    draw(next);
+  };
+}
+
+/** "Shape the edges": points, V-notches and rounded corners, previewed as you adjust them. */
+function initShapeControls(propose: ReturnType<typeof initProposals>): void {
+  const kind = $<HTMLSelectElement>("shape-kind");
   const edge = $<HTMLSelectElement>("shape-edge");
   const corners = $<HTMLSelectElement>("shape-corners");
   const size = $<HTMLInputElement>("shape-size");
-  const sizeVal = $("shape-size-val");
-  const sizeLabel = $("shape-size-label");
-  const ends = $("shape-size-ends");
+  const box = $<HTMLDetailsElement>("shape-details");
+  let slopes: Slope[] = []; // points and notches: the slider steps through these
 
-  const unit = (): string => {
-    if (kind.value === "round") return "rings";
-    return edge.value === "top" || edge.value === "bottom" ? "rows" : "rings";
-  };
+  const amount = () => (kind.value === "round" ? Number(size.value) : slopes[Number(size.value)]?.depth ?? 1);
   const showVal = () => {
-    const n = Number(size.value);
-    sizeVal.textContent = `${n} ${n === 1 ? unit().replace(/s$/, "") : unit()}`;
+    const n = amount();
+    const unit = kind.value !== "round" && (edge.value === "top" || edge.value === "bottom") ? "row" : "ring";
+    $("shape-size-val").textContent = `${n} ${unit}${n === 1 ? "" : "s"}`;
   };
   /** Reset the slider to a sensible size for this shape on this sheet. */
   const reset = () => {
@@ -464,19 +494,43 @@ function initShapeControls(): void {
     const round = kind.value === "round";
     $("shape-edge-field").hidden = round;
     $("shape-corners-field").hidden = !round;
-    sizeLabel.textContent = round ? "Corner radius" : "Depth";
+    $("shape-size-label").textContent = round ? "Corner radius" : "Depth";
+    const ends = $("shape-size-ends");
     ends.firstElementChild!.textContent = round ? "Slight" : "Blunt";
     ends.lastElementChild!.textContent = round ? "Very round" : "Long";
     const e = edge.value as Edge;
-    const span = round ? Math.floor(Math.min(p.cols, p.rows) / 2) : e === "top" || e === "bottom" ? p.rows - 1 : p.cols - 1;
-    size.max = String(Math.max(1, span));
-    const def = round ? Math.max(1, Math.round(Math.min(p.cols, p.rows) / 6)) : naturalDepth(p, l, e);
-    size.value = String(Math.min(def, Math.max(1, span)));
+    if (round) {
+      const span = Math.max(1, Math.floor(Math.min(p.cols, p.rows) / 2));
+      size.min = "1";
+      size.max = String(span);
+      size.value = String(Math.min(span, Math.max(1, Math.round(Math.min(p.cols, p.rows) / 6))));
+    } else {
+      const v = kind.value as "point" | "notch";
+      slopes = cleanSlopes(p, e, v);
+      const depth = naturalDepth(p, l, e, v);
+      size.min = "0";
+      size.max = String(Math.max(0, slopes.length - 1));
+      size.value = String(Math.max(0, slopes.findIndex((s) => s.depth === depth)));
+    }
+    $("shape-parity").hidden = round || e === "top" || e === "bottom" || p.rows % 2 === 1;
     showVal();
   };
-  kind.onchange = reset;
-  edge.onchange = reset;
-  size.oninput = showVal;
+  const shaped = (p: Pattern, l: E41Layout): Pattern => {
+    if (kind.value === "round") return roundCorners(p, l, corners.value.split(",") as Corner[], amount());
+    return (kind.value === "point" ? pointEdge : notchEdge)(p, l, edge.value as Edge, amount());
+  };
+  const show = () => {
+    showVal();
+    const cur = current(), l = layout();
+    if (!l) return;
+    const next = shaped(cur, l);
+    const removed = countRings(cur) - countRings(next);
+    propose(box, $("shape-note"), next, removed ? `Preview: removes ${removed} ring${removed === 1 ? "" : "s"}.` : "Nothing to cut here.");
+  };
+  kind.onchange = edge.onchange = () => { reset(); show(); };
+  corners.onchange = show;
+  size.oninput = show;
+  box.ontoggle = () => (box.open ? show() : clearProposal());
   // Keep the default in step when the sheet itself changes size.
   let lastDims = "";
   onRefresh(() => {
@@ -489,25 +543,37 @@ function initShapeControls(): void {
     const cur = current();
     const l = layout();
     if (!l) return setStatus("Ring size is still loading. Try again in a moment.", true);
-    const n = Number(size.value);
-    let next: Pattern;
-    let what: string;
-    if (kind.value === "round") {
-      const ks = corners.value.split(",") as Corner[];
-      next = roundCorners(cur, l, ks, n);
-      what = `Rounded ${ks.length === 4 ? "all four corners" : corners.selectedOptions[0].textContent!.toLowerCase() + " corners"}`;
-    } else {
-      const e = edge.value as Edge;
-      next = kind.value === "point" ? pointEdge(cur, l, e, n) : notchEdge(cur, l, e, n);
-      what = `${kind.value === "point" ? "Pointed" : "Notched"} the ${e} edge`;
-    }
+    const next = shaped(cur, l);
+    const what = kind.value === "round"
+      ? `Rounded ${corners.value.split(",").length === 4 ? "all four corners" : corners.selectedOptions[0].textContent!.toLowerCase() + " corners"}`
+      : `${kind.value === "point" ? "Pointed" : "Notched"} the ${edge.value} edge`;
     const removed = countRings(cur) - countRings(next);
-    if (next === cur || removed <= 0) return setStatus("Nothing to cut: that edge already has this shape", true);
+    if (removed <= 0) return setStatus("Nothing to cut: that edge already has this shape", true);
     setPattern(next);
     trackEvent(`shape/${kind.value}`, `Shape tool: ${kind.selectedOptions[0]?.textContent ?? kind.value}`);
     setStatus(`${what} (${removed} rings removed). Undo puts them back.`, false, true);
   };
   reset();
+}
+
+/** "Add a border": color the outline, cut edges included, in the active color. */
+function initBorderControls(propose: ReturnType<typeof initProposals>): void {
+  const width = $<HTMLSelectElement>("border-width");
+  const box = $<HTMLDetailsElement>("border-details");
+  const colorName = () => current().palette[state.color]?.name ?? "";
+  const show = () => {
+    if (state.color === EMPTY) return void ($("border-note").textContent = "Pick a color first. Gap is selected now.");
+    propose(box, $("border-note"), addBorder(current(), state.color, Number(width.value)), `Preview: ${colorName()} border.`);
+  };
+  width.onchange = show;
+  document.addEventListener("colorselected", () => { if (box.open && box.offsetParent) show(); });
+  box.ontoggle = () => (box.open ? show() : clearProposal());
+  $<HTMLButtonElement>("border-apply").onclick = () => {
+    if (state.color === EMPTY) return setStatus("Pick a color for the border first", true);
+    setPattern(addBorder(current(), state.color, Number(width.value)));
+    trackEvent("border", "Add border");
+    setStatus(`Added a ${colorName()} border`, false, true);
+  };
 }
 
 function countRings(p: Pattern): number {

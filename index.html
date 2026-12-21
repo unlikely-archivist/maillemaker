@@ -142,7 +142,7 @@
             <span></span>
           </div>
           <div id="palette"></div>
-          <p class="hint">Click a numbered square (or keys <kbd>1</kbd>–<kbd>9</kbd>) to paint. Brush also fills cut-out gaps back in. Press <kbd>E</kbd> for Gap.</p>
+          <p class="hint">Click a numbered square (or keys <kbd>1</kbd>–<kbd>9</kbd>) to paint. To put rings back into gaps, turn off <b>Lock gaps</b>. Press <kbd>E</kbd> for Gap.</p>
 
           <div class="section-head spaced">
             <h3>Known Ring Colors</h3>
@@ -299,7 +299,7 @@
 
           <details class="card-details" id="shape-details">
             <summary>Shape the edges (points, V-notches, round corners)</summary>
-            <p class="hint" style="margin:0 0 6px;">Cut the outline in one click. Undo puts the rings back.</p>
+            <p class="hint" style="margin:0 0 6px;">The canvas shows the shape as you adjust it. Nothing is cut until you click Cut shape.</p>
             <label class="field">Shape
               <select id="shape-kind">
                 <option value="point">Point (banner tip)</option>
@@ -327,7 +327,24 @@
               <input id="shape-size" type="range" min="1" max="40" step="1" value="8" />
               <span class="range-ends" id="shape-size-ends"><span>Blunt</span><span>Long</span></span>
             </label>
-            <button type="button" class="primary-btn full" id="shape-apply">Cut shape</button>
+            <p class="hint" id="shape-parity" hidden>For a tip centered on one ring, use an odd number of rows.</p>
+            <p class="hint" id="shape-note" role="status"></p>
+            <button type="button" class="primary-btn full spaced-sm" id="shape-apply">Cut shape</button>
+          </details>
+
+          <details class="card-details" id="border-details">
+            <summary>Add a border</summary>
+            <p class="hint" style="margin:0 0 6px;">Colors the outer edge in the active color, following points, notches and cut-outs along the edge.</p>
+            <label class="field">Width
+              <select id="border-width">
+                <option value="1">1 ring</option>
+                <option value="2">2 rings</option>
+                <option value="3">3 rings</option>
+                <option value="4">4 rings</option>
+              </select>
+            </label>
+            <p class="hint" id="border-note" role="status"></p>
+            <button type="button" class="primary-btn full spaced-sm" id="border-apply">Add border</button>
           </details>
 
           <details class="card-details" open>
@@ -387,7 +404,7 @@
         <div class="toolbar" id="toolbar" role="toolbar" aria-label="Canvas tools">
           <div class="toolbar-row">
             <div class="tool-group">
-              <button data-tool="brush" class="tool-btn active" title="Brush (B) — Paint rings or restore cut-out gaps. Hold Shift for straight line">Brush</button>
+              <button data-tool="brush" class="tool-btn active" title="Brush (B) — Paint rings. Hold Shift for a straight line: across, up and down, or diagonal">Brush</button>
               <button data-tool="eraser" class="tool-btn" title="Gap (E) — Remove rings for cut-outs and shaped edges">Gap</button>
               <button data-tool="fill" class="tool-btn" title="Fill (F) — Paint-bucket fills a connected area">Fill</button>
               <button data-tool="pick" class="tool-btn" title="Pick (I) — Tap any ring to copy its color">Pick</button>
@@ -403,6 +420,7 @@
               <button type="button" class="size-btn active" data-brush-size="1" title="1 ring">1</button>
               <button type="button" class="size-btn" data-brush-size="2" title="Medium (7 rings)">2</button>
               <button type="button" class="size-btn" data-brush-size="3" title="Large (19 rings)">3</button>
+              <button type="button" id="btn-lock-gaps" class="tool-btn small-tool active" aria-pressed="true" title="Keep gaps empty while you paint. Turn off to put rings back into gaps">Lock gaps</button>
             </div>
           </div>
 

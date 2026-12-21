@@ -267,12 +267,31 @@ export function mirrorRefs(p: Pattern, at: RingRef, mode: MirrorMode): RingRef[]
   return out;
 }
 
-/** Draw a straight run of rings between two hits (so fast brush drags don't leave gaps). */
-// Shift-drag: snap the ring under the cursor onto the start ring's row or column, whichever the stroke follows more.
-export function lockToStraightLine(start: { row: number; col: number }, hit: { row: number; col: number }): { row: number; col: number } {
-  return Math.abs(hit.col - start.col) >= Math.abs(hit.row - start.row) ? { row: start.row, col: hit.col } : { row: hit.row, col: start.col };
+/**
+ * Shift-drag: a straight run from `start` toward `hit`, along whichever line the stroke follows most closely: a row, a
+ * column, or one of the weave's two diagonals (half a ring over per row). `sx` and `sy` are the ring spacings in mm.
+ */
+export function straightRun(p: Pattern, start: { row: number; col: number }, hit: { row: number; col: number }, sx: number, sy: number): { row: number; col: number }[] {
+  const x = (q: { row: number; col: number }) => q.col + Math.abs(q.row % 2) / 2;
+  const dx = (x(hit) - x(start)) * sx, dy = (hit.row - start.row) * sy;
+  const down = Math.sign(dy) || 1, over = Math.sign(dx) || 1;
+  const diagonal = Math.hypot(sx / 2, sy);
+  const along = { row: Math.abs(dx), column: Math.abs(dy), diagonal: (Math.abs(dx) * (sx / 2) + Math.abs(dy) * sy) / diagonal };
+  const out: { row: number; col: number }[] = [];
+  if (along.row >= along.column && along.row >= along.diagonal) {
+    for (let i = 0; i <= Math.abs(hit.col - start.col); i++) out.push({ row: start.row, col: start.col + i * (Math.sign(hit.col - start.col) || 1) });
+  } else {
+    const steps = along.column >= along.diagonal ? Math.abs(hit.row - start.row) : Math.round(along.diagonal / diagonal);
+    for (let i = 0; i <= steps; i++) {
+      const row = start.row + i * down;
+      const col = along.column >= along.diagonal ? start.col : x(start) + (i * over) / 2 - (Math.abs(row) % 2) / 2;
+      out.push({ row, col });
+    }
+  }
+  return out.filter((q) => slotExists(p, q.row, q.col));
 }
 
+/** The rings between two hits, so fast brush drags don't leave gaps. */
 export function lineBetween(a: { row: number; col: number }, b: { row: number; col: number }): { row: number; col: number }[] {
   const steps = Math.max(Math.abs(b.row - a.row), Math.abs(b.col - a.col), 1);
   const out: { row: number; col: number }[] = [];

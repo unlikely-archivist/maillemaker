@@ -93,7 +93,7 @@ else document.getElementById("inlay-details")!.hidden = true;
 
 // Initialize Image Panel before Viewport Input so overlay/transform hooks are ready
 initImagePanel(document.getElementById("image-section")!, preview);
-initSheetPanel();
+initSheetPanel(preview);
 initWhatsNewLinks();
 initFeedback();
 initSidePanels({

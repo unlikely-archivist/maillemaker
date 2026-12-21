@@ -50,6 +50,7 @@ export function selectColor(i: number, switchTool = false): void {
   }
   syncActiveSwatchClasses();
   renderBrush();
+  document.dispatchEvent(new Event("colorselected"));
 }
 
 function syncActiveSwatchClasses(): void {
@@ -424,7 +425,7 @@ export function initPalettePanel(opts: PaletteHooks): void {
     if (unique.size > 1 && !window.confirm(`Fill the entire ${p.cols} × ${p.rows} sheet with ${label}? (You can Undo afterward.)`)) {
       return;
     }
-    setPattern(fillSheet(p, state.color, state.color !== EMPTY));
+    setPattern(fillSheet(p, state.color, state.color !== EMPTY && !state.lockGaps));
     setStatus(`Filled sheet with ${label}`, false, true);
   };
 

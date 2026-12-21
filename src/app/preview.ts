@@ -525,6 +525,15 @@ export class Preview {
     return bestD <= Math.max((s.idMm + s.wireMm) / 2, l.sx * 0.52) ? best : null;
   }
 
+  /** The ring spot under a screen point, even past the sheet's edge (where the row or column may not exist). */
+  slotAt(clientX: number, clientY: number): { row: number; col: number } | null {
+    const l = this.layout;
+    if (!l) return null;
+    const w = this.toWorld(clientX, clientY);
+    const row = Math.round(-w.y / l.sy);
+    return { row, col: Math.round(w.x / l.sx - Math.abs(row % 2) / 2) };
+  }
+
   /** PNG data URL of the whole pattern as 3D rings from the current camera, optionally with transparent background. Leaves out overlays, guides, gap markers and weaving-row dimming. */
   toPNG(transparent = false): string {
     const was2d = this.viewMode === "2d", prevRow = this.highlightedRow;

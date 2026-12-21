@@ -39,6 +39,8 @@ export const state = {
   layoutsFor: "",
   tool: "brush" as Tool,
   brushSize: 1,
+  /** Brush, Fill and Replace leave gaps alone, so painting near a cut-out can't bring its rings back. */
+  lockGaps: true,
   mirror: "off" as MirrorMode,
   /** Japanese weaves: which rings the brush paints. "both" paints a large ring and every small ring joined to it. */
   paintTarget: "any" as "any" | "large" | "small" | "both",

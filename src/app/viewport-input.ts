@@ -1,8 +1,8 @@
 // Mouse, keyboard & iPad touch input on the viewport: painting, eraser, brush sizes, corner-handle & pinch image resize, multi-finger undo/redo.
 import { trackStartedDesign } from "./analytics.ts";
-import { brushDisk, floodFill, floodFillSmall, lineBetween, lockToStraightLine, mirror, mirrorRefs, replaceColor, rotatePattern, smallNeighbors, type MirrorMode } from "../core/edit.ts";
+import { brushDisk, floodFill, floodFillSmall, lineBetween, mirror, mirrorRefs, replaceColor, rotatePattern, smallNeighbors, straightRun, type MirrorMode } from "../core/edit.ts";
 import { isJapanese, smallsAround, smallsPerSlot, WEAVE_SHORT, weaveOf } from "../core/japanese.ts";
-import { EMPTY, getRingRef, withRings, type Pattern, type RingRef } from "../core/pattern.ts";
+import { EMPTY, getRingRef, rowLength, slotExists, withRings, type Pattern, type RingRef } from "../core/pattern.ts";
 import { findRingSize } from "../core/ring-sizes.ts";
 import type { Preview, RingHit } from "./preview.ts";
 import { selectColor } from "./palette-panel.ts";
@@ -19,6 +19,8 @@ import {
 } from "./image-panel.ts";
 import { current, layout, onRefresh, setPattern, setStatus, state, undoRedo, type BackdropMode, type Tool } from "./state.ts";
 
+const SLIP = 4; // rings
+
 let setToolFn: ((t: Tool) => void) | null = null;
 export function activateTool(t: Tool): void {
   setToolFn?.(t);
@@ -29,7 +31,7 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
   const hud = document.getElementById("hud-coords")!;
   const zoomReadout = document.getElementById("zoom-readout")!;
   let spaceDown = false;
-  let drag: { mode: "pan" | "brush" | "image"; x: number; y: number; start?: RingHit; last?: RingHit; working?: Pattern } | null = null;
+  let drag: { mode: "pan" | "brush" | "image"; x: number; y: number; last?: RingHit; working?: Pattern; line?: { from: RingHit; base: Pattern } } | null = null;
 
   const show = (p: Pattern) => {
     const l = layout();
@@ -85,7 +87,25 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
 
   const paint = (p: Pattern, hits: RingRef[]) => {
     const col = activePaintColor();
-    return withRings(p, expandStrokeHits(p, hits).map((h) => ({ ...h, color: col })));
+    const rings = expandStrokeHits(p, hits).filter((h) => !state.lockGaps || col === EMPTY || getRingRef(p, h) !== EMPTY);
+    return withRings(p, rings.map((h) => ({ ...h, color: col })));
+  };
+
+  /** True, with a note on how to change it, when the ring is a gap that painting would fill in. */
+  const isLockedGap = (p: Pattern, h: RingRef): boolean => {
+    if (!state.lockGaps || activePaintColor() === EMPTY || getRingRef(p, h) !== EMPTY) return false;
+    setStatus("Gaps are locked, so this spot stays empty. Turn off Lock gaps in the toolbar to put rings back.");
+    return true;
+  };
+
+  /** A stroke that slips just past the edge keeps painting the nearest edge ring. */
+  const edgeRingNear = (x: number, y: number): RingRef | null => {
+    const at = preview.slotAt(x, y);
+    if (!at || state.paintTarget === "small") return null;
+    const p = current();
+    const row = Math.max(0, Math.min(p.rows - 1, at.row));
+    const col = Math.max(0, Math.min(rowLength(p, row) - 1, at.col));
+    return Math.abs(row - at.row) <= SLIP && Math.abs(col - at.col) <= SLIP ? { row, col } : null;
   };
 
   const setTool = (t: Tool): void => {
@@ -107,6 +127,22 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
     document.querySelectorAll<HTMLButtonElement>("[data-brush-size]").forEach((b) => {
       b.classList.toggle("active", Number(b.dataset.brushSize) === state.brushSize);
     });
+  };
+
+  /** A quick swipe can leave the sheet between two mouse events: carry the stroke on to where it crossed the edge. */
+  const lastRingToward = (from: RingRef | undefined, x: number, y: number): RingRef | null => {
+    const at = preview.slotAt(x, y);
+    if (!at || !from || from.small !== undefined || state.paintTarget === "small") return null;
+    const p = current();
+    return lineBetween(from, at).filter((q) => slotExists(p, q.row, q.col)).at(-1) ?? null;
+  };
+
+  const lockBtn = document.getElementById("btn-lock-gaps")!;
+  lockBtn.onclick = () => {
+    state.lockGaps = !state.lockGaps;
+    lockBtn.classList.toggle("active", state.lockGaps);
+    lockBtn.setAttribute("aria-pressed", String(state.lockGaps));
+    setStatus(state.lockGaps ? "Gaps locked: painting leaves cut-outs empty" : "Gaps unlocked: painting puts rings back");
   };
 
   const updateHudIdle = () => {
@@ -245,6 +281,7 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
       setStatus(`Picked ${name}`);
       return;
     }
+    if ((state.tool === "fill" || state.tool === "replace") && isLockedGap(p, hit)) return;
     if (state.tool === "fill") {
       trackStartedDesign();
       return void setPattern(mirrorRefs(p, hit, state.mirror).reduce((q, h) => (h.small !== undefined ? floodFillSmall(q, h, state.color) : floodFill(q, h.row, h.col, state.color)), p));
@@ -258,7 +295,8 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
       setStatus(`Replaced all ${fromName} with ${toName}`, false, true);
       return;
     }
-    drag = { mode: "brush", x: e.clientX, y: e.clientY, start: hit, last: hit, working: paint(p, [hit]) };
+    isLockedGap(p, hit);
+    drag = { mode: "brush", x: e.clientX, y: e.clientY, last: hit, working: paint(p, [hit]) };
     show(drag.working!);
   });
 
@@ -316,9 +354,19 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
       drag.y = e.clientY;
       return;
     }
-    const picked = pickFor(e.clientX, e.clientY);
-    const straight = picked && e.shiftKey && drag.start && picked.small === undefined && drag.start.small === undefined;
-    const hit: RingRef | null = straight ? lockToStraightLine(drag.start!, picked) : picked;
+    if (e.shiftKey && drag.working && drag.last && drag.last.small === undefined) {
+      // the whole line is redrawn from where Shift went down, so it follows the cursor and never wobbles
+      drag.line ??= { from: drag.last, base: drag.working };
+      const at = preview.slotAt(e.clientX, e.clientY), l = layout();
+      if (!at || !l) return;
+      const run = straightRun(drag.line.base, drag.line.from, at, l.sx, l.sy);
+      drag.working = paint(drag.line.base, run);
+      drag.last = run.at(-1) ?? drag.line.from;
+      show(drag.working);
+      return;
+    }
+    drag.line = undefined;
+    const hit = pickFor(e.clientX, e.clientY) ?? edgeRingNear(e.clientX, e.clientY) ?? lastRingToward(drag.last, e.clientX, e.clientY);
     if (!hit || !drag.working || sameRing(drag.last, hit)) return;
     // small rings sit between large ones, so a stroke across them paints each one it passes rather than a grid line
     const path = drag.last && hit.small === undefined && drag.last.small === undefined ? lineBetween(drag.last, hit) : [hit];
@@ -335,7 +383,8 @@ export function initViewportInput(preview: Preview, onSaveShortcut?: () => void)
   vp.addEventListener("pointerup", (e) => {
     endTouch(e);
     if (drag?.mode === "pan") vp.style.cursor = state.tool === "pan" ? "grab" : "crosshair";
-    if (drag?.mode === "brush" && drag.working) {
+    const before = current();
+    if (drag?.mode === "brush" && drag.working && (drag.working.rings.some((v, i) => v !== before.rings[i]) || drag.working.smallRings?.some((v, i) => v !== before.smallRings?.[i]))) {
       setPattern(drag.working);
       trackStartedDesign();
     }
