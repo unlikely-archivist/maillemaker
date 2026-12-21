@@ -12,7 +12,7 @@ import { betaUrl, channelKey, IS_BETA } from "./channel.ts";
 import { drawChart } from "./chart-image.ts";
 import { getLayouts } from "./layouts.ts";
 import type { Preview } from "./preview.ts";
-import { current, ensureLayouts, isDirty, layout, markSaved, markUnsaved, notifyMetaChange, onMetaChange, onRefresh, resetDocs, setStatus, STARTER_PALETTE, state, type DraftName } from "./state.ts";
+import { current, ensureLayouts, isDirty, layout, markSaved, markUnsaved, notifyMetaChange, onMetaChange, onRefresh, projectMetadata, resetDocs, setStatus, STARTER_PALETTE, state, type DraftName } from "./state.ts";
 
 /** Optional image-import state saved inside the project file. */
 export const imageHooks = {
@@ -43,10 +43,7 @@ function downloadText(name: string, text: string, type = "text/plain"): void {
 export function projectJson(draft: DraftName = state.view): string {
   return JSON.stringify(
     toProjectFile(current(draft), {
-      projectName: state.projectName,
-      // Explicitly serialize null when cleared so fresh-tab recovery never restores a stale speed
-      ringsPerHour: state.ringsPerHour ?? null,
-      completedRows: [...state.completedRows].sort((a, b) => a - b),
+      ...projectMetadata(),
       image: imageHooks.saved(draft),
     }),
   );
@@ -95,7 +92,7 @@ export async function loadProject(json: string, imageOptional = false): Promise<
   const nameInput = document.getElementById("project-name") as HTMLInputElement | null;
   if (nameInput) nameInput.value = name;
   imageHooks.clear();
-  await resetDocs(f.pattern, name, f.completedRows ?? []);
+  await resetDocs(f.pattern, name, f);
   placeImage?.();
 }
 
@@ -133,16 +130,7 @@ export function saveAutosaveNow(): void {
     autosaved = "all";
   } catch {
     try {
-      localStorage.setItem(
-        AUTOSAVE_KEY,
-        JSON.stringify(
-          toProjectFile(current("mine"), {
-            projectName: state.projectName,
-            ringsPerHour: state.ringsPerHour ?? null,
-            completedRows: [...state.completedRows].sort((a, b) => a - b),
-          }),
-        ),
-      );
+      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(toProjectFile(current("mine"), projectMetadata())));
       autosaved = imageHooks.saved("mine") ? "without-image" : "all";
     } catch {
       autosaved = "failed";
@@ -539,7 +527,6 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
         smallRingSize: newSmallSize.value,
       }),
       name,
-      [],
     );
     modalNew.close();
     setStatus(weaveChoice() === "e41"

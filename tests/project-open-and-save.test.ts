@@ -62,11 +62,14 @@ test("unsaved changes follow undo and redo relative to the last save", async () 
   expect(app.isDirty()).toBe(false);
 });
 
-test("name, speed and weaving progress count as unsaved changes", () => {
+test("changes to project metadata count as unsaved changes", () => {
   for (const change of [
     () => { app.state.projectName = "New name"; },
     () => { app.state.ringsPerHour = 120; },
     () => { app.state.completedRows.add(3); },
+    () => { app.state.sparePct = 10; },
+    () => { app.state.preferredOffers["red"] = "shop"; },
+    () => { app.state.priceOverrides["red"] = 0; },
   ]) {
     app.markSaved();
     change();
@@ -120,10 +123,39 @@ test("moving the tracing image autosaves and counts as unsaved, except on the su
   expect(storage.has("maillemaker:autosave:v1")).toBe(true);
 });
 
-test("opening another project clears supplier picks and prices", async () => {
-  app.state.preferredOffers["x"] = "offer";
-  app.state.priceOverrides["x"] = 5;
+const shopping = { sparePct: 10, preferredOffers: { red: "shop" }, priceOverrides: { red: 0, blue: 5.25 } };
+const defaults = { sparePct: 0, preferredOffers: {}, priceOverrides: {} };
+
+test("shopping settings round-trip with the project and reset on a new pattern", async () => {
+  Object.assign(app.state, shopping);
+  const saved = files.projectJson();
+  await app.resetDocs(newPattern({ cols: 7, rows: 6, ringSize }));
+  expect(app.state).toMatchObject(defaults);
+  await files.loadProject(saved);
+  expect(app.state).toMatchObject(shopping);
+  expect(app.isDirty()).toBe(false);
+});
+
+test("autosave restores shopping settings even when the picture does not fit", async () => {
+  files.initAutosave();
+  files.imageHooks.saved = () => image;
+  vi.stubGlobal("localStorage", {
+    ...localStorage,
+    setItem: (k: string, v: string) => {
+      if (v.includes(image.dataUrl)) throw new Error("QuotaExceededError");
+      storage.set(k, v);
+    },
+  });
+  Object.assign(app.state, shopping);
+  app.notifyMetaChange();
+  Object.assign(app.state, defaults);
+  expect(await files.restoreAutosave()).toBe(true);
+  expect(app.state).toMatchObject(shopping);
+  expect(app.isDirty()).toBe(true);
+});
+
+test("older projects open with default shopping settings", async () => {
+  Object.assign(app.state, shopping);
   await files.loadProject(project());
-  expect(app.state.preferredOffers).toEqual({});
-  expect(app.state.priceOverrides).toEqual({});
+  expect(app.state).toMatchObject(defaults);
 });

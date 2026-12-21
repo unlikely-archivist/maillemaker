@@ -4,7 +4,7 @@ import { patternStats } from "../core/counts.ts";
 import { getMetal } from "../core/metals.ts";
 import { trackEvent } from "./analytics.ts";
 import { el } from "./dom.ts";
-import { current, layout, setStatus, state } from "./state.ts";
+import { current, layout, notifyMetaChange, setStatus, state } from "./state.ts";
 
 let lastShoppingPlan: ShoppingPlan | null = null;
 
@@ -152,6 +152,7 @@ export function renderShopping(p: ReturnType<typeof current>, colorCounts: Retur
     }
     sel.onchange = () => {
       state.preferredOffers[key] = sel.value;
+      notifyMetaChange();
       rerender();
     };
 
@@ -169,6 +170,7 @@ export function renderShopping(p: ReturnType<typeof current>, colorCounts: Retur
       const raw = customPrice.value.trim();
       if (raw === "") delete state.priceOverrides[key];
       else state.priceOverrides[key] = Math.max(0, Number(raw));
+      notifyMetaChange();
       rerender();
     };
     controls.append(sel, customPrice);
