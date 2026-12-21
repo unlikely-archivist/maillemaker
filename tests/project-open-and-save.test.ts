@@ -131,6 +131,8 @@ test("shopping settings round-trip with the project and reset on a new pattern",
   const saved = files.projectJson();
   await app.resetDocs(newPattern({ cols: 7, rows: 6, ringSize }));
   expect(app.state).toMatchObject(defaults);
+  expect(app.state.preferredOffers).toEqual({});
+  expect(app.state.priceOverrides).toEqual({});
   await files.loadProject(saved);
   expect(app.state).toMatchObject(shopping);
   expect(app.isDirty()).toBe(false);
@@ -158,4 +160,6 @@ test("older projects open with default shopping settings", async () => {
   Object.assign(app.state, shopping);
   await files.loadProject(project());
   expect(app.state).toMatchObject(defaults);
+  expect(app.state.preferredOffers).toEqual({});
+  expect(app.state.priceOverrides).toEqual({});
 });
