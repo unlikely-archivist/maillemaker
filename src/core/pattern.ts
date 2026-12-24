@@ -6,6 +6,13 @@ import type { MetalId } from "./metals.ts";
 import { carrySmallRings, isJapanese, joinOnSheet, newSmallRings, smallIndex, smallsPerSlot } from "./japanese.ts";
 
 export const EMPTY = -1;
+/**
+ * Most rings across or down a sheet can be made in the app (keep index.html and the manual in step).
+ * Japanese weaves stop sooner: their small rings make a 400 × 400 chart too large for browsers to draw.
+ */
+export function maxSheet(p: Pick<Pattern, "weave">): number {
+  return isJapanese(p) ? 200 : 400;
+}
 
 export interface PaletteColor {
   material?: { ringSize: string; supplier: string; sku: string; url: string };

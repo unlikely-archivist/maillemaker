@@ -6,7 +6,7 @@ import { layoutStretch2D, type E41Layout } from "../core/e41-solver.ts";
 import { expandSheet, trimEmptyEdges, trimSheet, type SheetSide } from "../core/edit.ts";
 import { addBorder, cleanSlopes, naturalDepth, notchEdge, pointEdge, roundCorners, type Corner, type Edge, type Slope } from "../core/shapes.ts";
 import { METALS, type MetalId } from "../core/metals.ts";
-import { countTrimmedRings, EMPTY, resized, scaledPattern, type Pattern, type ResizeAnchor, type RowMode } from "../core/pattern.ts";
+import { countTrimmedRings, EMPTY, maxSheet, resized, scaledPattern, type Pattern, type ResizeAnchor, type RowMode } from "../core/pattern.ts";
 import { aspectRatio, customRingSize, customRingSizeProblem, e41FitLabel, findRingSize, isCustomRingSize, RING_SIZES, ringSizeId, ringSizeLabel } from "../core/ring-sizes.ts";
 import { isJapanese, japaneseSizeProblem, smallSizeId, WEAVE_NAMES, WEAVE_SHORT, weaveOf } from "../core/japanese.ts";
 import { IS_BETA } from "./channel.ts";
@@ -249,18 +249,18 @@ async function apply(change: {
   let targetRows = nextBase.rows;
   if (change.w !== undefined && change.h !== undefined) {
     if (sizeMode === "rings" || change.forceRings) {
-      targetCols = Math.max(2, Math.min(200, Math.round(change.w)));
-      targetRows = Math.max(2, Math.min(200, Math.round(change.h)));
+      targetCols = Math.max(2, Math.min(maxSheet(nextBase), Math.round(change.w)));
+      targetRows = Math.max(2, Math.min(maxSheet(nextBase), Math.round(change.h)));
     } else {
       const g = gridForSize(change.w * MM_PER[sizeMode], change.h * MM_PER[sizeMode], nextBase, nextL);
-      targetCols = Math.max(2, Math.min(200, g.cols));
-      targetRows = Math.max(2, Math.min(200, g.rows));
+      targetCols = Math.max(2, Math.min(maxSheet(nextBase), g.cols));
+      targetRows = Math.max(2, Math.min(maxSheet(nextBase), g.rows));
     }
   } else if (sizeMode !== "rings" && change.ringSize) {
     // In physical-size mode, calculate the grid that would match the previous physical inches/cm
     const g = gridForSize(prevStats.widthMm, prevStats.heightMm, nextBase, nextL);
-    targetCols = Math.max(2, Math.min(200, g.cols));
-    targetRows = Math.max(2, Math.min(200, g.rows));
+    targetCols = Math.max(2, Math.min(maxSheet(nextBase), g.cols));
+    targetRows = Math.max(2, Math.min(maxSheet(nextBase), g.rows));
   }
 
   const gridChanged = targetCols !== nextBase.cols || targetRows !== nextBase.rows;
@@ -346,7 +346,7 @@ export function initSheetPanel(preview: Preview): void {
       const fill = fillMode === "empty" ? EMPTY : 0;
       const cur = current();
       const next = expandSheet(cur, side, edgeAmount(), fill);
-      if (next === cur) return setStatus(`Can't add to the ${side}: that would go past 200 rings`, true);
+      if (next === cur) return setStatus(`Can't add to the ${side}: that would go past ${maxSheet(cur)} rings`, true);
       setPattern(next);
       setStatus(`Added ${sideWord(side, next.cols - cur.cols + next.rows - cur.rows)} on the ${side} (${next.cols} × ${next.rows})`, false, true);
     };

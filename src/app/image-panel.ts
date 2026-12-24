@@ -22,7 +22,7 @@ import {
 import { stockedRingColors } from "../core/catalog.ts";
 import { contentCrop } from "../core/image-labels.ts";
 import { getMetal } from "../core/metals.ts";
-import { colorKey, EMPTY, mergeDuplicateColors, newPattern, remapColors, resized, rowLength, usedColors, type PaletteColor, type Pattern } from "../core/pattern.ts";
+import { colorKey, EMPTY, maxSheet, mergeDuplicateColors, newPattern, remapColors, resized, rowLength, usedColors, type PaletteColor, type Pattern } from "../core/pattern.ts";
 import { el } from "./dom.ts";
 import { openRingColorPicker } from "./ring-color-picker.ts";
 import { imageHooks } from "./files.ts";
@@ -258,8 +258,9 @@ function initImportStudioModal(): void {
 
   // Dimensions inputs
   const onDimsInput = () => {
-    imp.cols = Math.max(4, Math.min(200, Math.round(Number($<HTMLInputElement>("imp-cols").value) || 20)));
-    imp.rows = Math.max(4, Math.min(200, Math.round(Number($<HTMLInputElement>("imp-rows").value) || 20)));
+    const max = maxSheet(current());
+    imp.cols = Math.max(4, Math.min(max, Math.round(Number($<HTMLInputElement>("imp-cols").value) || 20)));
+    imp.rows = Math.max(4, Math.min(max, Math.round(Number($<HTMLInputElement>("imp-rows").value) || 20)));
     imp.recId = "";
     syncRecActive();
     scheduleImportPreview(false);

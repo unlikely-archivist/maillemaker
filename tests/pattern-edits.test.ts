@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { expandSheet, replaceColor, rotatePattern } from "../src/core/edit.ts";
 import { EMPTY, newPattern, rowLength, type Pattern } from "../src/core/pattern.ts";
+import { JAPANESE_SIZE_PAIRS } from "../src/core/japanese.ts";
 
 const ringSize = '16 SWG 1/4"';
 const count = (p: Pattern) => p.rings.filter((c) => c !== EMPTY).length;
@@ -32,19 +33,24 @@ describe("rotatePattern on alternating rows", () => {
 });
 
 describe("expandSheet", () => {
-  it.each(["top", "bottom", "left", "right"] as const)("never shrinks a sheet larger than 200 rings (%s)", (side) => {
-    const p = newPattern({ cols: 250, rows: 220, ringSize });
+  it.each(["top", "bottom", "left", "right"] as const)("never shrinks a sheet larger than the limit (%s)", (side) => {
+    const p = newPattern({ cols: 450, rows: 420, ringSize });
     const next = expandSheet(p, side, 4, EMPTY);
-    expect([next.cols, next.rows]).toEqual([250, 220]);
+    expect([next.cols, next.rows]).toEqual([450, 420]);
     expect(count(next)).toBe(count(p));
   });
 
-  it("stops at 200 rings for ordinary sheets", () => {
-    expect(expandSheet(newPattern({ cols: 198, rows: 5, ringSize }), "right").cols).toBe(200);
+  it("stops at 400 rings for ordinary sheets", () => {
+    expect(expandSheet(newPattern({ cols: 398, rows: 5, ringSize }), "right").cols).toBe(400);
+  });
+
+  it("stops Japanese weaves at 200 rings", () => {
+    const p = newPattern({ cols: 198, rows: 5, ringSize: JAPANESE_SIZE_PAIRS[0].large, weave: "jpn12-2", smallRingSize: JAPANESE_SIZE_PAIRS[0].small });
+    expect(expandSheet(p, "right").cols).toBe(200);
   });
 
   it("keeps every ring when only an odd number of rows fits above alternating rows", () => {
-    const p = numbered(4, 197);
+    const p = numbered(4, 397);
     expect(colors(expandSheet(p, "top", 4, EMPTY))).toEqual(colors(p));
   });
 });
