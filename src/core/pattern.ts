@@ -11,7 +11,7 @@ export const EMPTY = -1;
  * Japanese weaves stop sooner: their small rings make a 400 × 400 chart too large for browsers to draw.
  */
 export function maxSheet(p: Pick<Pattern, "weave">): number {
-  return isJapanese(p) ? 200 : 400;
+  return isJapanese(p) ? 200 : 500;
 }
 
 export interface PaletteColor {

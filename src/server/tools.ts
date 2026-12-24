@@ -87,8 +87,8 @@ export function createMcpServer(): McpServer {
     rowMode: z.enum(["equal", "alternating"]).optional(),
     widthIn: z.number().positive().max(60).optional(),
     heightIn: z.number().positive().max(60).optional(),
-    cols: z.number().int().min(2).max(400).optional(),
-    rows: z.number().int().min(2).max(400).optional(),
+    cols: z.number().int().min(2).max(500).optional(),
+    rows: z.number().int().min(2).max(500).optional(),
   });
   bridged("set_palette", "Replace the palette. Ring colors are palette indices, so keep existing indices stable when possible.", "setPalette", {
     colors: z.array(colorSchema).min(1).max(32),

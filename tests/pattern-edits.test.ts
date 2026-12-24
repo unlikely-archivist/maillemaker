@@ -34,14 +34,14 @@ describe("rotatePattern on alternating rows", () => {
 
 describe("expandSheet", () => {
   it.each(["top", "bottom", "left", "right"] as const)("never shrinks a sheet larger than the limit (%s)", (side) => {
-    const p = newPattern({ cols: 450, rows: 420, ringSize });
+    const p = newPattern({ cols: 550, rows: 520, ringSize });
     const next = expandSheet(p, side, 4, EMPTY);
-    expect([next.cols, next.rows]).toEqual([450, 420]);
+    expect([next.cols, next.rows]).toEqual([550, 520]);
     expect(count(next)).toBe(count(p));
   });
 
-  it("stops at 400 rings for ordinary sheets", () => {
-    expect(expandSheet(newPattern({ cols: 398, rows: 5, ringSize }), "right").cols).toBe(400);
+  it("stops at 500 rings for ordinary sheets", () => {
+    expect(expandSheet(newPattern({ cols: 498, rows: 5, ringSize }), "right").cols).toBe(500);
   });
 
   it("stops Japanese weaves at 200 rings", () => {
@@ -50,7 +50,7 @@ describe("expandSheet", () => {
   });
 
   it("keeps every ring when only an odd number of rows fits above alternating rows", () => {
-    const p = numbered(4, 397);
+    const p = numbered(4, 497);
     expect(colors(expandSheet(p, "top", 4, EMPTY))).toEqual(colors(p));
   });
 });
