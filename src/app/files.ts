@@ -5,7 +5,7 @@ import { getUnits, lengthUnits } from "./units.ts";
 import { fabricationReportText, patternStats, sizeGroups, sizeRangeText } from "../core/counts.ts";
 import { isJapanese, JAPANESE_SIZE_PAIRS, japaneseLayouts, japaneseSizeProblem, WEAVE_NAMES, WEAVE_SHORT, weaveOf } from "../core/japanese.ts";
 import type { E41Layout } from "../core/e41-solver.ts";
-import { newPattern, type Pattern, type WeaveId } from "../core/pattern.ts";
+import { maxSheet, newPattern, type Pattern, type WeaveId } from "../core/pattern.ts";
 import { parseProjectFile, toProjectFile, type ProjectFile } from "../core/project-file.ts";
 import { trackEvent } from "./analytics.ts";
 import { betaUrl, channelKey, IS_BETA } from "./channel.ts";
@@ -438,6 +438,7 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
   const showNewSizes = async () => {
     const ringSize = newRingSize.value, weave = weaveChoice();
     $("new-weave-beta-note").hidden = weave === "e41";
+    newCols.max = newRows.max = String(maxSheet({ weave }));
     const warn = $("new-weave-warn");
     const problem = weave === "e41" ? null : japaneseSizeProblem(weave, findRingSize(ringSize), findRingSize(newSmallSize.value));
     warn.hidden = !problem;
@@ -507,8 +508,9 @@ export function initFiles(preview: Preview, onCloseDrawers?: () => void): void {
 
   $<HTMLFormElement>("form-new").onsubmit = async (e) => {
     e.preventDefault();
-    const cols = Math.max(2, Math.min(200, Math.round(Number(newCols.value) || 20)));
-    const rows = Math.max(2, Math.min(200, Math.round(Number(newRows.value) || 20)));
+    const max = maxSheet({ weave: weaveChoice() });
+    const cols = Math.max(2, Math.min(max, Math.round(Number(newCols.value) || 20)));
+    const rows = Math.max(2, Math.min(max, Math.round(Number(newRows.value) || 20)));
     const ringSize = newRingSize.value || '16 SWG 1/4"';
     const name = newNameInput.value.trim() || "Untitled Inlay";
     imageHooks.clear();

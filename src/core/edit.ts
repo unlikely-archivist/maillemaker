@@ -1,6 +1,6 @@
 // Pattern edits. All return a new Pattern.
 import { carrySmallRings, forEachJoin, isJapanese, joinBetween, joinTarget, perJoin, smallColor, smallIndex, smallsPerSlot } from "./japanese.ts";
-import { EMPTY, getRing, newPattern, rowLength, slotExists, type Pattern, type RingRef } from "./pattern.ts";
+import { EMPTY, getRing, maxSheet, newPattern, rowLength, slotExists, type Pattern, type RingRef } from "./pattern.ts";
 
 /** Rings that touch (r, c) in E4-1: same-row neighbors plus the 4 linked rings above and below. */
 export function neighbors(p: Pattern, r: number, c: number): [number, number][] {
@@ -130,8 +130,6 @@ export function rotatePattern(p: Pattern, dir: "cw" | "ccw"): Pattern {
   };
 }
 
-const MAX_EXPANDED = 200;
-
 /** Expand the sheet by adding up to `amount` rows or columns onto one side without disturbing existing rings. Returns `p` itself when there is no room. */
 export type SheetSide = "top" | "bottom" | "left" | "right";
 const MIN_SHEET = 2;
@@ -192,7 +190,7 @@ export function expandSheet(
   fill: number = 0,
 ): Pattern {
   const sideways = side === "left" || side === "right";
-  let n = Math.min(Math.max(1, Math.min(40, Math.round(amount))), MAX_EXPANDED - (sideways ? p.cols : p.rows));
+  let n = Math.min(Math.max(1, Math.min(40, Math.round(amount))), maxSheet(p) - (sideways ? p.cols : p.rows));
   if (side === "top" && p.rowMode === "alternating") n -= n % 2; // an odd shift would move long rows into short ones
   if (n <= 0) return p;
   const newCols = sideways ? p.cols + n : p.cols;

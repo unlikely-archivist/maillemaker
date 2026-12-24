@@ -42,6 +42,9 @@ function wrapTitle(g: CanvasRenderingContext2D, title: string, width: number): s
   return lines;
 }
 
+/** Just under the 16384 × 16384 pixel area desktop browsers can draw. */
+const MAX_CHART_PIXELS = 260_000_000;
+
 /**
  * With `sets`, the chart shows 4-in-1 sets instead of palette numbers: each set center is a bold ring carrying
  * its set number, with lines to the rings through it, and joining rings are smaller dots in their color.
@@ -67,6 +70,7 @@ export function drawChart(p: Pattern, title: string, subtitle = "Weave direction
   const topHeader = 42 + 14 * subtitleLines.length + extraTitleHeight;
   const legendRows = sets ? 3 + sets.types.length + sets.joining.size + (sets.loose.size ? 1 + sets.loose.size : 0) : legendLines;
   const H = Math.ceil(topHeader + gridH + margin + 36 + legendRows * legendRow);
+  scale = Math.min(scale, Math.sqrt(MAX_CHART_PIXELS / (W * H))); // a bigger canvas comes out blank
   canvas.width = W * scale; // resizing resets the context, so scale after
   canvas.height = H * scale;
   if (scale !== 1) g.setTransform(scale, 0, 0, scale, 0, 0);
