@@ -3,6 +3,7 @@ import { newPattern } from "../src/core/pattern.ts";
 import { drawChart } from "../src/app/chart-image.ts";
 
 const pattern = newPattern({ cols: 20, rows: 20, ringSize: "18g 3/16in" });
+const longTitle = "A very long project name for a wall hanging gift · 18g 3/16in · 400 rings";
 
 function captureChart(title: string) {
   const width = (text: string) => Array.from(text).reduce((n, char) => n + (char === " " ? 4 : 9), 0);
@@ -20,6 +21,7 @@ function captureChart(title: string) {
     canvas, width,
     titleLines: calls.slice(0, calls.findIndex(([text]) => text === "First detail")),
     detail: calls.find(([text]) => text === "Second detail")!,
+    firstColumnY: calls.find(([text]) => text === "1")![2],
     firstRingY: context.arc.mock.calls[0][1],
   };
 }
@@ -27,18 +29,23 @@ function captureChart(title: string) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("printable chart title", () => {
+  it.each(["Wall hanging", longTitle])("gives column numbers their own line below %s", (title) => {
+    const chart = captureChart(title);
+    expect(chart.firstColumnY - chart.detail[2]).toBeGreaterThanOrEqual(14);
+    expect(chart.firstColumnY).toBeLessThan(chart.firstRingY);
+  });
+
   it("keeps a short title on one line", () => {
     const chart = captureChart("Wall hanging");
     expect(chart.titleLines).toEqual([["Wall hanging", 48, 24]]);
   });
 
   it("keeps long project titles and ring information inside the chart", () => {
-    const title = "A very long project name for a wall hanging gift · 18g 3/16in · 400 rings";
-    const chart = captureChart(title);
+    const chart = captureChart(longTitle);
     const short = captureChart("Wall hanging");
     expect(chart.canvas.width).toBe(short.canvas.width);
     expect(chart.titleLines.length).toBeGreaterThan(1);
-    expect(chart.titleLines.map(([text]) => text).join(" ")).toBe(title);
+    expect(chart.titleLines.map(([text]) => text).join(" ")).toBe(longTitle);
     for (const [text, x] of chart.titleLines) {
       expect(x + chart.width(text)).toBeLessThanOrEqual(chart.canvas.width - x);
     }

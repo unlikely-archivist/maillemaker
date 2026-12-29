@@ -14,6 +14,7 @@ function contrastInk(hex: string): string {
 
 const TITLE_FONT = "bold 14px sans-serif";
 const TITLE_LINE_HEIGHT = 17;
+const SUBTITLE_LINE_HEIGHT = 14;
 
 // Wrap measured text without narrowing the chart or shrinking the type.
 function wrapTitle(g: CanvasRenderingContext2D, title: string, width: number): string[] {
@@ -67,7 +68,9 @@ export function drawChart(p: Pattern, title: string, subtitle = "Weave direction
   g.font = TITLE_FONT;
   const titleLines = wrapTitle(g, title, W - 2 * margin);
   const extraTitleHeight = (titleLines.length - 1) * TITLE_LINE_HEIGHT;
-  const topHeader = 42 + 14 * subtitleLines.length + extraTitleHeight;
+  const subtitleY = 41 + extraTitleHeight;
+  const columnY = subtitleY + SUBTITLE_LINE_HEIGHT * subtitleLines.length;
+  const topHeader = columnY + 6;
   const legendRows = sets ? 3 + sets.types.length + sets.joining.size + (sets.loose.size ? 1 + sets.loose.size : 0) : legendLines;
   const H = Math.ceil(topHeader + gridH + margin + 36 + legendRows * legendRow);
   scale = Math.min(scale, Math.sqrt(MAX_CHART_PIXELS / (W * H))); // a bigger canvas comes out blank
@@ -84,7 +87,7 @@ export function drawChart(p: Pattern, title: string, subtitle = "Weave direction
   titleLines.forEach((line, i) => g.fillText(line, margin, 24 + TITLE_LINE_HEIGHT * i));
   g.fillStyle = "#555555";
   g.font = "11px sans-serif";
-  subtitleLines.forEach((line, i) => g.fillText(line, margin, 41 + extraTitleHeight + 14 * i));
+  subtitleLines.forEach((line, i) => g.fillText(line, margin, subtitleY + SUBTITLE_LINE_HEIGHT * i));
 
   // Column markers every 5 rings
   g.font = "10px monospace";
@@ -92,7 +95,7 @@ export function drawChart(p: Pattern, title: string, subtitle = "Weave direction
   g.fillStyle = "#444444";
   for (let c = 0; c < p.cols; c += 5) {
     const cx = margin + c * cell + cell / 2;
-    g.fillText(String(c + 1), cx, topHeader - 6);
+    g.fillText(String(c + 1), cx, columnY);
     if (c > 0 && !jp) {
       g.strokeStyle = "#dddddd";
       g.beginPath();
